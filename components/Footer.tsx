@@ -2,6 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import AgencyLogo from "@/components/AgencyLogo";
+import { agency, agencyAssets } from "@/content/agency";
+import { footerNav } from "@/content/site";
 
 export default function Footer() {
   const pathname = usePathname();
@@ -21,49 +24,24 @@ export default function Footer() {
                 <div className="col-xl-4 col-lg-4 col-md-6">
                   <div className="footer-widget-content social">
                     <div className="logo">
-                      <Link href="/"><img src="/assets/images/logo.png" alt="logo" /></Link>
+                      <Link href="/"><AgencyLogo role="footerHome" /></Link>
                     </div>
-                    <div className="footer-desc">Collaboratively myocardinate vertical
-                      leadership skills through distributed in
-                      methodologies assertively
+                    <div className="footer-desc">
+                      <p>{agency.tagline}</p>
+                      <p>{agency.address}</p>
+                      <a href={agency.phone.href}>{agency.phone.display}</a>
                     </div>
-                    <ul className="footer-social">
-                      <li><a href="#"><i className="fa-brands fa-facebook-f"></i></a></li>
-                      <li><a href="#"><i className="fa-brands fa-x-twitter"></i></a></li>
-                      <li><a href="#"><i className="fa-brands fa-pinterest-p"></i></a></li>
-                      <li><a href="#"><i className="fa-brands fa-instagram"></i></a></li>
-                    </ul>
+                    {agency.socialLinks.length > 0 && (<ul className="footer-social">{agency.socialLinks.map(({ href, label, iconClass }) => (<li key={href}><a href={href} aria-label={label}><i className={iconClass}></i></a></li>))}</ul>)}
                   </div>
                 </div>
                 {/*Footer Column*/}
-                <div className="col-xl-5 col-lg-5 col-md-6 col-sm-12">
-                  <div className="footer-widget-content text-center">
-                    <h1 className="footer-sing-up-title">subscribe our newsletter
-                      <br /> for latest any update and
-                      <br /> seasonal offer&apos;s
-                    </h1>
-                    <div className="sign-up">
-                      <form action="https://formspree.io/f/myyleorq" method="POST">
-                        <div className="sign-up-form">
-                          <div className="form-input-bx">
-                            <input type="email" name="email" placeholder="Enter Your E-Mail" required />
-                            <span><i className="fa-regular fa-envelope"></i></span>
-                            <button type="submit">SUBSCRIBE</button>
-                          </div>
-                        </div>
-                      </form>
-                    </div>
-                  </div>
-                </div>
-                {/*Footer Column*/}
-                <div className="col-xl-3 col-lg-3 col-md-6 col-sm-12">
+                <div className="col-xl-3 offset-xl-3 col-lg-3 offset-lg-3 col-md-5 col-sm-12">
                   <div className="footer-widget-content">
                     <h1 className="footer-title">quick links</h1>
                     <ul className="footer-menu">
-                      <li><Link href="/about">about us</Link></li>
-                      <li><Link href="/tour-list">our guides</Link></li>
-                      <li><Link href="/blog">latest blog</Link></li>
-                      <li><Link href="/contact">contact us</Link></li>
+                      {footerNav.map((item) => (
+                        <li key={item.href}><Link href={item.href}>{item.label}</Link></li>
+                      ))}
                     </ul>
                   </div>
                 </div>
@@ -73,7 +51,7 @@ export default function Footer() {
                 <div className="row">
                   <div className="col-lg-12 text-center">
                     <div className="footer-automation-title">
-                      <p className="typing">Travelik</p>
+                      <p className="rc-footer-brand">{agency.name}</p>
                     </div>
                   </div>
                 </div>
@@ -101,18 +79,10 @@ export default function Footer() {
               <div className="col-xl-3 col-lg-3 col-md-6">
                 <div className="footer-widget-content social">
                   <div className="logo">
-                    <Link href="/"><img src="/assets/images/footer-log2.png" alt="logo" /></Link>
+                    <Link href="/"><AgencyLogo role="footerInner" /></Link>
                   </div>
-                  <div className="footer-desc">Travelik is a modern &amp; luxury travel
-                    comfortable agency in USA. Clients
-                    also satisfied anytime
-                  </div>
-                  <ul className="footer-social">
-                    <li><a href="#"><i className="fa-brands fa-facebook-f"></i></a></li>
-                    <li><a href="#"><i className="fa-brands fa-x-twitter"></i></a></li>
-                    <li><a href="#"><i className="fa-brands fa-pinterest-p"></i></a></li>
-                    <li><a href="#"><i className="fa-brands fa-instagram"></i></a></li>
-                  </ul>
+                  <div className="footer-desc">{agency.tagline}</div>
+                  {agency.socialLinks.length > 0 && (<ul className="footer-social">{agency.socialLinks.map(({ href, label, iconClass }) => (<li key={href}><a href={href} aria-label={label}><i className={iconClass}></i></a></li>))}</ul>)}
                 </div>
               </div>
 
@@ -121,10 +91,9 @@ export default function Footer() {
                 <div className="footer-widget-content right">
                   <h3 className="footer-title">Company</h3>
                   <ul className="footer-menu">
-                    <li><Link href="/about">about us <i className="fa-solid fa-arrow-right"></i></Link></li>
-                    <li><Link href="/destination">our guides <i className="fa-solid fa-arrow-right"></i></Link></li>
-                    <li><Link href="/blog">latest blog <i className="fa-solid fa-arrow-right"></i></Link></li>
-                    <li><Link href="/contact">contact us <i className="fa-solid fa-arrow-right"></i></Link></li>
+                    {footerNav.map((item) => (
+                      <li key={item.href}><Link href={item.href}>{item.label} <i className="fa-solid fa-arrow-right"></i></Link></li>
+                    ))}
                   </ul>
                 </div>
               </div>
@@ -133,12 +102,9 @@ export default function Footer() {
                 <div className="footer-widget-content">
                   <h3 className="footer-title">Contact Us</h3>
                   <div className="footer-content">
-                    <div className="location"><span>Our Address</span>130/B alexon super market street
-                      <br /> Sandigo - USA
-                    </div>
+                    <div className="location"><span>Our Address</span>{agency.address}</div>
                     <ul className="contact-info">
-                      <li className="email-text"><a href="#">Send E-Mail</a></li>
-                      <li className="email-address"><a href="tel:+8896582">info.theme@gmail.com</a></li>
+                      <li><a href={agency.phone.href}>{agency.phone.display}</a></li>
                     </ul>
                   </div>
                 </div>
@@ -146,14 +112,11 @@ export default function Footer() {
 
               <div className="col-xl-3 col-lg-3 col-md-6 col-sm-12">
                 <div className="footer-widget-content">
-                  <h3 className="footer-title">Instagram post</h3>
+                  <h3 className="footer-title">Travel Gallery</h3>
                   <div className="recent-post">
-                    <Link href="/galary"><img src="/assets/images/main-home-classic/1.png" alt="" /></Link>
-                    <Link href="/galary"><img src="/assets/images/main-home-classic/2.png" alt="" /></Link>
-                    <Link href="/galary"><img src="/assets/images/main-home-classic/3.png" alt="" /></Link>
-                    <Link href="/galary"><img src="/assets/images/main-home-classic/4.png" alt="" /></Link>
-                    <Link href="/galary"><img src="/assets/images/main-home-classic/5.png" alt="" /></Link>
-                    <Link href="/galary"><img src="/assets/images/main-home-classic/6.png" alt="" /></Link>
+                    {agencyAssets.footerGallery.map(({ src, alt }) => (
+                      <span key={src}><img src={src} alt={alt} width={107} height={107} /></span>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -162,17 +125,9 @@ export default function Footer() {
             <div className="footer-bottom">
               <div className="row">
                 <div className="col-lg-6 col-md-6">
-                  <div className="copyright-text">© Travelik 2026 . All rights reserved by <a
-                      href="https://themeforest.net/user/dreamit-solution/portfolio" target="_blank" rel="noopener noreferrer">Dream IT Solution</a>
-                  </div>
+                  <div className="copyright-text">© {agency.name}</div>
                 </div>
                 <div className="col-lg-6 col-md-6">
-                  <div className="footer-bottom-menu">
-                    <ul>
-                      <li><a href="#">Sitemap</a></li>
-                      <li><a href="#">Terms &amp; Conditions</a></li>
-                    </ul>
-                  </div>
                 </div>
               </div>
             </div>

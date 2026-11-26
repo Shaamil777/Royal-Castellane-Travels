@@ -455,7 +455,7 @@ a.logo_two {
 }
 
 .sticky .travelik_btn a::before {
-    background: #EFA122;
+    background: var(--color-gold);
 }
 
 /* header menu right */
@@ -1311,7 +1311,7 @@ ul.social-box li a:hover {
     width: 164px;
     height: 164px;
     line-height: 164px;
-    background: #355A69;
+    background: var(--theme-bg-color5);
     border-radius: 50%;
     text-align: center;
     margin: auto;
@@ -1428,7 +1428,7 @@ ul.social-box li a:hover {
     height: 160px;
     width: 260px;
     border-radius: 20px;
-    border: 1px solid #12232726
+    border: 1px solid #30362B26
 }
 
 .travel-slider-dots .swiper-pagination-bullet-active {
@@ -1489,7 +1489,7 @@ ul.social-box li a:hover {
 ============================== */
 
 .travel-boking {
-    background: url(../images/main-home/boking-bg.png);
+    background: linear-gradient(105deg, var(--theme-bg-color5), var(--theme-bg-color2));
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center center;
@@ -1526,7 +1526,7 @@ ul.social-box li a:hover {
 }
 
 .bokking-tabs .tab-buttons .tab:hover {
-    background: #163538;
+    background: var(--theme-bg-color2);
 }
 
 .bokking-tabs .tab-buttons .tab.active {
@@ -1826,7 +1826,7 @@ p.section-desc {
 ==============================================*/
 
 .destination-section {
-    background: url(../images/main-home/destination-bg.png);
+    background: url(../images/royal-castellane/destination-edge.webp);
     background-position: center bottom;
     background-repeat: no-repeat;
     background-size: cover;
@@ -2093,7 +2093,7 @@ p.section-desc {
 <-- about-section-one-->
 ==============================================*/
 .about-section-one {
-    background: url(../images/main-home/about-bg.png);
+    background: radial-gradient(ellipse at 84% 55%, var(--color-primary), var(--theme-bg-color2) 68%);
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center bottom;
@@ -2333,8 +2333,8 @@ p.section-desc {
 .about-section-one.style_two .about-main-warpper {
     display: flex;
     gap: 75px;
-    border-top: 1px solid #edf5f61c;
-    border-bottom: 1px solid #edf5f60f;
+    border-top: 1px solid #F5F4EE1C;
+    border-bottom: 1px solid #F5F4EE0F;
     padding-top: 38px;
     padding-bottom: 12px;
     position: relative;
@@ -2353,15 +2353,15 @@ p.section-desc {
     height: 100%;
     width: 1px;
     text-align: center;
-    background: #edf5f60f;
+    background: #F5F4EE0F;
     margin: auto;
     bottom: 0;
 }
 
 .about-section-one.style_two .about-main-warpper .about-icon-box .about-icon {
-    background: #20353B;
+    background: var(--theme-bg-color5);
     flex-shrink: 0;
-    border: 1px solid #0cb2db96;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 59%, transparent);
 }
 
 .about-section-one.style_two .about-main-warpper .about-icon-box .about-icon-box-content h1 {
@@ -2411,12 +2411,12 @@ p.section-desc {
 }
 
 .about-section-one.style_three .about-main-warpper {
-    border-top: 1px solid #edf5f6;
-    border-bottom: 1px solid #edf5f6;
+    border-top: 1px solid var(--theme-bg-color4);
+    border-bottom: 1px solid var(--theme-bg-color4);
 }
 
 .about-section-one.style_two .about-main-warpper::before {
-    background: #edf5f6;
+    background: var(--theme-bg-color4);
 }
 
 .about-section-one.style_three .about-main-warpper .about-icon-box .about-icon {
@@ -2515,7 +2515,7 @@ p.section-desc {
 /* ============================================= */
 
 .populer-section {
-    background: url(../images/main-home/populer-bg.jpg);
+    background: linear-gradient(180deg, #30362B44, #24291F75), url(../images/royal-castellane/forest-coast.webp);
     background-position: center center;
     background-repeat: no-repeat;
     background-size: cover;
@@ -2955,7 +2955,7 @@ p.section-desc {
 }
 
 .populer-single-box.style__four .populer-contnet .populer-btn a {
-    border: 1px solid #909da173;
+    border: 1px solid #E5E6DB73;
     color: var(--text-color);
 }
 
@@ -3091,7 +3091,7 @@ p.section-desc {
 }
 
 .team-single-box {
-    background: url(../images/main-home/team-box-bg.png);
+    background: radial-gradient(ellipse at 50% 0%, var(--color-primary), var(--theme-bg-color2) 72%);
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center center;
@@ -3116,7 +3116,7 @@ p.section-desc {
     bottom: 0;
     height: 0;
     width: 100%;
-    background: linear-gradient(180deg, rgba(28, 45, 49, 0) 66.29%, #1C2D31 98%);
+    background: linear-gradient(180deg, transparent 66.29%, var(--theme-bg-color) 98%);
     transition: 0.5s;
 }
 
@@ -3172,7 +3172,7 @@ p.section-desc {
     display: inline-block;
     font-size: 14px;
     text-transform: uppercase;
-    background: #20353B;
+    background: var(--theme-bg-color5);
     border-radius: 30px;
     padding: 2px 25px;
     margin-top: 12px;
@@ -3219,7 +3219,7 @@ p.section-desc {
 }
 
 .team-single-box.style__two .team-thumb::before {
-    background: linear-gradient(180deg, rgba(12, 178, 219, 0) 65%, rgba(12, 178, 219, 0.9) 90%);
+    background: linear-gradient(180deg, transparent 65%, color-mix(in srgb, var(--color-primary) 90%, transparent) 90%);
     border-radius: 20px;
 }
 
@@ -3246,7 +3246,7 @@ p.section-desc {
  ============================================= */
 
 .testimonial-sectoin {
-    background: url(../images/main-home/testi-bg.jpg);
+    background: linear-gradient(180deg, #30362B44, #24291F75), url(../images/royal-castellane/forest-coast.webp);
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center center;
@@ -3315,7 +3315,7 @@ p.section-desc {
 .single-testi-box {
     display: flex;
     padding: 45px 40px 50px;
-    background: url(../images/main-home/testi-bg-box.png);
+    background: radial-gradient(ellipse at 0% 0%, var(--color-primary), var(--theme-bg-color2) 68%);
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center center;
@@ -3398,7 +3398,7 @@ h2.testi-title {
     position: absolute;
     content: '';
     left: 0;
-    background: #2594B0;
+    background: var(--color-primary);
     height: 200px;
     width: 200px;
     border-radius: 50%;
@@ -3584,7 +3584,7 @@ h2.testi-title {
  ============================================= */
 
 .travelling-offer-section {
-    background: url(../images/main-home/travelling-bg.png);
+    background: linear-gradient(110deg, var(--theme-bg-color2), var(--color-primary));
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center center;
@@ -3660,7 +3660,7 @@ h2.testi-title {
     padding: 100px 0 215px;
     position: relative;
     z-index: 1;
-    background: url(../images/main-home/blog-bg.png);
+    background: linear-gradient(180deg, var(--theme-bg-color2), var(--theme-bg-color5));
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center bottom;
@@ -3869,7 +3869,7 @@ h2.testi-title {
 
 .latest-blog-section.style__three .blog-single-box {
     background: transparent;
-    border: 1px solid #1c2d311c;
+    border: 1px solid #5B634F1C;
 }
 
 .latest-blog-section.style__three .blog-single-box .blog-content .blog-title a {
@@ -4017,7 +4017,7 @@ h2.testi-title {
 ==============================================*/
 .main-footer-one {
     padding: 200px 0px 12px;
-    background: url(../images/main-home/footer-bg.jpg);
+    background: linear-gradient(180deg, #30362BCC, #24291FE6), url(../images/royal-castellane/forest-coast.webp);
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center center;
@@ -4201,7 +4201,7 @@ h1.footer-sing-up-title {
     color: var(--color-white);
     font-weight: 300;
     text-transform: uppercase;
-    background: linear-gradient(180deg, #0CB2DB 0%, #FFFFFF 100%);
+    background: linear-gradient(180deg, var(--color-gold) 0%, #FFFFFF 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     font-family: var(--title-font);
@@ -4217,7 +4217,7 @@ h1.footer-sing-up-title {
 
 .main-footer-one.classic {
     padding: 120px 0 22px;
-    background: url(../images/main-home-classic/footer-bg.jpg);
+    background: linear-gradient(180deg, #30362BCC, #24291FE6), url(../images/royal-castellane/forest-coast.webp);
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center top;
@@ -4376,7 +4376,7 @@ h1.footer-sing-up-title {
     bottom: 0;
     height: 100%;
     width: 100%;
-    background: linear-gradient(180deg, rgba(23, 42, 47, 0) 50%, #172A2F 100%);
+    background: linear-gradient(180deg, transparent 50%, var(--theme-bg-color2) 100%);
     border-radius: 20px;
 }
 
@@ -4490,7 +4490,7 @@ h1.footer-sing-up-title {
 
 .counter-warpper .counter-single-bx:last-child {
     margin-left: -30px;
-    background: #20353B;
+    background: var(--theme-bg-color5);
 }
 
 .counter-single-bx {
@@ -5183,7 +5183,7 @@ p.subscribe-list i {
     width: 80px;
     height: 80px;
     line-height: 80px;
-    background: #14b7e6;
+    background: var(--color-gold);
     border-radius: 50%;
     justify-content: center;
     align-items: center;
@@ -5685,7 +5685,7 @@ p.subscribe-list i {
     top: 0;
     height: 100%;
     width: 100%;
-    background: linear-gradient(296deg, #122327cf 20%, #0cb2db4d 58%);
+    background: linear-gradient(296deg, #30362BCF 20%, color-mix(in srgb, var(--color-primary) 30%, transparent) 58%);
     z-index: -1;
 }
 
@@ -6952,7 +6952,7 @@ input.comment-box::placeholder {
 }
 
 .tour-details-side .form-list li .form-clt input::placeholder {
-    color: #455151;
+    color: var(--brand-ink);
 }
 
 .number-select {
@@ -6960,7 +6960,7 @@ input.comment-box::placeholder {
     padding: 11px 16px;
     font-size: 16px;
     font-weight: 400;
-    color: #455151;
+    color: var(--brand-ink);
     background-color: transparent;
     border: 1px solid rgba(21, 20, 21, 0.15);
     border-radius: 8px;
@@ -7012,7 +7012,7 @@ input.comment-box::placeholder {
 .tour-details-side .tickets-list p {
     font-size: 16px;
     font-weight: 400;
-    color: #455151;
+    color: var(--brand-ink);
     margin-bottom: 10px;
 }
 
@@ -7036,7 +7036,7 @@ input.comment-box::placeholder {
 .tour-details-side .extra-items p {
     font-size: 16px;
     font-weight: 400;
-    color: #455151;
+    color: var(--brand-ink);
     margin-bottom: 20px;
 }
 
@@ -7097,7 +7097,7 @@ Start hotel appoinment css
 .row.contact-info_item {
     border-radius: 20px;
     margin: 0;
-    background: url(../images/main-home/travelling-bg.png);
+    background: linear-gradient(110deg, var(--theme-bg-color2), var(--color-primary));
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center center;
