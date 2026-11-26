@@ -30,6 +30,7 @@ export default function ScriptLoader() {
 
   useEffect(() => {
     let isCancelled = false;
+    let cleanupTestimonialScroll: (() => void) | undefined;
 
     const loadSequential = async () => {
       for (const src of scripts) {
@@ -47,14 +48,24 @@ export default function ScriptLoader() {
         }
       }
 
+      if (isCancelled) return;
+
       if (typeof window !== 'undefined') {
         const w = window as any;
+        let wow;
         if (w.WOW) {
           try {
-            new w.WOW().init();
+            wow = new w.WOW();
+            wow.init();
           } catch {
             // ignore
           }
+        }
+        const testimonial = document.querySelector('.testimonial-sectoin.tp-panel-pin-area');
+        if (testimonial && w.initTestimonialScroll) {
+          await document.fonts.ready;
+          if (isCancelled) return;
+          cleanupTestimonialScroll = w.initTestimonialScroll(testimonial, wow);
         }
         if (w.ScrollTrigger) {
           try {
@@ -70,6 +81,7 @@ export default function ScriptLoader() {
 
     return () => {
       isCancelled = true;
+      cleanupTestimonialScroll?.();
     };
   }, [pathname]);
 

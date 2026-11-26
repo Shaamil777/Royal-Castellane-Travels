@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { agency, agencyAssets } from "@/content/agency";
 import Preloader from "@/components/Preloader";
 import Header from "@/components/Header";
 import MobileMenu from "@/components/MobileMenu";
@@ -6,12 +7,12 @@ import Sidebar from "@/components/Sidebar";
 import Footer from "@/components/Footer";
 import ScrollUp from "@/components/ScrollUp";
 import ScriptLoader from "@/components/ScriptLoader";
+import { SiteMenuProvider } from "@/components/SiteMenu";
 
 export const metadata: Metadata = {
-  title: "travelik – Hotel Booking & Travel Resort",
-  icons: {
-    icon: "/assets/images/fav-icon.png",
-  },
+  title: agency.name,
+  description: `${agency.tagline}. ${agency.category} in ${agency.location}.`,
+  icons: { icon: { url: agencyAssets.favicon, sizes: "64x64", type: "image/png" } },
 };
 
 const cssFiles = [
@@ -28,6 +29,7 @@ const cssFiles = [
   "/assets/css/responsive.css",
   "/assets/css/coustom-animation.css",
   "/assets/css/scroll-up.css",
+  "/assets/css/agency-brand.css",
 ];
 
 export default function RootLayout({
@@ -40,16 +42,18 @@ export default function RootLayout({
       <head>
         <meta charSet="UTF-8" />
         <meta httpEquiv="x-ua-compatible" content="ie=edge" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         {cssFiles.map((href, index) => (
           <link key={index} rel="stylesheet" href={href} type="text/css" media="all" />
         ))}
       </head>
       <body>
         <Preloader />
-        <Header />
-        <MobileMenu />
-        <Sidebar />
+        <SiteMenuProvider>
+          <Header />
+          <MobileMenu />
+          <Sidebar />
+        </SiteMenuProvider>
         {children}
         <Footer />
         <ScrollUp />

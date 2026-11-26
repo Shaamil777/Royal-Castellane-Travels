@@ -1,6 +1,5 @@
-"use client";
-
-import Link from "next/link";
+import InnerHero from "@/components/InnerHero";
+import { defaultHeroImage } from "@/content/pages";
 
 interface BreadcrumbProps {
   title: string;
@@ -8,36 +7,17 @@ interface BreadcrumbProps {
   bgImage?: string;
 }
 
-export default function Breadcrumb({
-  title,
-  pageName,
-  bgImage = "/assets/images/inner-page/inr-banner.jpg",
-}: BreadcrumbProps) {
+/**
+ * Compatibility wrapper. The template inner pages that have not been redesigned yet still call
+ * <Breadcrumb>, and now receive the shared inner-page hero. New pages should use <InnerHero>
+ * with content from content/pages.ts.
+ */
+export default function Breadcrumb({ title, pageName, bgImage }: BreadcrumbProps) {
   return (
-    <div
-      className="breadcumb-section d-flex align-items-center"
-      style={{ backgroundImage: `url(${bgImage})` }}
-    >
-      <div className="container">
-        <div className="row">
-          <div className="col-lg-12">
-            <div className="breadcumb-content text-center">
-              <h1>{title}</h1>
-              <ul className="breadcumb-item">
-                <li>
-                  <Link href="/">
-                    <i className="fa-solid fa-house"></i> Home{" "}
-                  </Link>
-                </li>
-                <li>
-                  <i className="fa-solid fa-arrow-right-long"></i>
-                  {pageName || title}
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <InnerHero
+      title={title}
+      breadcrumbs={[{ label: "Home", href: "/" }, { label: pageName || title }]}
+      image={bgImage ? { ...defaultHeroImage, src: bgImage, src2x: undefined, width2x: undefined } : undefined}
+    />
   );
 }

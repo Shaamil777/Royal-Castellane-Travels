@@ -44,6 +44,13 @@
         onePage: false,
     });
 
+    // Close the mobile menu after a link is used (client-side routing keeps the page alive), and on Escape.
+    $(document).on('click', '.mobile-menu .mean-nav a:not(.mean-expand)', function () {
+        $('.mobile-menu a.meanmenu-reveal.meanclose').trigger('click');
+    });
+    $(document).on('keydown', function (e) {
+        if (e.key === 'Escape') $('.mobile-menu a.meanmenu-reveal.meanclose').trigger('click').trigger('focus');
+    });
     //Header Search js
     if ($('.search-box-outer').length) {
         $('.search-box-outer').on('click', function () {
@@ -197,15 +204,30 @@
         });
         jQuery('.prgoress_indicator').on('click', function (event) {
             event.preventDefault();
-            jQuery('html, body').animate({ scrollTop: 0 }, duration);
+            // Bootstrap sets scroll-behavior: smooth on :root, which fights the jQuery animation
+            // and leaves the page short of the top. Switch it off while the animation runs.
+            var rootStyle = document.documentElement.style;
+            var previousBehavior = rootStyle.getPropertyValue('scroll-behavior');
+            var previousPriority = rootStyle.getPropertyPriority('scroll-behavior');
+            rootStyle.setProperty('scroll-behavior', 'auto', 'important');
+            jQuery('html, body').stop(true).animate({ scrollTop: 0 }, duration, function () {
+                if (previousBehavior) rootStyle.setProperty('scroll-behavior', previousBehavior, previousPriority);
+                else rootStyle.removeProperty('scroll-behavior');
+            });
             return false;
         });
     }
 
 
+    // The homepage destination and package carousels share one arrow pair. The template wires
+    // the arrows backwards (".slider-prev" advances), so correct it on the homepage only.
+    var homeArrowNav = document.querySelector(".agency-home-hero")
+        ? { nextEl: ".slider-next", prevEl: ".slider-prev" }
+        : { nextEl: ".slider-prev", prevEl: ".slider-next" };
+
     // Home-1 destination__swiper js
     var slider = new Swiper(".destination__swiper", {
-        speed: 1500,
+        speed: 800,
         slidesPerView: 3,
         spaceBetween: 30,
         loop: true,
@@ -234,10 +256,7 @@
             },
         },
         // Navigation arrows
-        navigation: {
-            nextEl: ".slider-prev",
-            prevEl: ".slider-next",
-        },
+        navigation: homeArrowNav,
     });
 
     // Home-1 Brand Active js
@@ -303,10 +322,7 @@
             },
         },
         // Navigation arrows
-        navigation: {
-            nextEl: ".slider-prev",
-            prevEl: ".slider-next",
-        },
+        navigation: homeArrowNav,
     });
 
     // Home-1 Classic popular__slider__active 2 js
@@ -606,9 +622,9 @@
     });
 
     // type animation text
-    const text = "travelik";
     const typingEl = document.querySelector(".typing");
     if (typingEl) {
+        const text = typingEl.dataset.typingText || typingEl.textContent.trim();
         function typingEffect() {
             typingEl.textContent = "";
             let i = 0;
@@ -655,38 +671,93 @@
         });
     }
 
-    // 1. panel pin section //
-	let pr = gsap.matchMedia();
+    window.initTestimonialScroll = function (area, wow) {
+        const summary = area.querySelector(".testi-left-wrpper");
+        const cards = Array.from(area.querySelectorAll(".single-testi-box"));
+        if (!summary || !cards.length) return;
 
-	pr.add("(min-width: 1199px)", () => {
-		let tl = gsap.timeline();
-		let panels = document.querySelectorAll('.tp-panel-pin');
+        const headings = Array.from(area.querySelectorAll(".text-effect"));
+        const headingContext = gsap.context(() => {
+            headings.forEach(animateScrollHeading);
+        }, area);
 
-		panels.forEach((section) => {
+        const header = document.getElementById("sticky-header");
+        const media = gsap.matchMedia();
+        media.add("(min-width: 1199px)", () => {
+            const pinTop = () => Math.ceil(Math.max(window.innerHeight * 0.1, header?.offsetHeight || 0));
+            const bottomPadding = () => parseFloat(getComputedStyle(area).paddingBottom);
+            const cardHeight = () => Math.max(...cards.map(card => card.offsetHeight));
+            const pinOptions = (panel, height) => ({
+                trigger: panel,
+                pin: panel,
+                // Keep the pins anchored to their section instead of the viewport.
+                pinType: "transform",
+                start: () => "top " + pinTop() + "px",
+                endTrigger: area,
+                end: () => "bottom " + (pinTop() + height() + bottomPadding()) + "px",
+                // The cards' natural heights supply the scroll distance.
+                pinSpacing: false,
+            });
 
-			// default value
-			let defaultStart = "top 10%";
-			let defaultEnd   = "bottom 99%";
+            ScrollTrigger.create({
+                ...pinOptions(summary, () => summary.offsetHeight),
+                onToggle: ({ isActive }) => {
+                    if (!isActive || !wow) return;
+                    // A scroll jump can skip WOW's entrance for the pinned summary.
+                    summary.querySelectorAll(".wow").forEach(element => {
+                        if (element.style.visibility === "hidden") wow.show(element);
+                    });
+                },
+            });
+            cards.forEach(card => ScrollTrigger.create(pinOptions(card, cardHeight)));
+        }, area);
 
-			// if attribute exists â†’ override
-			let startVal = section.dataset.start || defaultStart;
-			let endVal   = section.dataset.end   || defaultEnd;
+        // Wait until the viewport has settled before remeasuring after a layout change.
+        let refreshFrame;
+        let refreshingTestimonial = false;
+        const scheduleRefresh = () => {
+            if (refreshingTestimonial) return;
+            window.cancelAnimationFrame(refreshFrame);
+            refreshFrame = window.requestAnimationFrame(() => {
+                const rootStyle = document.documentElement.style;
+                const scrollBehavior = rootStyle.getPropertyValue("scroll-behavior");
+                const priority = rootStyle.getPropertyPriority("scroll-behavior");
+                rootStyle.setProperty("scroll-behavior", "auto");
+                refreshingTestimonial = true;
+                try {
+                    ScrollTrigger.refresh();
+                } finally {
+                    refreshingTestimonial = false;
+                    rootStyle.setProperty("scroll-behavior", scrollBehavior, priority);
+                }
+            });
+        };
+        // Native resize and load refreshes can run while the browser is restoring scroll.
+        ScrollTrigger.addEventListener("refresh", scheduleRefresh);
+        const resizeObserver = new ResizeObserver(scheduleRefresh);
+        resizeObserver.observe(document.body);
+        resizeObserver.observe(area);
 
-			tl.to(section, {
-				scrollTrigger: {
-					trigger: section,
-					pin: section,
-					scrub: 1,
-					start: startVal,
-					end: endVal,
-					endTrigger: '.tp-panel-pin-area',
-					pinSpacing: false,
-					markers: false,
-				}
-			});
+        let wasSticky = header?.classList.contains("sticky");
+        const headerObserver = new MutationObserver(() => {
+            const isSticky = header.classList.contains("sticky");
+            if (isSticky !== wasSticky) {
+                wasSticky = isSticky;
+                scheduleRefresh();
+            }
+        });
+        if (header) headerObserver.observe(header, { attributeFilter: ["class"] });
 
-		});
-	});
+        return () => {
+            headerObserver.disconnect();
+            resizeObserver.disconnect();
+            window.cancelAnimationFrame(refreshFrame);
+            ScrollTrigger.removeEventListener("refresh", scheduleRefresh);
+            media.revert();
+            headingContext.revert();
+            headings.forEach(heading => heading.split?.revert());
+        };
+    };
 
 
     //Video Modal cursor
@@ -709,42 +780,60 @@
 
 
     /* Text Effect Animation */
+    function animateScrollHeading(element) {
+        gsap.registerPlugin(SplitText);
+        element.split = new SplitText(element, {
+            type: "lines,words,chars",
+            linesClass: "split-line"
+        });
+
+        gsap.set(element.split.chars, { opacity: 0.3, x: -7 });
+        element.anim = gsap.to(element.split.chars, {
+            scrollTrigger: {
+                trigger: element,
+                start: "top 92%",
+                end: "top 60%",
+                scrub: 1,
+            },
+            x: 0,
+            y: 0,
+            opacity: 1,
+            duration: 0.7,
+            stagger: 0.2,
+        });
+    }
+
     function initHeadingAnimation() {
-
-        if ($('.text-effect').length) {
-            var textheading = $(".text-effect");
-
-            if (textheading.length === 0) return; gsap.registerPlugin(SplitText); textheading.each(function (index, el) {
-
-                el.split = new SplitText(el, {
-                    type: "lines,words,chars",
-                    linesClass: "split-line"
+        var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReduced) return;
+        if (document.querySelector('body > .agency-home-hero')) {
+            // Homepage: one gentle fade-up per heading, played once as it enters view.
+            // Headings are only hidden by this script, so they stay visible if it fails.
+            if (!('IntersectionObserver' in window)) return;
+            var revealObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        var revealTarget = entry.target.classList.contains('rc-reveal') ? entry.target : entry.target.querySelector('.rc-reveal');
+                        if (revealTarget) revealTarget.classList.add('rc-in');
+                        revealObserver.unobserve(entry.target);
+                    }
                 });
-
-                if ($(el).hasClass('text-effect')) {
-                    gsap.set(el.split.chars, {
-                        opacity: .3,
-                        x: "-7",
-                    });
-                }
-                el.anim = gsap.to(el.split.chars, {
-                    scrollTrigger: {
-                        trigger: el,
-                        start: "top 92%",
-                        end: "top 60%",
-                        markers: false,
-                        scrub: 1,
-                    },
-
-                    x: "0",
-                    y: "0",
-                    opacity: 1,
-                    duration: .7,
-                    stagger: 0.2,
-                });
-
+            }, { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
+            document.querySelectorAll('.text-effect, .rc-observe, .rc-footer-brand').forEach(function (heading) {
+                if (heading.closest('.testimonial-sectoin.tp-panel-pin-area')) return;
+                var box = heading.getBoundingClientRect();
+                if (box.top < window.innerHeight * 0.94 && box.bottom > 0) return;
+                heading.classList.add('rc-reveal');
+                // A clipped element has no visible area, so watch its wrapper instead.
+                revealObserver.observe(heading.classList.contains('rc-footer-brand') ? heading.parentElement : heading);
             });
+            return;
         }
+        document.querySelectorAll(".text-effect").forEach(element => {
+            if (!element.closest(".testimonial-sectoin.tp-panel-pin-area")) {
+                animateScrollHeading(element);
+            }
+        });
 
         if ($('.text-anime-1').length) {
             let staggerAmount = 0.05,
@@ -945,33 +1034,6 @@
 })(jQuery);
 
 
-
-
-// testimonal opacity
-gsap.registerPlugin(ScrollTrigger);
-
-const width = window.innerWidth;
-const boxes = gsap.utils.toArray(".single-testi-box");
-const container = document.getElementById("scroll-container");
-const stickyBox = document.getElementById("sticky-box");
-
-// Sticky right box
-if (width >= 1200) {
-    ScrollTrigger.create({
-        trigger: stickyBox,
-        start: "top 9%",
-        endTrigger: container,
-        end:
-            width >= 1700
-                ? "bottom 103.2%"
-                : width >= 1400
-                    ? "bottom 180%"
-                    : "bottom 160%",
-        pin: true,
-        pinSpacing: false,
-        scrub: false,
-    });
-}
 
 
 // Bokking Tab
