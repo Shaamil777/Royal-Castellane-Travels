@@ -1,7 +1,9 @@
 'use client';
 
 import Link from "next/link";
+import { agency, agencyAssets } from "@/content/agency";
 import Breadcrumb from "@/components/Breadcrumb";
+import EnquiryForm from '@/components/EnquiryForm';
 
 export default function BlogDetailsPage() {
   return (
@@ -155,7 +157,7 @@ export default function BlogDetailsPage() {
 										<div className="comment-title two">
 											<h3>Leave A Comments</h3>
 										</div>
-										<form action="https://formspree.io/f/myyleorq" method="POST">
+										<EnquiryForm>
 											<div className="row">
 												<div className="col-md-6"><input type="text" className="comment-box"
 														name="comment-name" placeholder="Your Name *" />
@@ -176,7 +178,7 @@ export default function BlogDetailsPage() {
 												</div>
 												<input type="submit" value="Submit Now" className="submit-comment" />
 											</div>
-										</form>
+										</EnquiryForm>
 										<div id="status"></div>
 									</div>
 								</div>
@@ -291,18 +293,18 @@ export default function BlogDetailsPage() {
 			<div className="row align-items-center">
 				<div className="col-lg-4 col-md-6">
 					<div className="travelling-title">
-						<h2>book your next escape <br /> with travelik</h2>
+						<h2>Plan your next escape <br /> with {agency.shortName}</h2>
 					</div>
 				</div>
 				<div className="col-lg-4 col-md-6">
 					<div className="news-img">
-						<img src="/assets/images/home2/news-img.png" alt="" />
+						<img src={agencyAssets.newsletter} alt="" width={225} height={237} />
 					</div>
 				</div>
 				<div className="col-lg-4 col-md-6">
 					<div className="subscribe-signle-box right-warpper style__two">
 						<div className="sign-up">
-							<form action="https://formspree.io/f/myyleorq" method="POST">
+							<EnquiryForm>
 								<div className="sign-up-form">
 									<div className="form-input-bx">
 										<input type="email" name="email" placeholder="Enter Your E-Mail" required />
@@ -310,7 +312,7 @@ export default function BlogDetailsPage() {
 										<button type="submit">SUBSCRIBE</button>
 									</div>
 								</div>
-							</form>
+							</EnquiryForm>
 						</div>
 					</div>
 				</div>

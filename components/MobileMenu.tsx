@@ -1,58 +1,64 @@
 'use client';
 
+import { useRef } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import AgencyLogo from "@/components/AgencyLogo";
+import { useFocusTrap, useSiteMenu } from "@/components/SiteMenu";
+import { agency } from "@/content/agency";
+import { isNavActive, mainNav, visibleNav } from "@/content/site";
 
+/**
+ * Navigation bar for screens below 992px. State lives in React (no cloned markup), links use
+ * client-side routing, and the current page is marked with aria-current.
+ */
 export default function MobileMenu() {
+  const pathname = usePathname();
+  const { open, toggle, close } = useSiteMenu();
+  const isOpen = open === 'mobile';
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useFocusTrap(rootRef, isOpen);
+
   return (
-    <>
-      {/*========= Mobile Menu ========== */}
-      <div className="mobile-menu-area sticky d-sm-block d-md-block d-lg-none">
-        <div className="mobile-menu">
-          <nav className="header-menu">
-            <div className="mobile-logo">
-              <Link className="logo_img" href="/" title="travelik">
-                <img src="/assets/images/footer-logo.png" alt="logo" />
-              </Link>
-            </div>
-            <ul className="nav_scroll">
-              <li><Link href="/">Home</Link></li>
-              <li><Link href="/about">About Us</Link></li>
-              <li><a href="#">Tours</a>
-                <ul className="sub_menu">
-                  <li><Link href="/tour-grid">Tour Grid</Link></li>
-                  <li><Link href="/tour-list">Tour List</Link></li>
-                  <li><Link href="/tour-details">Tour Details</Link></li>
-                </ul>
-              </li>
-              <li><a href="#">pages</a>
-                <ul className="sub_menu">
-                  <li><Link href="/about">About Us</Link></li>
-                  <li><Link href="/service">Service</Link></li>
-                  <li><Link href="/service">Service Details</Link></li>
-                  <li><Link href="/destination">Destination</Link></li>
-                  <li><Link href="/donation">Donation</Link></li>
-                  <li><Link href="/donation-details">Donation Details</Link></li>
-                  <li><Link href="/galary">Galary</Link></li>
-                  <li><Link href="/login">Login</Link></li>
-                  <li><Link href="/team">Team</Link></li>
-                  <li><Link href="/team-details">Team Details</Link></li>
-                  <li><Link href="/contact">Contact</Link></li>
-                </ul>
-              </li>
-              <li><a href="#">Blog</a>
-                <ul className="sub_menu">
-                  <li><Link href="/blog">Blog</Link></li>
-                  <li><Link href="/blog-list">Blog List</Link></li>
-                  <li><Link href="/blog-2colum">Blog 2Colum</Link></li>
-                  <li><Link href="/blog-details">Blog Details</Link></li>
-                </ul>
-              </li>
-              <li><Link href="/contact">Contact</Link></li>
-            </ul>
-          </nav>
-        </div>
+    <div ref={rootRef} className="rc-mnav" data-open={isOpen}>
+      <div className="rc-mnav__bar">
+        <Link className="rc-mnav__logo" href="/" title={agency.name} onClick={() => close({ restoreFocus: false })}>
+          <AgencyLogo role="mobile" />
+        </Link>
+        <button
+          type="button"
+          className="rc-mnav__toggle"
+          aria-label={isOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={isOpen}
+          aria-controls="rc-mobile-nav"
+          onClick={() => toggle('mobile')}
+        >
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </button>
       </div>
-      {/*========= End Mobile Memu========== */}
-    </>
+      <nav id="rc-mobile-nav" className="rc-mnav__panel" aria-label="Mobile" inert={!isOpen}>
+        <ul>
+          {visibleNav(mainNav).map((item) => {
+            const active = isNavActive(item, pathname);
+            return (
+              <li key={item.href}>
+                <Link href={item.href} aria-current={active ? 'page' : undefined} onClick={() => close({ restoreFocus: false })}>
+                  {item.label}
+                </Link>
+              </li>
+            );
+          })}
+          <li className="rc-mnav__call">
+            <a href={agency.phone.href} onClick={() => close({ restoreFocus: false })}>
+              Call {agency.phone.display}
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <button type="button" className="rc-mnav__scrim" tabIndex={-1} aria-hidden="true" onClick={() => close()} />
+    </div>
   );
 }

@@ -1,0 +1,54 @@
+import type { ReactNode } from 'react';
+import Link from 'next/link';
+import type { homeContent } from '@/content/home';
+import MediaImg from '@/components/MediaImg';
+import SectionHeading from '@/components/SectionHeading';
+
+type DestinationsContent = typeof homeContent.destinations;
+
+const CARD_SIZES = '(min-width: 1200px) 302px, (min-width: 768px) 354px, calc(100vw - 40px)';
+
+/** Destination carousel. `children` (the enquiry card) is rendered above the heading. */
+export default function HomeDestinations({ content, children }: { content: DestinationsContent; children?: ReactNode }) {
+  return (
+    <div className="destination-section" id="destinations">
+      <div className="auto-container">
+        {children}
+        <div className="row align-items-center">
+          <div className="col-xl-6">
+            <SectionHeading heading={content.heading} />
+          </div>
+        </div>
+        <div className="row">
+          <div className="col-lg-12">
+            <div className="custom-swiper-slider">
+              <div className="swiper destination__swiper">
+                <div className="swiper-wrapper">
+                  {content.items.map((item) => (
+                    <div className="swiper-slide" key={item.name}>
+                      <div className="destination-single-box wow fadeInUp">
+                        <div className="destination-thumb">
+                          <figure className="reveal image-anime">
+                            <MediaImg image={item.image} sizes={CARD_SIZES} />
+                          </figure>
+                        </div>
+                        <div className="destination-content">
+                          <h1><Link href={item.href}>{item.name}</Link></h1>
+                          {item.description && <p>{item.description}</p>}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="destination__arrow__bx">
+                <button className="slider-prev" tabIndex={0} aria-label="Previous slide"><i className="fa-solid fa-angle-left"></i></button>
+                <button className="slider-next" tabIndex={0} aria-label="Next slide"><i className="fa-solid fa-angle-right"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

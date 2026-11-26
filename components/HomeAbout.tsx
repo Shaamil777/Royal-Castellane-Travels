@@ -1,0 +1,39 @@
+import Link from 'next/link';
+import type { homeContent } from '@/content/home';
+import ArrowIcon from '@/components/ArrowIcon';
+import MediaImg from '@/components/MediaImg';
+import SectionHeading from '@/components/SectionHeading';
+
+type AboutContent = typeof homeContent.about;
+
+/** About: two photographs (overlapping on wide screens) beside a short text block. */
+export default function HomeAbout({ content }: { content: AboutContent }) {
+  return (
+    <div className="about-section-one">
+      <div className="auto-container">
+        <div className="row">
+          <div className="col-xl-6">
+            <div className="rc-about-media wow fadeInUp">
+              <figure className="rc-about-media__back reveal image-anime">
+                <MediaImg image={content.images.back} sizes="(min-width: 1200px) 400px, (min-width: 576px) 46vw, 0px" />
+              </figure>
+              <figure className="rc-about-media__front reveal image-anime">
+                <MediaImg image={content.images.front} sizes="(min-width: 1200px) 400px, (min-width: 576px) 46vw, calc(100vw - 40px)" />
+              </figure>
+            </div>
+          </div>
+          <div className="col-xl-6 wow fade-up">
+            <div className="about-content">
+              <SectionHeading heading={content.heading}>
+                <p className="section-desc">{content.body}</p>
+              </SectionHeading>
+              <div className="about-btn wow fadeInUp" data-wow-delay="0.6s">
+                <Link href={content.cta.href}>{content.cta.label}<ArrowIcon fill="white" /></Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

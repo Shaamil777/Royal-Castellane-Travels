@@ -1,6 +1,8 @@
 'use client';
 
 import Link from "next/link";
+import { agency, agencyAssets } from "@/content/agency";
+import EnquiryForm from '@/components/EnquiryForm';
 
 export default function TourGridPage() {
   return (
@@ -26,7 +28,7 @@ export default function TourGridPage() {
 				<div className="col-lg-12">
 					{/* travel bokking */}
 					<div className="travel-boking style-two">
-						<form action="https://formspree.io/f/myyleorq" method="POST" id="dreamit-form">
+						<EnquiryForm id="dreamit-form">
 							<div className="add-bg active">
 								<div className="booking-box ">
 									<div className="bokking-main-card">
@@ -120,7 +122,7 @@ export default function TourGridPage() {
 									</div>
 								</div>
 							</div>
-						</form>
+						</EnquiryForm>
 						<div id="status"></div>
 					</div>
 				</div>
@@ -592,18 +594,18 @@ export default function TourGridPage() {
 			<div className="row align-items-center">
 				<div className="col-lg-4 col-md-6">
 					<div className="travelling-title">
-						<h2>book your next escape <br /> with travelik</h2>
+						<h2>Plan your next escape <br /> with {agency.shortName}</h2>
 					</div>
 				</div>
 				<div className="col-lg-4 col-md-6">
 					<div className="news-img">
-						<img src="/assets/images/home2/news-img.png" alt="" />
+						<img src={agencyAssets.newsletter} alt="" width={225} height={237} />
 					</div>
 				</div>
 				<div className="col-lg-4 col-md-6">
 					<div className="subscribe-signle-box right-warpper style__two">
 						<div className="sign-up">
-							<form action="https://formspree.io/f/myyleorq" method="POST">
+							<EnquiryForm>
 								<div className="sign-up-form">
 									<div className="form-input-bx">
 										<input type="email" name="email" placeholder="Enter Your E-Mail" required />
@@ -611,7 +613,7 @@ export default function TourGridPage() {
 										<button type="submit">SUBSCRIBE</button>
 									</div>
 								</div>
-							</form>
+							</EnquiryForm>
 						</div>
 					</div>
 				</div>

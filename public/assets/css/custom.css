@@ -9,13 +9,16 @@
 
 /*----------  Body CSS  ----------*/
 :root {
-    --color-white: #fff;
-    --color-btn: #0CB2DB;
-    --color-btn1: #1C2D31;
+    --color-primary: #5B634F;
+    --color-gold: #FFD69F;
+    --color-white: #FFFFFF;
+    --brand-ink: #24291F;
+    --color-btn: var(--color-gold);
+    --color-btn1: var(--theme-bg-color);
 
-    --text-color: #909DA1;
-    --primary-color: #0CB2DB;
-    --title-color: #fff;
+    --text-color: #E5E6DB;
+    --primary-color: var(--color-gold);
+    --title-color: var(--color-white);
     --color-black1: #1E1E1E;
 
     --color-border: rgb(10 10 10 / 10%);
@@ -37,11 +40,11 @@
 
 
     /* background color */
-    --theme-bg-color: #1C2D31;
-    --theme-bg-color2: #122327;
-    --theme-bg-color3: #D6EEF3;
-    --theme-bg-color4: #EDF5F6;
-    --theme-bg-color5: #20353B;
+    --theme-bg-color: var(--color-primary);
+    --theme-bg-color2: #30362B;
+    --theme-bg-color3: #E3E5DB;
+    --theme-bg-color4: #F5F4EE;
+    --theme-bg-color5: #484F40;
 
     --color-gradient-1: linear-gradient(180deg, #212121 0%, #171717 100%);
     --border-grdient-1: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.08) 100%);
@@ -56,8 +59,8 @@
     --container-width: 1470px;
 
     /* light color */
-    --color-white2: #EDF5F6;
-    --title-color2: #122327;
+    --color-white2: var(--theme-bg-color4);
+    --title-color2: var(--brand-ink);
 
 }
 
@@ -280,7 +283,7 @@ img {
     height: 0%;
     left: 50%;
     top: 50%;
-    background-color: rgb(18 35 39 / 11%);
+    background-color: color-mix(in srgb, var(--theme-bg-color2) 11%, transparent);
     transform: translate(-50%, -50%) rotate(-45deg);
     z-index: 1;
 }
