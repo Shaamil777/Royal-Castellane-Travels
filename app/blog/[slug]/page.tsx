@@ -170,7 +170,7 @@ export default async function BlogPostPage({
   const otherCategory = allPublished.filter((p) => p.category !== post.category);
 
   let related = sameCategory.slice(0, 3);
-  if (related.length < 2) {
+  if (related.length < 3) {
     related = [...related, ...otherCategory].slice(0, 3);
   }
 
@@ -245,7 +245,8 @@ export default async function BlogPostPage({
             alt={post.featuredImage.alt}
             width={post.featuredImage.width}
             height={post.featuredImage.height}
-            loading="lazy"
+            loading="eager"
+            fetchPriority="high"
             decoding="async"
             style={objectPosition ? { objectPosition } : undefined}
           />
