@@ -1,0 +1,14 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": "B1",
+      "summary": "Undocumented non-typographic and undisclosed typographic changes outside the Phase 5.3.1 appended block",
+      "file": "public/assets/css/agency-brand.css",
+      "detail": "The diff contains four hunks in the pre-existing .rc-inner-hero__crumbs and .rc-inner-hero__title blocks that are not mentioned in the report and are not part of the appended Phase 5.3.1 section. (A) overflow: hidden added to .rc-inner-hero__crumbs — a layout/clipping property outside the typography-only scope. (B) max-width: 100% added to .rc-inner-hero__crumbs a and to .rc-inner-hero__title — a sizing/layout property. (C) .rc-inner-hero__title font-size clamp changed from clamp(2.75rem, 1.5rem + 4.8vw, 5.25rem) to clamp(1.75rem, 1rem + 5.5vw, 5.25rem) and responsive override from clamp(2.1rem, 6vw, 3rem) to clamp(1.75rem, 6vw, 3rem) — not documented; the report explicitly states clamp values were left unchanged. (D) text-wrap: balance and overflow-wrap: anywhere removed from .rc-inner-hero__title and replaced with overflow-wrap: break-word + word-break: break-word — not documented.",
+      "consequence": "The report's scope claim that all changes are confined to the appended section is inaccurate. Non-typographic layout properties were applied without disclosure or justification. The InnerHero title mobile minimum is reduced by 37% (2.75rem → 1.75rem) without documentation, visibly affecting every inner-page hero at narrow widths.",
+      "correction": "Document all four hunk areas in the report. For overflow: hidden and max-width on the breadcrumb elements, either justify as necessary overflow remediation caused by the typography change (and confirm they are within acceptable scope) or revert them. The .rc-inner-hero__title font-size clamp change must be documented explicitly with its mobile impact assessed. Remove the false claim that clamp values were left unchanged."
+    }
+  ],
+  "reviewDoc": "c:\\users\\pro\\OneDrive\\Desktop\\Royal_castellane_travels\\Royal-Castellane-Travels\\.agents\\tasks\\blog-phase5.3.1-typography-review.md"
+}

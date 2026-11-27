@@ -1,0 +1,8 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    "Unscoped inner-hero title changes (confirmed): .rc-inner-hero__title font-size clamp minimum reduced from 2.75rem to 1.75rem, text-wrap: balance removed, overflow-wrap/word-break/max-width added. Also two .rc-inner-hero__crumbs rules changed. These affect all pages using the inner-hero (About, Contact, article) and are not recorded in the Phase 5.3.2 report. If the motivation was article title overflow, the fix should target .rc-article .rc-inner-hero__title rather than the shared selector, or be issued in a separate commit.",
+    "Hash guard on cross-page anchor navigation not explicitly tested (possible): ScrollRestorer reads window.location.hash after the new URL is committed, so /page#anchor navigation from a different page should correctly suppress the scroll reset. No explicit test of this path is recorded. If any internal Link navigates cross-page to a hash anchor, add a manual test to confirm there is no visible scroll-to-top-then-jump."
+  ],
+  "reviewDoc": "c:\\users\\pro\\OneDrive\\Desktop\\Royal_castellane_travels\\Royal-Castellane-Travels\\.agents\\tasks\\blog-phase5.3.2-review.md"
+}

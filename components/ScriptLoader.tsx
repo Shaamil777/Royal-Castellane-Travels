@@ -72,6 +72,15 @@ export default function ScriptLoader() {
             spaceBetween: 30,
             loop: true,
             autoplay: false,
+            touchStartPreventDefault: false,
+            simulateTouch: true,
+            // Auto-update when the DOM or container dimensions change.
+            // Catches the case where Swiper initialises before layout settles
+            // (common on first mobile load after main.js runs and ScriptLoader
+            // immediately destroys+recreates the instance).
+            observer: true,
+            observeParents: true,
+            observeSlideChildren: true,
             breakpoints: {
               1920: { slidesPerView: 4 },
               1400: { slidesPerView: 4 },
@@ -82,6 +91,17 @@ export default function ScriptLoader() {
               0:    { slidesPerView: 1 },
             },
             navigation: arrowNav,
+          });
+          // Force a remeasure after the browser has had a chance to complete
+          // layout. Without this, Swiper may capture a zero or stale container
+          // width when the instance is created synchronously right after destroy.
+          const sw = swiperRef.current;
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              if (!isCancelled && sw && !sw.destroyed) {
+                sw.update();
+              }
+            });
           });
         }
 

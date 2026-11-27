@@ -1,4 +1,4 @@
-/* Agency accents and surfaces layered over the original template. */
+ï»¿/* Agency accents and surfaces layered over the original template. */
 body {
     background-color: var(--theme-bg-color2);
 }
@@ -4873,11 +4873,11 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
 
 
 /* ==========================================================================
-   Phase 5.3.2 — Article Heading Hierarchy & Spacing
+   Phase 5.3.2 ï¿½ Article Heading Hierarchy & Spacing
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   Custom size tokens — override the Phase 5.3 defaults.
+   Custom size tokens ï¿½ override the Phase 5.3 defaults.
    H2 needed more visual weight; H3/H4 needed clearer step-down.
    -------------------------------------------------------------------------- */
 .rc-article {
@@ -4887,7 +4887,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
 }
 
 /* --------------------------------------------------------------------------
-   H2 — major section opener
+   H2 ï¿½ major section opener
    BEFORE: margin 2.5em top / 0.75em bottom; font-weight 600 ? 500 (5.3.1);
            size clamp(1.375rem, 2.5vw, 1.75rem)
    AFTER:  margin 3.25rem top / 1rem bottom; weight 400 (Cormorant reads
@@ -4905,7 +4905,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
 }
 
 /* --------------------------------------------------------------------------
-   H3 — subsection
+   H3 ï¿½ subsection
    BEFORE: margin 2em top / 0.65em bottom; weight 600 ? 500 (5.3.1);
            size clamp(1.125rem, 2vw, 1.375rem)
    AFTER:  margin 2.25rem top / 0.75rem bottom; weight 500;
@@ -4920,9 +4920,9 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
 }
 
 /* --------------------------------------------------------------------------
-   H4 — minor heading
+   H4 ï¿½ minor heading
    BEFORE: margin 1.75em top / 0.5em bottom; weight 600 ? 500 (5.3.1);
-           size clamp(1rem, 1.5vw, 1.125rem) — nearly identical to body text
+           size clamp(1rem, 1.5vw, 1.125rem) ï¿½ nearly identical to body text
    AFTER:  margin 1.75rem top / 0.5rem bottom; weight 500;
            size clamp(1.0625rem, 1.6vw, 1.25rem); open tracking to distinguish
            from body copy.
@@ -4937,7 +4937,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
 }
 
 /* --------------------------------------------------------------------------
-   Paragraph spacing — ensure paragraphs never touch headings from below.
+   Paragraph spacing ï¿½ ensure paragraphs never touch headings from below.
    The existing 1.5em rule is correct at desktop; add a rem floor so it
    doesn't collapse too far on the smallest viewports.
    -------------------------------------------------------------------------- */
@@ -4954,7 +4954,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
 }
 
 /* --------------------------------------------------------------------------
-   Related articles heading — editorial, not competing with H2.
+   Related articles heading ï¿½ editorial, not competing with H2.
    Use Cormorant Garamond (--heading-font set by Phase 5.3.1) at weight 400.
    -------------------------------------------------------------------------- */
 .rc-article__related-heading {
@@ -4966,7 +4966,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
 }
 
 /* --------------------------------------------------------------------------
-   CTA heading — warm and editorial, Cormorant Garamond weight 400.
+   CTA heading ï¿½ warm and editorial, Cormorant Garamond weight 400.
    -------------------------------------------------------------------------- */
 .rc-article-cta__heading {
   font-family: var(--heading-font);
@@ -4977,7 +4977,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
 }
 
 /* --------------------------------------------------------------------------
-   Responsive — narrow viewports (320–430px)
+   Responsive ï¿½ narrow viewports (320ï¿½430px)
    The clamp() values handle most cases. These rules add extra breathing room
    at the bottom of the scale where headings could otherwise feel tight.
    -------------------------------------------------------------------------- */
@@ -4993,7 +4993,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
 }
 
 /* --------------------------------------------------------------------------
-   Reduced motion — no changes needed (no transitions on headings).
+   Reduced motion ï¿½ no changes needed (no transitions on headings).
    -------------------------------------------------------------------------- */
 
 /* ==========================================================================
@@ -5074,6 +5074,22 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     transition: opacity 0.5s ease;
     pointer-events: none;
 }
+/* CSS-only auto-dismiss: fades the preloader out after ~4 s with no JS needed.
+   pointer-events:none is set on the BASE .preloader rule (in style.css it is not
+   set, defaulting to auto). We override it here to none unconditionally so the
+   full-screen z-index:999999 overlay NEVER intercepts any touch or click event â€”
+   not while loading, not after fading out, not before React removes the node.
+   The spinner is purely visual; there is no reason for it to ever be interactive. */
+.preloader {
+    pointer-events: none !important;
+}
+@keyframes preloader-auto-hide {
+    0%,  87% { opacity: 1; }
+    100%      { opacity: 0; }
+}
+.preloader:not(.preloader--out) {
+    animation: preloader-auto-hide 4.6s linear 1 forwards;
+}
 
 /* Homepage footer copyright: subtle line above the brand name animation. */
 .rc-footer-copyright {
@@ -5083,4 +5099,32 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: rgb(255 255 255 / 45%);
+}
+
+/* ==========================================================================
+   Phase 6.0 - Homepage hero title mobile overflow fix
+   Title: explicit <br> in JSX splits "Where Every Journey" / "Becomes Royal".
+   Lead: max-width:32rem base rule resolves to ~512px; override to 100%.
+   ========================================================================== */
+@media (max-width: 767px) {
+    .rc-hero .auto-container {
+        min-width: 0;
+        width: 100%;
+    }
+    .rc-hero__title {
+        font-size: clamp(1.5rem, 8vw, 3.4rem) !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        white-space: normal !important;
+        text-wrap: wrap !important;
+    }
+    .rc-hero__title-br {
+        display: block;
+    }
+    .rc-hero__lead {
+        max-width: 100% !important;
+        overflow-wrap: break-word;
+        word-break: break-word;
+        white-space: normal;
+    }
 }

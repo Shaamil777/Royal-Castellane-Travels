@@ -64,7 +64,11 @@ export default function HeroVideo() {
       <div className="rc-hero__shade" aria-hidden="true" />
       <div className="auto-container rc-hero__inner">
         <p className="rc-hero__eyebrow">{agency.location}</p>
-        <h1 className="rc-hero__title">{agency.tagline}</h1>
+        <h1 className="rc-hero__title">
+          <span className="rc-hero__title-line1">Where Every Journey</span>
+          <br className="rc-hero__title-br" />
+          <span className="rc-hero__title-line2">Becomes Royal</span>
+        </h1>
         <p className="rc-hero__lead">{homepageHeroIntro}</p>
         <div className="rc-hero__actions about-btn">
           <Link href={homeContent.hero.cta.href}>
