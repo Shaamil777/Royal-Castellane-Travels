@@ -19,8 +19,7 @@ export const mainNav: readonly NavItem[] = [
   { label: "Home", href: "/" },
   { label: "About Us", href: "/about" },
   { label: "Destinations", href: "/#destinations" },
-  // Hidden until the Blog has real articles. Set `visible: true` (or remove the flag) to publish it.
-  { label: "Blog", href: "/blog", match: ["/blog"], visible: false },
+  { label: "Blog", href: "/blog", match: ["/blog"], visible: true },
   { label: "Contact", href: "/contact", footerLabel: "Contact Us" },
 ];
 
