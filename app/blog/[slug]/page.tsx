@@ -11,6 +11,7 @@ import {
   type ContentBlock,
 } from "@/content/blog";
 import { objectPositionFor } from "@/content/media";
+import { defaultHeroImage } from "@/content/pages";
 
 // ---------------------------------------------------------------------------
 // Static params
@@ -33,7 +34,7 @@ export async function generateMetadata({
   const post = getPostBySlug(slug);
 
   if (!post) {
-    return { title: "Post Not Found", description: "" };
+    return {};
   }
 
   const title = post.seoTitle ?? post.title;
@@ -187,7 +188,7 @@ export default async function BlogPostPage({
           { label: "Blog", href: "/blog" },
           { label: post.title },
         ]}
-        image={post.featuredImage}
+        image={defaultHeroImage}
         overlay="olive"
       />
 
