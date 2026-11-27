@@ -15,6 +15,13 @@ const PhoneIcon = () => (
   </svg>
 );
 
+const MailIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+    <rect x="2" y="4" width="20" height="16" rx="2" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    <path d="M2 7l10 7 10-7" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+  </svg>
+);
+
 /** Verified contact details beside the enquiry form: an introduction, then one row per detail. */
 export default function ContactDetails({ intro, details }: { intro: IntroContent; details: readonly ContactDetail[] }) {
   return (
@@ -25,7 +32,9 @@ export default function ContactDetails({ intro, details }: { intro: IntroContent
       <ul className="rc-contact-details__list">
         {details.map((detail) => (
           <li key={detail.id} className="rc-contact-details__item">
-            <span className="rc-contact-details__icon">{detail.kind === 'phone' ? <PhoneIcon /> : <PinIcon />}</span>
+            <span className="rc-contact-details__icon">
+              {detail.kind === 'phone' ? <PhoneIcon /> : detail.kind === 'email' ? <MailIcon /> : <PinIcon />}
+            </span>
             <div>
               <h3 className="rc-contact-details__label">{detail.label}</h3>
               {detail.kind === 'address' ? (

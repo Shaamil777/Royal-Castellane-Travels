@@ -23,7 +23,7 @@ export const directionsUrlFor = (address: string): string =>
 
 export type ContactDetail = Readonly<{
   id: string;
-  kind: "address" | "phone";
+  kind: "address" | "phone" | "email";
   label: string;
   value: string;
   /** Link target, for example `tel:+91…`. Leave out for plain text such as the address. */
@@ -67,6 +67,8 @@ export const contactContent = {
   details: [
     { id: "office", kind: "address", label: "Visit our office", value: agency.address },
     { id: "phone", kind: "phone", label: "Call us", value: agency.phone.display, href: agency.phone.href },
+    // TODO: replace with verified company email before launch.
+    { id: "email", kind: "email", label: "Email us", value: "hello@royalcastellaneholidays.com", href: "mailto:hello@royalcastellaneholidays.com" },
   ] as readonly ContactDetail[],
 
   form: {

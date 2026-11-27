@@ -50,6 +50,11 @@ export default function Footer() {
               <div className="footer-bottom">
                 <div className="row">
                   <div className="col-lg-12 text-center">
+                    <p className="rc-footer-copyright">© {agency.name}</p>
+                  </div>
+                </div>
+                <div className="row">
+                  <div className="col-lg-12 text-center">
                     <div className="footer-automation-title">
                       <p className="rc-footer-brand">{agency.name}</p>
                     </div>
@@ -124,10 +129,8 @@ export default function Footer() {
             {/*Footer Bottom*/}
             <div className="footer-bottom">
               <div className="row">
-                <div className="col-lg-6 col-md-6">
+                <div className="col-lg-12 text-center">
                   <div className="copyright-text">© {agency.name}</div>
-                </div>
-                <div className="col-lg-6 col-md-6">
                 </div>
               </div>
             </div>

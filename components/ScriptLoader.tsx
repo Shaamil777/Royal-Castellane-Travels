@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 
 const scripts = [
@@ -27,6 +27,7 @@ const scripts = [
 
 export default function ScriptLoader() {
   const pathname = usePathname();
+  const swiperRef = useRef<any>(null);
 
   useEffect(() => {
     let isCancelled = false;
@@ -52,6 +53,38 @@ export default function ScriptLoader() {
 
       if (typeof window !== 'undefined') {
         const w = window as any;
+
+        // Reinitialise the destination carousel on every navigation to a page
+        // that contains it. The script-tag guard above means main.js is only
+        // evaluated once (first visit), so its one-time Swiper constructor call
+        // leaves the carousel broken on subsequent client-side navigations.
+        // We destroy the stale instance (if any) and create a fresh one here.
+        const swiperEl = document.querySelector('.destination__swiper');
+        if (swiperEl && w.Swiper) {
+          swiperRef.current?.destroy(true, true);
+          const isHome = document.querySelector('.agency-home-hero');
+          const arrowNav = isHome
+            ? { nextEl: '.slider-next', prevEl: '.slider-prev' }
+            : { nextEl: '.slider-prev', prevEl: '.slider-next' };
+          swiperRef.current = new w.Swiper('.destination__swiper', {
+            speed: 800,
+            slidesPerView: 3,
+            spaceBetween: 30,
+            loop: true,
+            autoplay: false,
+            breakpoints: {
+              1920: { slidesPerView: 4 },
+              1400: { slidesPerView: 4 },
+              1200: { slidesPerView: 4 },
+              992:  { slidesPerView: 3 },
+              768:  { slidesPerView: 2 },
+              576:  { slidesPerView: 1 },
+              0:    { slidesPerView: 1 },
+            },
+            navigation: arrowNav,
+          });
+        }
+
         let wow;
         if (w.WOW) {
           try {
@@ -82,6 +115,8 @@ export default function ScriptLoader() {
     return () => {
       isCancelled = true;
       cleanupTestimonialScroll?.();
+      swiperRef.current?.destroy(true, true);
+      swiperRef.current = null;
     };
   }, [pathname]);
 
