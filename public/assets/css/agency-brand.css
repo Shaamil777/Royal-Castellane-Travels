@@ -4374,3 +4374,360 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     transform: scale(1.03);
   }
 }
+
+/* ==========================================================================
+   rc-article — Blog Article Details Page
+   ========================================================================== */
+
+/* Custom properties scoped to the article page wrapper */
+.rc-article {
+  --rc-article-primary: #5B634F;
+  --rc-article-gold: #FFD69F;
+  --rc-article-ink: #24291F;
+  --rc-article-text: rgb(255 255 255 / 85%);
+  --rc-article-muted: rgb(255 255 255 / 55%);
+  --rc-article-surface: #1e2219;
+  --rc-article-rule: rgb(255 255 255 / 10%);
+  --rc-article-body-size: clamp(1rem, 1.5vw, 1.125rem);
+  --rc-article-h2-size: clamp(1.375rem, 2.5vw, 1.75rem);
+  --rc-article-h3-size: clamp(1.125rem, 2vw, 1.375rem);
+  --rc-article-h4-size: clamp(1rem, 1.5vw, 1.125rem);
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   Containers
+   -------------------------------------------------------------------------- */
+
+.rc-article__container {
+  max-width: 800px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 2.5rem);
+  padding-block-end: clamp(3rem, 6vw, 5rem);
+}
+
+.rc-article__wide-container {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 2.5rem);
+}
+
+/* --------------------------------------------------------------------------
+   Back to Blog navigation
+   -------------------------------------------------------------------------- */
+
+.rc-article__back {
+  padding-block: clamp(1.5rem, 3vw, 2.5rem) 0;
+}
+
+.rc-article__back a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--text-font);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rc-article-gold);
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.rc-article__back a:hover {
+  opacity: 0.75;
+}
+
+.rc-article__back a:focus-visible {
+  outline: 2px solid var(--rc-article-gold);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Article header — meta row
+   -------------------------------------------------------------------------- */
+
+.rc-article__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding-block: clamp(1.25rem, 2.5vw, 2rem);
+  border-bottom: 1px solid var(--rc-article-rule);
+  font-family: var(--text-font);
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+  color: var(--rc-article-muted);
+}
+
+.rc-article__date,
+.rc-article__reading-time,
+.rc-article__author {
+  color: var(--rc-article-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Featured image
+   -------------------------------------------------------------------------- */
+
+.rc-article__featured-image {
+  margin-block: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: 4px;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.rc-article__featured-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: center center; /* overridden inline via style prop */
+}
+
+/* --------------------------------------------------------------------------
+   Article body — editorial prose
+   -------------------------------------------------------------------------- */
+
+.rc-article__body {
+  padding-block-start: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.rc-article__body p {
+  margin: 0 0 1.5em;
+  font-family: var(--text-font);
+  font-size: var(--rc-article-body-size);
+  line-height: 1.8;
+  color: var(--rc-article-text);
+}
+
+.rc-article__body p:last-child {
+  margin-bottom: 0;
+}
+
+.rc-article__body h2 {
+  margin: 2.5em 0 0.75em;
+  font-family: var(--title-font);
+  font-size: var(--rc-article-h2-size);
+  font-weight: 600;
+  line-height: 1.25;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.rc-article__body h3 {
+  margin: 2em 0 0.65em;
+  font-family: var(--title-font);
+  font-size: var(--rc-article-h3-size);
+  font-weight: 600;
+  line-height: 1.3;
+  color: #ffffff;
+  letter-spacing: -0.005em;
+}
+
+.rc-article__body h4 {
+  margin: 1.75em 0 0.5em;
+  font-family: var(--title-font);
+  font-size: var(--rc-article-h4-size);
+  font-weight: 600;
+  line-height: 1.4;
+  color: #ffffff;
+}
+
+.rc-article__body h2:first-child,
+.rc-article__body h3:first-child,
+.rc-article__body h4:first-child {
+  margin-top: 0;
+}
+
+/* Lists */
+.rc-article__body ul,
+.rc-article__body ol {
+  margin: 0 0 1.5em;
+  padding-inline-start: 1.75em;
+  font-family: var(--text-font);
+  font-size: var(--rc-article-body-size);
+  line-height: 1.8;
+  color: var(--rc-article-text);
+}
+
+.rc-article__body ul {
+  list-style-type: disc;
+}
+
+.rc-article__body ol {
+  list-style-type: decimal;
+}
+
+.rc-article__body li {
+  margin-bottom: 0.6em;
+  padding-inline-start: 0.25em;
+}
+
+.rc-article__body li:last-child {
+  margin-bottom: 0;
+}
+
+/* Inline images */
+.rc-article__body figure {
+  margin: 2em 0;
+  line-height: 0;
+}
+
+.rc-article__body figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.rc-article__body figcaption {
+  display: block;
+  margin-top: 0.75rem;
+  font-family: var(--text-font);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--rc-article-muted);
+  letter-spacing: 0.03em;
+  font-style: italic;
+}
+
+/* --------------------------------------------------------------------------
+   Related articles section
+   -------------------------------------------------------------------------- */
+
+.rc-article__related {
+  padding-block: clamp(3rem, 6vw, 5rem);
+  border-top: 1px solid var(--rc-article-rule);
+}
+
+.rc-article__related-heading {
+  margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
+  font-family: var(--title-font);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+  text-align: center;
+}
+
+/* 3-column grid — reuses rc-blog-grid cards, sets column count here */
+.rc-article__related-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(1.25rem, 2.5vw, 1.75rem);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (max-width: 1023px) {
+  .rc-article__related-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 599px) {
+  .rc-article__related-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Plan your journey CTA
+   -------------------------------------------------------------------------- */
+
+.rc-article-cta {
+  padding-block: clamp(3rem, 6vw, 5rem);
+  background-color: var(--rc-article-surface);
+  border-top: 1px solid var(--rc-article-rule);
+  text-align: center;
+}
+
+.rc-article-cta__inner {
+  max-width: 600px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 2.5rem);
+}
+
+.rc-article-cta__heading {
+  margin: 0 0 1rem;
+  font-family: var(--title-font);
+  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.rc-article-cta__body {
+  margin: 0 0 2rem;
+  font-family: var(--text-font);
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  line-height: 1.7;
+  color: var(--rc-article-muted);
+}
+
+.rc-article-cta__btn {
+  display: inline-block;
+  padding: 0.875rem 2.25rem;
+  font-family: var(--text-font);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--rc-article-ink);
+  background-color: var(--rc-article-gold);
+  border-radius: 2px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.rc-article-cta__btn:hover {
+  background-color: #ffffff;
+  color: var(--rc-article-ink);
+}
+
+.rc-article-cta__btn:focus-visible {
+  outline: 2px solid var(--rc-article-gold);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   RevealOnView data-reveal integration
+   -------------------------------------------------------------------------- */
+
+.rc-article [data-reveal="armed"] {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.rc-article [data-reveal="in"] {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.6s cubic-bezier(0.22, 0.61, 0.36, 1),
+              transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-article [data-reveal="armed"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .rc-article [data-reveal="in"] {
+    transition: none;
+  }
+
+  .rc-article__back a,
+  .rc-article-cta__btn {
+    transition: none;
+  }
+}
