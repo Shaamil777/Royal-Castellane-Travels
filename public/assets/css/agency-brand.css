@@ -3072,6 +3072,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     line-height: 1.4;
     text-transform: uppercase;
     color: rgb(255 255 255 / 86%);
+    overflow: hidden;
 }
 .rc-inner-hero__crumbs li {
     display: inline-flex;
@@ -3103,6 +3104,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     padding: 0.4rem 0;
     color: var(--color-gold);
     overflow-wrap: anywhere;
+    max-width: 100%;
 }
 @media (pointer: coarse) {
     .rc-inner-hero__crumbs a {
@@ -3115,13 +3117,14 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
 .rc-inner-hero__title {
     margin: 0;
     font-family: var(--title-font);
-    font-size: clamp(2.75rem, 1.5rem + 4.8vw, 5.25rem);
+    font-size: clamp(1.75rem, 1rem + 5.5vw, 5.25rem);
     font-weight: 400;
     line-height: 0.98;
     letter-spacing: 0.01em;
     text-transform: uppercase;
-    text-wrap: balance;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    max-width: 100%;
     color: #fff;
 }
 .rc-inner-hero__title::after {
@@ -3146,7 +3149,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
         padding-bottom: 24px;
     }
     .rc-inner-hero__title {
-        font-size: clamp(2.1rem, 6vw, 3rem);
+        font-size: clamp(1.75rem, 6vw, 3rem);
     }
 }
 @media (max-height: 480px) and (orientation: landscape) and (min-width: 992px) {
@@ -4731,3 +4734,264 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Phase 5.3.1 â€” Typography Refinement & Responsive Readability
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Cormorant Garamond â€” editorial serif already in /public/assets/fonts/.
+      Used for article body headings only.
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("../fonts/cormorant-garamond-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+
+/* Register the new role variable without overwriting --title-font or --text-font. */
+:root {
+  --heading-font: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+}
+
+/* --------------------------------------------------------------------------
+   2. Navbar links
+   BEFORE: font-family: var(--title-font) [Bebas Neue]; font-size: 18px;
+           letter-spacing: 2px; font-weight: 400
+   AFTER:  font-family: var(--text-font) [Inter]; font-size: 14px;
+           letter-spacing: 0.1em; font-weight: 500; text-transform: uppercase
+   Bebas Neue is a full-caps display face; Inter at a medium weight reads
+   more clearly at the tight nav spacing and matches the premium editorial
+   tone better than a heavyweight condensed display font.
+   -------------------------------------------------------------------------- */
+.header-menu ul li a {
+  font-family: var(--text-font);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Keep the sticky-header override weight consistent. */
+.sticky .header-menu ul li a {
+  font-family: var(--text-font);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+/* Submenu items can stay at their existing font-size; only override family/tracking. */
+.header-menu ul .sub_menu li a,
+.header-menu ul .maga_sub_menu li a {
+  font-family: var(--text-font);
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+
+/* --------------------------------------------------------------------------
+   3. Article body headings (h2 / h3 / h4 inside .rc-article__body)
+   BEFORE: font-family: var(--title-font) [Bebas Neue] â€” a fully condensed,
+           all-caps-only display face. No lowercase letterforms exist.
+           This made every sub-heading render as ALL CAPS with no descenders,
+           which is visually harsh and hard to scan in long-form prose.
+   AFTER:  font-family: var(--heading-font) [Cormorant Garamond] â€” a premium
+           serif editorial face already bundled in /public/assets/fonts/.
+           Weights adjusted for a clear visual hierarchy.
+   -------------------------------------------------------------------------- */
+.rc-article__body h2 {
+  font-family: var(--heading-font);
+  font-weight: 500;
+  font-size: var(--rc-article-h2-size);     /* clamp(1.375rem, 2.5vw, 1.75rem) â€” unchanged */
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.rc-article__body h3 {
+  font-family: var(--heading-font);
+  font-weight: 500;
+  font-size: var(--rc-article-h3-size);     /* clamp(1.125rem, 2vw, 1.375rem) â€” unchanged */
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.rc-article__body h4 {
+  font-family: var(--heading-font);
+  font-weight: 500;
+  font-size: var(--rc-article-h4-size);     /* clamp(1rem, 1.5vw, 1.125rem) â€” unchanged */
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   4. Responsive typography â€” narrow viewport corrections (320â€“430px)
+   -------------------------------------------------------------------------- */
+
+/* Inner-hero title: at 320px the clamp minimum is 1.75rem â€” good, no change.
+   At 390px it reaches ~2.6rem â€” also fine. No adjustment needed.             */
+
+/* Blog intro heading: clamp(2.4rem, â€¦, 4rem).
+   At 320px: 2.4rem = 38.4px. Acceptable; leave the clamp alone.             */
+
+/* Blog featured title: clamp(1.9rem, â€¦, 3rem).
+   At 320px: 1.9rem = 30.4px. Fine for a card title.                        */
+
+/* Section titles (.section-title h1): responsive.css already handles these
+   down to font-size: 35px at â‰¤576px. No additional changes needed.          */
+
+/* Navbar at â‰¤430px â€” the meanmenu mobile menu is in use at that width,
+   so desktop nav rules don't apply. No change needed.                       */
+
+/* Contact panel heading and blog intro heading: balance text-wrap where missing. */
+.rc-contact-panel__title,
+.rc-contact-heading,
+.rc-blog-intro__heading {
+  text-wrap: balance;
+}
+
+/* Blog card titles on the smallest viewports. */
+.rc-blog-card__title {
+  text-wrap: balance;
+}
+
+/* Article CTA heading. */
+.rc-article-cta__heading {
+  text-wrap: balance;
+}
+
+/* Related articles heading. */
+.rc-article__related-heading {
+  text-wrap: balance;
+}
+
+
+/* ==========================================================================
+   Phase 5.3.2 — Article Heading Hierarchy & Spacing
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Custom size tokens — override the Phase 5.3 defaults.
+   H2 needed more visual weight; H3/H4 needed clearer step-down.
+   -------------------------------------------------------------------------- */
+.rc-article {
+  --rc-article-h2-size: clamp(1.5rem, 2.8vw, 2rem);
+  --rc-article-h3-size: clamp(1.25rem, 2.2vw, 1.625rem);
+  --rc-article-h4-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+}
+
+/* --------------------------------------------------------------------------
+   H2 — major section opener
+   BEFORE: margin 2.5em top / 0.75em bottom; font-weight 600 ? 500 (5.3.1);
+           size clamp(1.375rem, 2.5vw, 1.75rem)
+   AFTER:  margin 3.25rem top / 1rem bottom; weight 400 (Cormorant reads
+           lighter at this size); size clamp(1.5rem, 2.8vw, 2rem);
+           subtle gold left border to anchor the new section visually.
+   -------------------------------------------------------------------------- */
+.rc-article__body h2 {
+  margin: clamp(2.5rem, 5vw, 3.25rem) 0 1rem;
+  font-size: var(--rc-article-h2-size);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.015em;
+  padding-left: 0.875rem;
+  border-left: 2px solid var(--rc-article-gold);
+}
+
+/* --------------------------------------------------------------------------
+   H3 — subsection
+   BEFORE: margin 2em top / 0.65em bottom; weight 600 ? 500 (5.3.1);
+           size clamp(1.125rem, 2vw, 1.375rem)
+   AFTER:  margin 2.25rem top / 0.75rem bottom; weight 500;
+           size clamp(1.25rem, 2.2vw, 1.625rem); no border (subordinate to H2)
+   -------------------------------------------------------------------------- */
+.rc-article__body h3 {
+  margin: clamp(2rem, 4vw, 2.25rem) 0 0.75rem;
+  font-size: var(--rc-article-h3-size);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+}
+
+/* --------------------------------------------------------------------------
+   H4 — minor heading
+   BEFORE: margin 1.75em top / 0.5em bottom; weight 600 ? 500 (5.3.1);
+           size clamp(1rem, 1.5vw, 1.125rem) — nearly identical to body text
+   AFTER:  margin 1.75rem top / 0.5rem bottom; weight 500;
+           size clamp(1.0625rem, 1.6vw, 1.25rem); open tracking to distinguish
+           from body copy.
+   -------------------------------------------------------------------------- */
+.rc-article__body h4 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: var(--rc-article-h4-size);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  color: rgb(255 255 255 / 90%);
+}
+
+/* --------------------------------------------------------------------------
+   Paragraph spacing — ensure paragraphs never touch headings from below.
+   The existing 1.5em rule is correct at desktop; add a rem floor so it
+   doesn't collapse too far on the smallest viewports.
+   -------------------------------------------------------------------------- */
+.rc-article__body p {
+  margin-bottom: clamp(1.1rem, 1.5em, 1.75rem);
+}
+
+/* --------------------------------------------------------------------------
+   First heading with no preceding sibling gets no top margin so it doesn't
+   push away from the featured image unnecessarily.
+   -------------------------------------------------------------------------- */
+.rc-article__body > :is(h2, h3, h4):first-child {
+  margin-top: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Related articles heading — editorial, not competing with H2.
+   Use Cormorant Garamond (--heading-font set by Phase 5.3.1) at weight 400.
+   -------------------------------------------------------------------------- */
+.rc-article__related-heading {
+  font-family: var(--heading-font);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  line-height: 1.2;
+}
+
+/* --------------------------------------------------------------------------
+   CTA heading — warm and editorial, Cormorant Garamond weight 400.
+   -------------------------------------------------------------------------- */
+.rc-article-cta__heading {
+  font-family: var(--heading-font);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive — narrow viewports (320–430px)
+   The clamp() values handle most cases. These rules add extra breathing room
+   at the bottom of the scale where headings could otherwise feel tight.
+   -------------------------------------------------------------------------- */
+@media (max-width: 430px) {
+  .rc-article__body h2 {
+    padding-left: 0.75rem;
+  }
+  .rc-article__body h2,
+  .rc-article__body h3,
+  .rc-article__body h4 {
+    overflow-wrap: break-word;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion — no changes needed (no transitions on headings).
+   -------------------------------------------------------------------------- */

@@ -7,6 +7,7 @@ import Sidebar from "@/components/Sidebar";
 import Footer from "@/components/Footer";
 import ScrollUp from "@/components/ScrollUp";
 import ScriptLoader from "@/components/ScriptLoader";
+import ScrollRestorer from "@/components/ScrollRestorer";
 import { SiteMenuProvider } from "@/components/SiteMenu";
 
 export const metadata: Metadata = {
@@ -48,6 +49,7 @@ export default function RootLayout({
         ))}
       </head>
       <body>
+        <ScrollRestorer />
         <Preloader />
         <SiteMenuProvider>
           <Header />
