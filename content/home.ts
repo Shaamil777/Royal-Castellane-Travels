@@ -61,6 +61,7 @@ export const homeContent = {
     gallery: true,
     rating: true,
     promo: true,
+    leadership: true,
   },
 
   hero: {

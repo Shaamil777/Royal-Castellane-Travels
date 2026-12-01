@@ -22,7 +22,7 @@ export const aboutContent = {
   },
 
   /** Turn a section off by setting its flag to false. */
-  sections: { intro: true, rating: true, cta: true },
+  sections: { intro: true, rating: true, leadership: true, cta: true },
 
   intro: {
     eyebrow: "About Royal Castellane",

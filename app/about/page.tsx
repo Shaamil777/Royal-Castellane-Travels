@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import AboutCta from "@/components/AboutCta";
 import AboutIntro from "@/components/AboutIntro";
 import AboutRating from "@/components/AboutRating";
+import Leadership from "@/components/Leadership";
 import InnerHero from "@/components/InnerHero";
 import RevealOnView from "@/components/RevealOnView";
 import { agency } from "@/content/agency";
 import { aboutContent } from "@/content/about";
+import { leadershipContent } from "@/content/leadership";
 import { innerPages } from "@/content/pages";
 
 const { seo } = aboutContent;
@@ -27,6 +29,7 @@ export default function AboutPage() {
           <AboutRating content={rating} />
         </RevealOnView>
       )}
+      {sections.leadership && <Leadership content={leadershipContent} variant="about" />}
       {sections.cta && (
         <RevealOnView className="rc-about-reveal">
           <AboutCta content={cta} />

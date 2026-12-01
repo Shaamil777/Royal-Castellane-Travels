@@ -5758,3 +5758,318 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
         white-space: normal;
     }
 }
+/* ==========================================================================
+   Leadership section (homepage and About page) - rc-leaders-* namespace.
+   Variants: --home (compact, split layout), --about (larger, centred).
+   Palette: olive page background, champagne gold accents, white text.
+   Entrance: [data-reveal="armed"|"in"] set by components/Leadership.tsx.
+   ========================================================================== */
+.rc-leaders {
+    --rc-leaders-gutter: clamp(20px, 5vw, 72px);
+    --rc-leaders-hairline: rgb(255 214 159 / 26%);
+    padding: clamp(64px, 8vw, 120px) max(var(--rc-leaders-gutter), env(safe-area-inset-right, 0px)) clamp(64px, 8vw, 120px) max(var(--rc-leaders-gutter), env(safe-area-inset-left, 0px));
+    background: var(--theme-bg-color2);
+    overflow-x: clip;
+}
+.rc-leaders--about {
+    padding-block: clamp(56px, 8vw, 120px);
+}
+.rc-leaders__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(36px, 5vw, 64px);
+    max-width: 1296px;
+    margin-inline: auto;
+}
+.rc-leaders--about .rc-leaders__inner {
+    max-width: 1440px;
+    gap: clamp(32px, 5vw, 56px);
+}
+@media (min-width: 992px) {
+    .rc-leaders--about .rc-leaders__inner {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        align-items: center;
+        gap: clamp(48px, 7vw, 112px);
+    }
+}
+.rc-leaders__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin: 0 0 1.1rem;
+    font-family: var(--text-font);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+}
+.rc-leaders__eyebrow::before {
+    content: "";
+    flex: 0 0 2rem;
+    height: 1px;
+    background: var(--color-gold);
+    opacity: 0.7;
+}
+.rc-leaders__heading {
+    margin: 0 0 1.1rem;
+    font-family: var(--title-font);
+    font-size: clamp(2.5rem, 1.6rem + 2.8vw, 4rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: #fff;
+}
+/* About: the site's editorial serif (Cormorant Garamond), sentence case, in place of condensed caps. */
+.rc-leaders--about .rc-leaders__heading {
+    font-family: var(--heading-font);
+    font-size: clamp(2.75rem, 1.9rem + 3vw, 4.5rem);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -0.005em;
+    text-transform: none;
+}
+.rc-leaders__intro {
+    max-width: 24ch;
+    margin: 0;
+    font-family: var(--heading-font);
+    font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+    font-style: italic;
+    line-height: 1.35;
+    color: rgb(255 255 255 / 78%);
+}
+.rc-leaders--about .rc-leaders__intro {
+    max-width: 26ch;
+}
+.rc-leaders__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(40px, 6vw, 56px);
+    justify-items: start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.rc-leaders--about .rc-leaders__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 3.5vw, 48px);
+    justify-items: stretch;
+}
+.rc-leaders__item {
+    width: min(100%, 340px);
+    margin: 0;
+}
+.rc-leaders--about .rc-leaders__item {
+    width: 100%;
+    max-width: 440px;
+}
+@media (min-width: 640px) {
+    .rc-leaders__list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(24px, 4vw, 56px);
+    }
+    .rc-leaders__item,
+    .rc-leaders--about .rc-leaders__item {
+        width: 100%;
+    }
+    .rc-leaders__item {
+        max-width: 300px;
+    }
+}
+@media (min-width: 640px) and (max-width: 991px) {
+    .rc-leaders--home .rc-leaders__item {
+        max-width: none;
+    }
+}
+@media (min-width: 992px) {
+    .rc-leaders--home .rc-leaders__inner {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        align-items: center;
+        gap: clamp(40px, 6vw, 96px);
+    }
+    .rc-leaders--home .rc-leaders__item {
+        max-width: 280px;
+    }
+}
+@media (max-width: 440px) {
+    .rc-leaders--about .rc-leaders__eyebrow {
+        letter-spacing: 0.2em;
+    }
+}
+/* Shared matted frame: the same olive mat, hairline and tonal wash on both portraits. */
+.rc-leaders__figure {
+    margin: 0 0 1.4rem;
+    padding: 10px;
+    border: 1px solid var(--rc-leaders-hairline);
+    border-radius: 6px;
+    background: var(--home-shaded-olive, #252B23);
+}
+/* About: no mat or border. The portrait sits directly on the olive page. */
+.rc-leaders--about .rc-leaders__figure {
+    margin-bottom: 1.1rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+.rc-leaders__photo {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--home-deep-olive, #30362B);
+}
+.rc-leaders__photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+/* Light olive wash plus a soft base fade: tones the white backdrop down, leaves faces untouched. */
+.rc-leaders__photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(to top, rgb(37 43 35 / 55%), rgb(37 43 35 / 0%) 38%),
+        rgb(48 54 43 / 14%);
+}
+.rc-leaders--about .rc-leaders__photo::after {
+    display: none;
+}
+.rc-leaders__caption {
+    position: relative;
+    padding-top: 1.1rem;
+}
+.rc-leaders__caption::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2rem;
+    height: 1px;
+    background: var(--color-gold);
+    opacity: 0.8;
+    transition: width 0.5s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+.rc-leaders__item:hover .rc-leaders__caption::before {
+    width: 3.5rem;
+}
+.rc-leaders__name {
+    margin: 0 0 0.45rem;
+    font-family: var(--title-font);
+    font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #fff;
+}
+.rc-leaders--about .rc-leaders__name {
+    font-family: var(--heading-font);
+    font-size: clamp(1.25rem, 0.95rem + 0.95vw, 1.625rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: 0;
+    text-transform: none;
+    text-wrap: balance;
+}
+.rc-leaders--about .rc-leaders__role {
+    font-size: 0.8125rem;
+    letter-spacing: 0.2em;
+}
+.rc-leaders__role {
+    margin: 0;
+    font-family: var(--text-font);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+}
+.rc-leaders__text {
+    margin: 1rem 0 0;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--text-color);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .rc-leaders__photo img {
+        transition: transform 0.8s cubic-bezier(0.22, 0.8, 0.3, 1);
+    }
+    .rc-leaders__item:hover .rc-leaders__photo img {
+        transform: scale(1.025);
+    }
+    .rc-leaders[data-reveal="armed"] [data-rv] {
+        opacity: 0;
+    }
+    .rc-leaders[data-reveal="armed"] [data-rv="up"] {
+        transform: translateY(26px);
+    }
+    .rc-leaders[data-reveal="armed"] [data-rv="soft"] {
+        transform: translateY(10px);
+    }
+    .rc-leaders[data-reveal="in"] [data-rv] {
+        opacity: 1;
+        transform: none;
+        transition:
+            opacity 0.8s ease calc(var(--rv-i, 0) * 130ms),
+            transform 0.9s cubic-bezier(0.22, 0.8, 0.3, 1) calc(var(--rv-i, 0) * 130ms);
+    }
+}
+/* ==========================================================================
+   Section eyebrows: editorial label replaces the template outlined capsule.
+   Covers SectionHeading / hard-coded `.section-title h1 span`, About and
+   Contact eyebrows. Matches `.rc-leaders__eyebrow` (Inter, tracked caps,
+   gold hairline). Gold #FFD69F is used because every host section is dark
+   (rgb 48,54,43 or #5B634F). Heading animation is untouched: the label stays
+   a plain span inside the existing `.text-effect` h1.
+   ========================================================================== */
+.section-title h1 span:not(.section__style),
+.section-title.classic__title h1 span:not(.section__style),
+.rc-about-eyebrow,
+.rc-contact-eyebrow,
+.rc-contact-location .rc-contact-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    position: static;
+    top: auto;
+    margin: 0 0 1.1rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    transform: none;
+    font-family: var(--text-font);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+}
+.section-title h1 span:not(.section__style)::before,
+.rc-about-eyebrow::before,
+.rc-contact-eyebrow::before {
+    content: "";
+    flex: 0 0 2rem;
+    height: 1px;
+    background: var(--color-gold);
+    opacity: 0.7;
+}
+@media (max-width: 767px) {
+    .section-title h1 span:not(.section__style),
+    .section-title.classic__title h1 span:not(.section__style),
+    .rc-about-eyebrow,
+    .rc-contact-eyebrow,
+    .rc-contact-location .rc-contact-eyebrow {
+        font-size: 0.6875rem;
+        letter-spacing: 0.22em;
+        padding: 0;
+    }
+}

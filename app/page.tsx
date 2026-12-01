@@ -11,6 +11,8 @@ import HomePromo from '@/components/HomePromo';
 import HeroVideo from '@/components/HeroVideo';
 import HomeBlog from '@/components/HomeBlog';
 import HomeTeam from '@/components/HomeTeam';
+import Leadership from '@/components/Leadership';
+import { leadershipContent } from '@/content/leadership';
 import HomeTestimonials from '@/components/HomeTestimonials';
 
 export default function Home() {
@@ -334,6 +336,7 @@ export default function Home() {
 	{/* ================================================== */}
 
 
+	{homeContent.sections.leadership && <Leadership content={leadershipContent} variant="home" />}
 	{/* ================================================== */}
 	{/* Start Team Section */}
 	{/* ================================================== */}
