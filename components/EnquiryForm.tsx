@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { FormEvent, FormHTMLAttributes } from 'react';
-import { agency, enquiryEndpoint } from '@/content/agency';
+import PhoneLinks from '@/components/PhoneLinks';
+import { enquiryEndpoint } from '@/content/agency';
 import { isEndpointConfigured, submitEnquiry } from '@/lib/enquiry';
 type Notice = { tone: 'info' | 'success' | 'error'; text: string };
 type EnquiryFormProps = Omit<FormHTMLAttributes<HTMLFormElement>, 'action' | 'method' | 'onSubmit'> & {
@@ -48,7 +49,7 @@ export default function EnquiryForm({ children, unavailableMessage = DEFAULT_UNA
             {notice.text}{' '}
             {notice.tone !== 'success' && (
               <>
-                Please call <a href={agency.phone.href}>{agency.phone.display}</a>.
+                Please call <PhoneLinks separator=" or " />.
               </>
             )}
           </p>

@@ -607,27 +607,6 @@ body:has(> .agency-home-hero) .travel-boking .booking-box {
     margin-left: 0;
 }
 
-.rc-hero__actions a {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 13px 32px;
-    font-family: var(--title-font);
-    font-size: 17px;
-    font-weight: 500;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--brand-ink);
-    background: var(--color-gold);
-    border-radius: 999px;
-    transition: background-color 0.3s ease, transform 0.3s ease;
-}
-
-.rc-hero__actions a:hover {
-    color: var(--brand-ink);
-    background: #fff;
-}
-
 .rc-hero__title {
     text-wrap: balance;
 }
@@ -2036,27 +2015,6 @@ body:has(> .agency-home-hero) .destination-section .travel-boking {
 
 body:has(> .agency-home-hero) .travel-boking .booking-box {
     margin-left: 0;
-}
-
-.rc-hero__actions a {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 13px 32px;
-    font-family: var(--title-font);
-    font-size: 17px;
-    font-weight: 500;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--brand-ink);
-    background: var(--color-gold);
-    border-radius: 999px;
-    transition: background-color 0.3s ease, transform 0.3s ease;
-}
-
-.rc-hero__actions a:hover {
-    color: var(--brand-ink);
-    background: #fff;
 }
 
 .rc-hero__title {
@@ -4047,12 +4005,6 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     cursor: progress;
 }
 
-@media (max-width: 575px) {
-    .rc-contact-form__actions .rc-contact-submit {
-        width: 100%;
-    }
-}
-
 .rc-contact-status {
     margin-top: 1.5rem;
     padding: 1rem 1.25rem;
@@ -4472,34 +4424,6 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     }
 }
 
-.rc-about-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    box-sizing: border-box;
-    min-height: 52px;
-    padding: 0 2rem;
-    border-radius: 999px;
-    background: var(--color-gold);
-    color: var(--brand-ink);
-    font-family: var(--title-font);
-    font-size: 1.15rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    text-decoration: none;
-    transition: background-color 0.25s ease;
-}
-
-.rc-about-button:hover {
-    background: #fff;
-    color: var(--brand-ink);
-}
-
-.rc-about .rc-about-button:focus-visible {
-    outline-color: #fff;
-}
-
 @media (max-width: 575px) {
     .rc-about-cta__actions {
         align-items: stretch;
@@ -4806,31 +4730,8 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     color: rgb(255 255 255 / 65%);
 }
 
-.rc-blog-featured__link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
+.rc-blog-featured__cta {
     margin-top: 0.5rem;
-    padding: 0.8rem 1.6rem;
-    border: 1px solid var(--rc-blog-gold);
-    border-radius: 999px;
-    font-family: var(--title-font);
-    font-size: 0.95rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--rc-blog-gold);
-    text-decoration: none;
-    transition: background-color 0.25s ease, color 0.25s ease;
-}
-
-.rc-blog-featured__link:hover {
-    background: var(--rc-blog-gold);
-    color: var(--rc-blog-ink);
-}
-
-.rc-blog-featured__link:focus-visible {
-    outline: 2px solid var(--rc-blog-gold);
-    outline-offset: 3px;
 }
 
 /* ==========================================================================
@@ -5822,15 +5723,6 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     text-wrap: balance;
     color: #fff;
 }
-/* About: the site's editorial serif (Cormorant Garamond), sentence case, in place of condensed caps. */
-.rc-leaders--about .rc-leaders__heading {
-    font-family: var(--heading-font);
-    font-size: clamp(2.75rem, 1.9rem + 3vw, 4.5rem);
-    font-weight: 500;
-    line-height: 1.04;
-    letter-spacing: -0.005em;
-    text-transform: none;
-}
 .rc-leaders__intro {
     max-width: 24ch;
     margin: 0;
@@ -5969,18 +5861,9 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     text-transform: uppercase;
     color: #fff;
 }
+/* About uses the same name typography as the homepage; only the line-breaking is balanced. */
 .rc-leaders--about .rc-leaders__name {
-    font-family: var(--heading-font);
-    font-size: clamp(1.25rem, 0.95rem + 0.95vw, 1.625rem);
-    font-weight: 500;
-    line-height: 1.15;
-    letter-spacing: 0;
-    text-transform: none;
     text-wrap: balance;
-}
-.rc-leaders--about .rc-leaders__role {
-    font-size: 0.8125rem;
-    letter-spacing: 0.2em;
 }
 .rc-leaders__role {
     margin: 0;
@@ -6071,5 +5954,55 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
         font-size: 0.6875rem;
         letter-spacing: 0.22em;
         padding: 0;
+    }
+}
+
+/* Homepage enquiry card: Travel date calendar icon.
+   style.css applies `filter: brightness(24.3) invert(15)` to this icon. That was written for old
+   browsers where the native icon was dark; current Chromium already draws it white, so the filter
+   flips it to black on the olive card. Clear the filter and paint the icon in champagne gold
+   (matches the gold label icons). The indicator itself (size, position, click-to-open picker)
+   is untouched. */
+body:has(> .agency-home-hero) .travel-boking .booking-input-box input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: none;
+    opacity: 1;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFD69F' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+}
+
+/* Book Now button reused outside the navbar.
+   The look and hover animation come from the template's .header-btn rules (style.css), unchanged.
+   Used by: homepage hero "Plan your trip", Contact "Send enquiry" and "Get directions",
+   About "Plan Your Trip", Blog "Read Article". This block only supplies what a <button> needs,
+   a visible keyboard focus ring outside the header, and the layout those buttons had before. */
+.header-btn button {
+    margin: 0;
+    border: 0;
+    color: var(--brand-ink);
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+.header-btn button:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+:where(.rc-hero, .rc-contact-form, .rc-contact-location, .rc-about-cta, .rc-blog-featured) .header-btn :is(a, button):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+@media (max-width: 575px) {
+    .rc-contact-form__actions.header-btn,
+    .rc-about-cta__actions .header-btn {
+        display: block;
+    }
+    .rc-contact-form__actions.header-btn button,
+    .rc-about-cta__actions .header-btn a {
+        display: block;
+        width: 100%;
+        text-align: center;
     }
 }

@@ -1,4 +1,4 @@
-import { agency } from '@/content/agency';
+import PhoneLinks from '@/components/PhoneLinks';
 import type { homeContent } from '@/content/home';
 import EnquiryForm from '@/components/EnquiryForm';
 
@@ -49,7 +49,7 @@ export default function HomeBooking({ content }: { content: BookingContent }) {
         </div>
         </div>
         </EnquiryForm>
-        <p className="rc-booking-note">{content.note}{' '}<a href={agency.phone.href}>{agency.phone.display}</a>.</p>
+        <p className="rc-booking-note">{content.note}{' '}<PhoneLinks separator=" or " />.</p>
         </div>
       </div>
     </div>

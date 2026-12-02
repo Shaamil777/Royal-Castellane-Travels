@@ -63,7 +63,7 @@ export const aboutContent = {
     heading: "Plan Your Next Journey",
     description: "Start planning your next travel experience.",
     button: { label: "Plan Your Trip", href: "/contact" },
-    phone: { show: true, label: "Or call us", display: agency.phone.display, href: agency.phone.href },
+    phone: { show: true, label: "Or call us" },
   },
 };
 

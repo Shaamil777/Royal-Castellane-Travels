@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import AgencyLogo from "@/components/AgencyLogo";
+import PhoneLinks from "@/components/PhoneLinks";
 import { agency, agencyAssets } from "@/content/agency";
 import { footerNav } from "@/content/site";
 
@@ -29,7 +30,7 @@ export default function Footer() {
                     <div className="footer-desc">
                       <p>{agency.tagline}</p>
                       <p>{agency.address}</p>
-                      <a href={agency.phone.href}>{agency.phone.display}</a>
+                      <PhoneLinks separator={<br />} />
                     </div>
                     {agency.socialLinks.length > 0 && (<ul className="footer-social">{agency.socialLinks.map(({ href, label, iconClass }) => (<li key={href}><a href={href} aria-label={label}><i className={iconClass}></i></a></li>))}</ul>)}
                   </div>
@@ -109,7 +110,9 @@ export default function Footer() {
                   <div className="footer-content">
                     <div className="location"><span>Our Address</span>{agency.address}</div>
                     <ul className="contact-info">
-                      <li><a href={agency.phone.href}>{agency.phone.display}</a></li>
+                      {agency.phones.map((phone) => (
+                        <li key={phone.href}><a href={phone.href}>{phone.display}</a></li>
+                      ))}
                     </ul>
                   </div>
                 </div>

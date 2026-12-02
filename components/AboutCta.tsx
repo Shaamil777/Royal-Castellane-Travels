@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import PhoneLinks from '@/components/PhoneLinks';
 import type { AboutContent } from '@/content/about';
 
 type CtaContent = AboutContent['cta'];
@@ -21,13 +22,15 @@ export default function AboutCta({ content }: { content: CtaContent }) {
           <p className="rc-about-body">{content.description}</p>
         </div>
         <div className="rc-about-cta__actions">
-          <Link className="rc-about-button" href={content.button.href}>
-            {content.button.label}
-            <Arrow />
-          </Link>
+          <div className="header-btn">
+            <Link href={content.button.href}>
+              {content.button.label}
+              <Arrow />
+            </Link>
+          </div>
           {content.phone.show && (
             <p className="rc-about-cta__phone">
-              {content.phone.label} <a href={content.phone.href}>{content.phone.display}</a>
+              {content.phone.label} <PhoneLinks />
             </p>
           )}
         </div>

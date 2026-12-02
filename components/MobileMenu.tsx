@@ -52,9 +52,11 @@ export default function MobileMenu() {
             );
           })}
           <li className="rc-mnav__call">
-            <a href={agency.phone.href} onClick={() => close({ restoreFocus: false })}>
-              Call {agency.phone.display}
-            </a>
+            {agency.phones.map((phone) => (
+              <a key={phone.href} href={phone.href} onClick={() => close({ restoreFocus: false })}>
+                Call {phone.display}
+              </a>
+            ))}
           </li>
         </ul>
       </nav>

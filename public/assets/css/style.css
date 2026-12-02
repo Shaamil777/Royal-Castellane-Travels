@@ -493,7 +493,7 @@ a.logo_two {
     margin-right: 16px;
 }
 
-.header-btn a {
+.header-btn :is(a, button) {
     display: inline-block;
     font-size: 18px;
     text-transform: uppercase;
@@ -510,11 +510,11 @@ a.logo_two {
     letter-spacing: 2px;
 }
 
-.header-btn a:hover {
+.header-btn :is(a, button):hover {
     color: var(--theme-bg-color2);
 }
 
-.header-btn a::before {
+.header-btn :is(a, button)::before {
     position: absolute;
     content: "";
     height: 100%;
@@ -530,17 +530,17 @@ a.logo_two {
     z-index: -1;
 }
 
-.header-btn a:hover::before {
+.header-btn :is(a, button):hover::before {
     clip-path: polygon(25% -70%, 75% -70%, 120% 50%, 75% 170%, 25% 170%, -20% 50%);
 }
 
-.header-btn a svg {
+.header-btn :is(a, button) svg {
     display: inline-block;
     margin-left: 10px;
     transition: 0.5s;
 }
 
-.header-btn a:hover svg {
+.header-btn :is(a, button):hover svg {
     filter: brightness(0);
 }
 

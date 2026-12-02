@@ -40,9 +40,18 @@ export default function ContactDetails({ intro, details }: { intro: IntroContent
               {detail.kind === 'address' ? (
                 <address className="rc-contact-details__value">{detail.value}</address>
               ) : detail.href ? (
-                <a className="rc-contact-details__value rc-contact-details__phone" href={detail.href}>
-                  {detail.value}
-                </a>
+                <>
+                  <a className="rc-contact-details__value rc-contact-details__phone" href={detail.href}>
+                    {detail.value}
+                  </a>
+                  {detail.more?.map((extra) => (
+                    <div key={extra.href}>
+                      <a className="rc-contact-details__value rc-contact-details__phone" href={extra.href}>
+                        {extra.value}
+                      </a>
+                    </div>
+                  ))}
+                </>
               ) : (
                 <p className="rc-contact-details__value">{detail.value}</p>
               )}

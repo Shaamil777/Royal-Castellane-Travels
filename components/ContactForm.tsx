@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { agency, enquiryEndpoint } from '@/content/agency';
+import PhoneLinks from '@/components/PhoneLinks';
+import { enquiryEndpoint } from '@/content/agency';
 import type { ContactContent } from '@/content/contact';
 import { isEndpointConfigured, localToday, submitEnquiry, validateField } from '@/lib/enquiry';
 import type { EnquiryField } from '@/lib/enquiry';
@@ -95,7 +96,7 @@ export default function ContactForm({ content }: { content: FormContent }) {
     }
   };
 
-  const phoneLink = <a href={agency.phone.href}>{agency.phone.display}</a>;
+  const phoneLink = <PhoneLinks separator=" or " />;
   const s = content.status;
   const panel =
     status.kind === 'invalid' ? { tone: 'warn', title: null, body: <>{s.invalid}</> }
@@ -158,9 +159,9 @@ export default function ContactForm({ content }: { content: FormContent }) {
         </p>
       )}
 
-      <div className="rc-contact-form__actions">
+      <div className="rc-contact-form__actions header-btn">
         {/* mousedown would blur the field first; the error message that appears can move the button and swallow the click. */}
-        <button type="submit" className="rc-contact-submit" disabled={sending} aria-busy={sending || undefined} onMouseDown={(event) => event.preventDefault()}>
+        <button type="submit" disabled={sending} aria-busy={sending || undefined} onMouseDown={(event) => event.preventDefault()}>
           {sending ? content.sendingLabel : content.submitLabel}
           <svg width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true" focusable="false">
             <path fillRule="evenodd" clipRule="evenodd" d="M14.96 4.9808C12.8146 4.9808 10.8592 3.0272 10.8592 0.88V0H9.0992V0.88C9.0992 2.44112 9.78384 3.90544 10.8583 4.9808H0V6.7408H10.8583C9.78384 7.81616 9.0992 9.28048 9.0992 10.8416V11.7216H10.8592V10.8416C10.8592 8.69528 12.8146 6.7408 14.96 6.7408H15.84V4.9808H14.96Z" fill="currentColor" />

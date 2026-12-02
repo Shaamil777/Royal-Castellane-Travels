@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import AgencyLogo from "@/components/AgencyLogo";
+import PhoneLinks from "@/components/PhoneLinks";
 import { useFocusTrap, useSiteMenu } from "@/components/SiteMenu";
 import { agency } from "@/content/agency";
 import { headerCta } from "@/content/site";
@@ -61,7 +62,7 @@ export default function Sidebar() {
             </li>
             <li>
               <span className="rc-drawer__label">Phone</span>
-              <a href={agency.phone.href}>{agency.phone.display}</a>
+              <PhoneLinks separator={<br />} />
             </li>
           </ul>
           {agency.socialLinks.length > 0 && (

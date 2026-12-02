@@ -1,5 +1,7 @@
 type BrandImage = Readonly<{ src: string; width: number; height: number; srcSmall?: string; widthSmall?: number }>;
 
+type PhoneNumber = Readonly<{ display: string; href: `tel:${string}` }>;
+
 type AgencyProfile = Readonly<{
   name: string;
   shortName: string;
@@ -7,10 +9,16 @@ type AgencyProfile = Readonly<{
   category: string;
   location: string;
   address: string;
-  phone: Readonly<{ display: string; href: `tel:${string}` }>;
+  /** The main number (first in `phones`). */
+  phone: PhoneNumber;
+  /** Every number the agency answers on, main number first. Show them together wherever a phone number appears. */
+  phones: readonly PhoneNumber[];
   googleBusinessProfile: Readonly<{ rating: number; scale: number; reviewCount: number; url?: string }>;
   socialLinks: readonly Readonly<{ label: string; href: string; iconClass: string }>[];
 }>;
+
+const primaryPhone: PhoneNumber = { display: "+91 79941 86444", href: "tel:+917994186444" };
+const secondaryPhone: PhoneNumber = { display: "+91 79941 15444", href: "tel:+917994115444" };
 
 export const agency: AgencyProfile = {
   name: "Royal Castellane Holidays",
@@ -19,7 +27,8 @@ export const agency: AgencyProfile = {
   category: "Travel agency",
   location: "Kozhikode, Kerala, India",
   address: "2nd Floor, CD Tower, 4, Mini Bypass Road, Arayidathupalam, Kozhikode, Kerala 673004, India",
-  phone: { display: "+91 79941 86444", href: "tel:+917994186444" },
+  phone: primaryPhone,
+  phones: [primaryPhone, secondaryPhone],
   googleBusinessProfile: { rating: 5, scale: 5, reviewCount: 22 },
   socialLinks: [],
 };

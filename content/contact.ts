@@ -28,6 +28,8 @@ export type ContactDetail = Readonly<{
   value: string;
   /** Link target, for example `tel:+91…`. Leave out for plain text such as the address. */
   href?: string;
+  /** Further numbers or addresses shown under the main value, each as its own link. */
+  more?: readonly Readonly<{ value: string; href: string }>[];
 }>;
 
 const enquiryFields: readonly EnquiryField[] = [
@@ -52,7 +54,7 @@ const enquiryFields: readonly EnquiryField[] = [
 export const contactContent = {
   seo: {
     title: "Contact Us",
-    description: `Contact ${agency.name}, a travel agency in ${agency.location}. Call ${agency.phone.display} or send a travel enquiry.`,
+    description: `Contact ${agency.name}, a travel agency in ${agency.location}. Call ${agency.phones.map((phone) => phone.display).join(" / ")} or send a travel enquiry.`,
   },
 
   /** Turn a section off by setting its flag to false. */
@@ -66,9 +68,15 @@ export const contactContent = {
 
   details: [
     { id: "office", kind: "address", label: "Visit our office", value: agency.address },
-    { id: "phone", kind: "phone", label: "Call us", value: agency.phone.display, href: agency.phone.href },
-    // TODO: replace with verified company email before launch.
-    { id: "email", kind: "email", label: "Email us", value: "hello@royalcastellaneholidays.com", href: "mailto:hello@royalcastellaneholidays.com" },
+    {
+      id: "phone",
+      kind: "phone",
+      label: "Call us",
+      value: agency.phone.display,
+      href: agency.phone.href,
+      more: agency.phones.slice(1).map((phone) => ({ value: phone.display, href: phone.href })),
+    },
+    { id: "email", kind: "email", label: "Email us", value: "info@royalcastellane.com", href: "mailto:info@royalcastellane.com" },
   ] as readonly ContactDetail[],
 
   form: {
