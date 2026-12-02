@@ -37,14 +37,14 @@ const portrait = (slug: string, alt: string): MediaImage => ({
 export const leadershipMembers: readonly LeadershipMember[] = [
   {
     id: "sudheesh-kumar-valappil",
-    name: "Sudheesh Kumar Valappil",
+    name: "SUDHEESH KUMAR V",
     designation: "Director",
     image: portrait("sudheesh-kumar-valappil", "Portrait of Sudheesh Kumar Valappil, Director"),
     displayOrder: 1,
   },
   {
     id: "abdul-samad-muthassikavu",
-    name: "Abdul Samad Muthassikavu",
+    name: "ABDUL SAMAD MK",
     designation: "Director",
     image: portrait("abdul-samad-muthassikavu", "Portrait of Abdul Samad Muthassikavu, Director"),
     displayOrder: 2,
