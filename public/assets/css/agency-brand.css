@@ -5957,21 +5957,6 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     }
 }
 
-/* Homepage enquiry card: Travel date calendar icon.
-   style.css applies `filter: brightness(24.3) invert(15)` to this icon. That was written for old
-   browsers where the native icon was dark; current Chromium already draws it white, so the filter
-   flips it to black on the olive card. Clear the filter and paint the icon in champagne gold
-   (matches the gold label icons). The indicator itself (size, position, click-to-open picker)
-   is untouched. */
-body:has(> .agency-home-hero) .travel-boking .booking-input-box input[type="date"]::-webkit-calendar-picker-indicator {
-    filter: none;
-    opacity: 1;
-    cursor: pointer;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFD69F' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-}
 
 /* Book Now button reused outside the navbar.
    The look and hover animation come from the template's .header-btn rules (style.css), unchanged.
@@ -6004,5 +5989,243 @@ body:has(> .agency-home-hero) .travel-boking .booking-input-box input[type="date
         display: block;
         width: 100%;
         text-align: center;
+    }
+}
+/* ==========================================================================
+   Royal Castellane date picker (components/DatePicker.tsx)
+   Replaces the native <input type="date"> popup on the homepage enquiry card and the
+   Contact form. The visible field inherits its look from the existing field rules;
+   this block styles the trigger icon and the calendar popup.
+   ========================================================================== */
+.rc-datepicker {
+    position: relative;
+    display: block;
+    width: 100%;
+}
+.rc-datepicker__field {
+    cursor: pointer;
+    text-overflow: ellipsis;
+    padding-right: 3rem !important;
+}
+.rc-datepicker__trigger {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-gold);
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+.rc-datepicker__trigger:hover {
+    color: #fff;
+}
+/* The homepage input box overflow rule is kept for safety but is no longer needed
+   because the popup is now portalled to <body> and uses position:fixed. */
+body:has(> .agency-home-hero) .travel-boking .booking-input-box:has(.rc-datepicker) {
+    overflow: visible;
+}
+body:has(> .agency-home-hero) .travel-boking .booking-input-box .rc-datepicker__field {
+    border: 0;
+    background: transparent;
+    outline-offset: -2px;
+}
+.rc-datepicker__popup {
+    --rc-dp-bg: #30362B;
+    --rc-dp-line: rgb(255 214 159 / 34%);
+    /* position:fixed + coordinates set by JS so no ancestor overflow, transform or
+       stacking context can clip it, and opening/closing never shifts the page layout. */
+    position: fixed;
+    /* left, top, width set by the positioning logic in DatePicker.tsx */
+    z-index: 9000;
+    box-sizing: border-box;
+    overflow-y: auto;
+    padding: 1rem;
+    border: 1px solid var(--rc-dp-line);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #3a4234 0%, var(--rc-dp-bg) 100%);
+    box-shadow: 0 18px 40px rgb(0 0 0 / 38%), inset 0 1px 0 rgb(255 255 255 / 6%);
+    color: #fff;
+    font-family: var(--text-font);
+    text-align: center;
+    transform-origin: top center;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .rc-datepicker__popup[data-state="open"] {
+        animation: rc-dp-in 0.2s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+    }
+    .rc-datepicker__popup[data-state="closed"] {
+        animation: rc-dp-out 0.18s ease-in both;
+        pointer-events: none;
+    }
+}
+.rc-datepicker__popup[data-placement="top"] {
+    transform-origin: bottom center;
+}
+@keyframes rc-dp-in {
+    from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes rc-dp-out {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateY(-6px) scale(0.98); }
+}
+.rc-datepicker__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+.rc-datepicker__title {
+    font-family: var(--heading-font);
+    /* The shipped Cormorant Garamond woff2 file contains the Light (300) instance only.
+       Setting 300 here ensures the browser uses that instance directly rather than
+       synthesising or falling back to a system font. The size is nudged up 1px to
+       maintain visual weight compared with a true medium-weight rendering. */
+    font-size: 1.5625rem;   /* 25px — slightly larger to compensate for the light weight */
+    font-weight: 300;
+    font-style: normal;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+    color: var(--color-gold);
+}
+.rc-datepicker__nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-gold);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.rc-datepicker__nav:hover:not([aria-disabled="true"]) {
+    background: rgb(255 214 159 / 12%);
+    border-color: var(--rc-dp-line);
+}
+.rc-datepicker__nav[aria-disabled="true"] {
+    color: rgb(255 255 255 / 25%);
+    cursor: not-allowed;
+}
+.rc-datepicker__grid {
+    width: 100%;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 2px;
+    table-layout: fixed;
+}
+.rc-datepicker__grid th {
+    padding: 0.25rem 0 0.5rem;
+    border: 0;
+    background: transparent;
+    font-family: var(--text-font);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 55%);
+}
+.rc-datepicker__grid td {
+    padding: 0;
+    border: 0;
+    text-align: center;
+}
+.rc-datepicker__day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1;
+    min-height: 2.5rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    font: 400 0.95rem/1 var(--text-font);
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.rc-datepicker__day:hover:not([aria-disabled="true"]):not([data-selected]) {
+    background: rgb(255 214 159 / 14%);
+    border-color: var(--rc-dp-line);
+}
+.rc-datepicker__day[data-today]:not([data-selected]) {
+    border-color: rgb(255 214 159 / 60%);
+    color: var(--color-gold);
+}
+.rc-datepicker__day[data-selected] {
+    background: var(--color-gold);
+    border-color: var(--color-gold);
+    color: var(--home-deep-olive, #30362B);
+    font-weight: 600;
+}
+.rc-datepicker__day[aria-disabled="true"] {
+    color: rgb(255 255 255 / 28%);
+    text-decoration: line-through;
+    text-decoration-color: rgb(255 255 255 / 18%);
+    cursor: not-allowed;
+}
+.rc-datepicker :is(.rc-datepicker__trigger):focus-visible,
+.rc-datepicker__popup :is(.rc-datepicker__day, .rc-datepicker__nav, .rc-datepicker__footer button):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+.rc-datepicker__footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.6rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--rc-dp-line);
+}
+.rc-datepicker__footer button {
+    margin: 0;
+    padding: 0.4rem 0.75rem;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-gold);
+    font: 500 0.78rem/1 var(--text-font);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+.rc-datepicker__footer button:hover:not(:disabled) {
+    background: rgb(255 214 159 / 12%);
+}
+.rc-datepicker__footer button:disabled {
+    color: rgb(255 255 255 / 28%);
+    cursor: not-allowed;
+}
+@media (max-width: 575px) {
+    .rc-datepicker__popup {
+        padding: 0.75rem;
+    }
+    .rc-datepicker__title {
+        font-size: 1.375rem;  /* 22px at narrow */
+    }
+    .rc-datepicker__grid th {
+        font-size: 0.65rem;
+        letter-spacing: 0.03em;
+    }
+    .rc-datepicker__day {
+        min-height: 2.5rem;
+        font-size: 1rem;
     }
 }

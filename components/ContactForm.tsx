@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import DatePicker from '@/components/DatePicker';
 import PhoneLinks from '@/components/PhoneLinks';
 import { enquiryEndpoint } from '@/content/agency';
 import type { ContactContent } from '@/content/contact';
@@ -131,14 +132,27 @@ export default function ContactForm({ content }: { content: FormContent }) {
                 {field.label}
                 {!field.required && <span className="rc-contact-field__optional"> optional</span>}
               </label>
-              {field.type === 'textarea' ? (
+              {field.type === 'date' ? (
+                <DatePicker
+                  id={id}
+                  name={field.name}
+                  label={field.label}
+                  min={today}
+                  placeholder={field.placeholder}
+                  required={field.required}
+                  invalid={!!error}
+                  describedBy={error ? errorId : undefined}
+                  onValueChange={error ? (value) => setFieldError(field, check(field, value)) : undefined}
+                  onFieldBlur={(value) => setFieldError(field, check(field, value))}
+                />
+              ) : field.type === 'textarea' ? (
                 <textarea {...common} rows={field.rows ?? 4} />
               ) : (
                 <input
                   {...common}
                   type={field.type}
                   inputMode={field.inputMode}
-                  min={field.type === 'date' ? today : field.min}
+                  min={field.min}
                   max={field.max}
                 />
               )}

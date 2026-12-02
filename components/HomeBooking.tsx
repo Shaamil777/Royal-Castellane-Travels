@@ -1,6 +1,7 @@
 import PhoneLinks from '@/components/PhoneLinks';
 import type { homeContent } from '@/content/home';
 import EnquiryForm from '@/components/EnquiryForm';
+import DatePicker from '@/components/DatePicker';
 
 type BookingContent = typeof homeContent.booking;
 
@@ -39,7 +40,7 @@ export default function HomeBooking({ content }: { content: BookingContent }) {
         {content.dateLabel}
         </h1>
         <div className="booking-input-box">
-        <input type="date" id="arrive1" name="arrive" aria-label={content.dateLabel} />
+        <DatePicker id="arrive1" name="arrive" label={content.dateLabel} />
         </div>
         </div>
 
