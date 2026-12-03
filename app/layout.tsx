@@ -6,6 +6,7 @@ import MobileMenu from "@/components/MobileMenu";
 import Sidebar from "@/components/Sidebar";
 import Footer from "@/components/Footer";
 import ScrollUp from "@/components/ScrollUp";
+import WhatsAppButton from "@/components/WhatsAppButton";
 import ScriptLoader from "@/components/ScriptLoader";
 import ScrollRestorer from "@/components/ScrollRestorer";
 import { SiteMenuProvider } from "@/components/SiteMenu";
@@ -59,6 +60,7 @@ export default function RootLayout({
         {children}
         <Footer />
         <ScrollUp />
+        <WhatsAppButton />
         <ScriptLoader />
       </body>
     </html>

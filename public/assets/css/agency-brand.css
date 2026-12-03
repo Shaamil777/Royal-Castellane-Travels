@@ -6242,3 +6242,71 @@ body:has(> .agency-home-hero) .travel-boking .booking-input-box .rc-datepicker__
         font-size: 1rem;
     }
 }
+/* ==========================================================================
+   Floating WhatsApp contact button
+   Positioned directly above .prgoress_indicator (the scroll-to-top button).
+   Visibility mirrors the scroll indicator: shown only when .active-progress is set
+   on .prgoress_indicator (added by main.js when scrollTop > 250px).
+   z-index matches the scroll indicator so they stack consistently.
+   ========================================================================== */
+.rc-wa-btn {
+    position: fixed;
+    right: max(26px, env(safe-area-inset-right, 0px));
+    /* above the 46px scroll indicator + 8px gap + its own bottom offset */
+    bottom: calc(max(35px, calc(env(safe-area-inset-bottom, 0px) + 16px)) + 46px + 10px);
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #25D366;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.30), 0 1px 3px rgba(0, 0, 0, 0.18);
+    text-decoration: none;
+    z-index: 9999999999;
+    /* hidden by default — same pattern as .prgoress_indicator */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(15px);
+    transition: opacity 200ms linear, visibility 200ms linear, transform 200ms linear, background-color 200ms linear, box-shadow 200ms linear;
+}
+
+/* Visible when the scroll indicator is active */
+body:has(.prgoress_indicator.active-progress) .rc-wa-btn {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+/* Also hide when mobile menu is open (consistent with scroll indicator behaviour) */
+body:has(.rc-mnav[data-open="true"]) .rc-wa-btn,
+body:has(.mobile-menu a.meanmenu-reveal.meanclose) .rc-wa-btn {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.rc-wa-btn__icon {
+    width: 26px;
+    height: 26px;
+    display: block;
+}
+
+@media (hover: hover) {
+    .rc-wa-btn:hover {
+        background: #128c4a;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 2px 5px rgba(0, 0, 0, 0.20);
+    }
+}
+
+.rc-wa-btn:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rc-wa-btn {
+        transition: opacity 200ms linear, visibility 200ms linear;
+        transform: none !important;
+    }
+}
