@@ -4312,9 +4312,16 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
 }
 
 /* ---- Rating ---- */
-.rc-about-rating {
-    padding: clamp(48px, 7vw, 104px) max(var(--rc-about-gutter), env(safe-area-inset-right, 0px)) clamp(48px, 7vw, 104px) max(var(--rc-about-gutter), env(safe-area-inset-left, 0px));
-    background: var(--color-primary);
+/* The About page rating section now uses GoogleRatingPanel (same as the homepage)
+   inside .rc-about-rating-section. The old .rc-about-rating* rules below are retained
+   for now in case of CSS cascade issues, but the new wrapper mirrors the homepage wrapper. */
+.rc-about-rating-section {
+    padding: clamp(72px, 9vw, 120px) 0;
+    /* Use literal hex values: --home-deep-olive and --home-shaded-olive are defined only on the
+       homepage via body:has(> .agency-home-hero) and are not available on the About page. */
+    background: linear-gradient(180deg, #30362B 0%, #252B23 100%);
+    background-repeat: no-repeat;
+    background-size: cover;
 }
 
 .rc-about-rating__grid {
@@ -4322,22 +4329,21 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(28px, 5vw, 48px);
     align-items: center;
+    max-width: 1100px;
+    margin: 0 auto;
 }
 
 @media (min-width: 768px) {
     .rc-about-rating__grid {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: clamp(40px, 6vw, 112px);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+        gap: clamp(2rem, 6vw, 6rem);
+        align-items: start;
     }
 
     .rc-about-rating__score {
-        padding-left: clamp(32px, 6vw, 112px);
-        border-left: 1px solid rgb(255 255 255 / 28%);
+        padding-left: clamp(2rem, 6vw, 6rem);
+        border-left: 1px solid rgb(255 214 159 / 30%);
     }
-}
-
-.rc-about-rating__text .rc-about-heading {
-    margin-bottom: 0;
 }
 
 .rc-about-rating__figure {
@@ -4350,16 +4356,16 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
 
 .rc-about-rating__number {
     font-family: var(--title-font);
-    font-size: clamp(5.5rem, 3rem + 9vw, 10rem);
+    font-size: clamp(6.5rem, 15vw, 12rem);
     line-height: 0.9;
-    color: #fff;
+    color: var(--color-gold);
 }
 
 .rc-about-rating__scale {
     font-family: var(--title-font);
-    font-size: clamp(2rem, 1.2rem + 2.4vw, 3.25rem);
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
     line-height: 1;
-    color: var(--color-gold);
+    color: rgb(255 255 255 / 75%);
 }
 
 .rc-about-rating__basis {
@@ -4369,6 +4375,13 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: #fff;
+}
+
+/* Stars below the score figure on the About page. Reuses the .rc-star / .rc-star--empty rules. */
+.rc-about-rating__stars {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1rem;
 }
 
 .rc-about-link {

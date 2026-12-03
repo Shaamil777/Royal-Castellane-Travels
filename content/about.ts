@@ -48,15 +48,10 @@ export const aboutContent = {
   },
 
   rating: {
-    eyebrow: "Our rating",
-    heading: "Rated on Google",
-    /** Spoken and shown beside the score. The numbers come from `agency.googleBusinessProfile`. */
-    score: rating.toFixed(1),
-    scale: String(scale),
-    basis: `from ${reviewCount} Google reviews`,
-    spoken: `Rated ${rating.toFixed(1)} out of ${scale} from ${reviewCount} Google reviews.`,
-    /** The link appears only when `agency.googleBusinessProfile.url` is set. */
-    linkLabel: "Read our reviews on Google",
+    eyebrow: "Google reviews",
+    title: "Our rating on Google",
+    lede: "The score shown here is taken from our Google Business Profile.",
+    linkLabel: "Read reviews on Google",
   },
 
   cta: {

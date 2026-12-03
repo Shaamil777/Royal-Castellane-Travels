@@ -1,6 +1,8 @@
 'use client';
 import { agency, homepageMedia } from '@/content/agency';
 import type { Testimonial } from '@/content/agency';
+import GoogleRatingPanel from '@/components/GoogleRatingPanel';
+import type { GoogleRatingContent } from '@/components/GoogleRatingPanel';
 
 const STAR_PATH = 'M12 2.5l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.52l-5.88 3.09 1.12-6.55L2.48 9.42l6.58-.96z';
 
@@ -8,52 +10,7 @@ const STAR_PATH = 'M12 2.5l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.52l-5.88 
  * Verified Google rating shown as the centrepiece. Uses only agency.googleBusinessProfile,
  * so nothing here is invented. The link renders only once a profile URL is configured.
  */
-type RatingContent = Readonly<{ eyebrow: string; title: string; lede: string; linkLabel: string }>;
-
-function GoogleRatingPanel({ content }: { content: RatingContent }) {
-  const { rating, scale, reviewCount, url } = agency.googleBusinessProfile;
-  const filled = Math.max(0, Math.min(scale, Math.round(rating)));
-  return (
-    <div className="rc-rating rc-observe">
-      <div className="rc-rating__intro">
-        <p className="rc-rating__source">
-          <i className="fa-brands fa-google" aria-hidden="true"></i>
-          <span>{content.eyebrow}</span>
-        </p>
-        <h2 className="rc-rating__title">{content.title}</h2>
-        <p className="rc-rating__lede">{content.lede}</p>
-        {url && (
-          <a className="rc-rating__link" href={url} target="_blank" rel="noopener noreferrer">
-            {content.linkLabel}
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path d="M3 11L11 3M5 3h6v6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </a>
-        )}
-      </div>
-      <div className="rc-rating__score-col">
-        <div className="rc-rating__score">
-          <span className="rc-rating__number">{rating.toFixed(1)}</span>
-          <span className="rc-rating__scale">/ {scale}</span>
-        </div>
-        <div className="rc-rating__stars" role="img" aria-label={`${rating.toFixed(1)} out of ${scale} stars`}>
-          {Array.from({ length: scale }, (_, i) => (
-            <svg
-              key={i}
-              className={i < filled ? 'rc-star' : 'rc-star rc-star--empty'}
-              style={{ ['--i' as string]: i }}
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path d={STAR_PATH} />
-            </svg>
-          ))}
-        </div>
-        <p className="rc-rating__basis">Based on {reviewCount} Google reviews</p>
-      </div>
-    </div>
-  );
-}function GoogleSummary() {
+type RatingContent = GoogleRatingContent;function GoogleSummary() {
   const { rating, scale, reviewCount, url } = agency.googleBusinessProfile;
   return (
     <div className="testi-left-wrpper tp-panel-pin">
