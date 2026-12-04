@@ -79,7 +79,7 @@ export default function HeroVideo() {
           </Link>
         </div>
         <p className="rc-hero__proof">
-          Rated {agency.googleBusinessProfile.rating.toFixed(1)} on Google from {agency.googleBusinessProfile.reviewCount} reviews
+          Rated {agency.googleBusinessProfile.rating.toFixed(1)} on Google · Your Journey, Our Priority
         </p>
       </div>
       {playVideo && (
