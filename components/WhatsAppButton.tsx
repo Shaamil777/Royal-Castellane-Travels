@@ -1,13 +1,37 @@
+'use client';
+
 /**
- * Floating WhatsApp contact button.
- * Positioned directly above the scroll-to-top indicator (.prgoress_indicator).
- * Visibility is driven by CSS: the button uses the same opacity/transform pattern as the
- * scroll indicator but is activated by a CSS :has() rule that watches the scroll indicator's
- * own .active-progress class. No extra JS listener needed.
+ * Floating WhatsApp contact button — bottom-right corner.
+ *
+ * Visibility: listens for scroll events and toggles body[data-scrolled="true"]
+ * at 250 px. The CSS in agency-brand.css shows the button when that attribute
+ * is present. No dependency on the (removed) scroll-to-top indicator.
+ *
+ * Also hidden when the mobile menu is open (CSS :has rules in agency-brand.css).
  */
+
+import { useEffect } from 'react';
+
 export default function WhatsAppButton() {
   const waUrl =
     'https://wa.me/917994186444?text=Hi%20Royal%20Castellane%20Holidays%2C%20I%27m%20interested%20in%20planning%20a%20trip.';
+
+  useEffect(() => {
+    const THRESHOLD = 250;
+
+    function update() {
+      if (window.scrollY > THRESHOLD) {
+        document.body.setAttribute('data-scrolled', 'true');
+      } else {
+        document.body.removeAttribute('data-scrolled');
+      }
+    }
+
+    update(); // set initial state without waiting for a scroll event
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+
   return (
     <a
       href={waUrl}

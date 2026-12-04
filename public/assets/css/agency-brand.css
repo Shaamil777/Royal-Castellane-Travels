@@ -6243,17 +6243,14 @@ body:has(> .agency-home-hero) .travel-boking .booking-input-box .rc-datepicker__
     }
 }
 /* ==========================================================================
-   Floating WhatsApp contact button
-   Positioned directly above .prgoress_indicator (the scroll-to-top button).
-   Visibility mirrors the scroll indicator: shown only when .active-progress is set
-   on .prgoress_indicator (added by main.js when scrollTop > 250px).
-   z-index matches the scroll indicator so they stack consistently.
+   Floating WhatsApp contact button — bottom-right corner.
+   Shown after scrolling past 250 px (body[data-scrolled="true"] set by WhatsAppButton.tsx).
+   Hidden when the mobile menu is open.
    ========================================================================== */
 .rc-wa-btn {
     position: fixed;
     right: max(26px, env(safe-area-inset-right, 0px));
-    /* above the 46px scroll indicator + 8px gap + its own bottom offset */
-    bottom: calc(max(35px, calc(env(safe-area-inset-bottom, 0px) + 16px)) + 46px + 10px);
+    bottom: max(35px, calc(env(safe-area-inset-bottom, 0px) + 16px));
     width: 46px;
     height: 46px;
     border-radius: 50%;
@@ -6264,15 +6261,15 @@ body:has(> .agency-home-hero) .travel-boking .booking-input-box .rc-datepicker__
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.30), 0 1px 3px rgba(0, 0, 0, 0.18);
     text-decoration: none;
     z-index: 9999999999;
-    /* hidden by default — same pattern as .prgoress_indicator */
+    /* hidden by default */
     opacity: 0;
     visibility: hidden;
     transform: translateY(15px);
     transition: opacity 200ms linear, visibility 200ms linear, transform 200ms linear, background-color 200ms linear, box-shadow 200ms linear;
 }
 
-/* Visible when the scroll indicator is active */
-body:has(.prgoress_indicator.active-progress) .rc-wa-btn {
+/* Visible after user has scrolled past 250 px */
+body[data-scrolled="true"] .rc-wa-btn {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);

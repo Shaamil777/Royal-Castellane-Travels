@@ -5,7 +5,6 @@ import Header from "@/components/Header";
 import MobileMenu from "@/components/MobileMenu";
 import Sidebar from "@/components/Sidebar";
 import Footer from "@/components/Footer";
-import ScrollUp from "@/components/ScrollUp";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import ScriptLoader from "@/components/ScriptLoader";
 import ScrollRestorer from "@/components/ScrollRestorer";
@@ -30,7 +29,6 @@ const cssFiles = [
   "/assets/css/style.css",
   "/assets/css/responsive.css",
   "/assets/css/coustom-animation.css",
-  "/assets/css/scroll-up.css",
   "/assets/css/agency-brand.css",
 ];
 
@@ -59,7 +57,6 @@ export default function RootLayout({
         </SiteMenuProvider>
         {children}
         <Footer />
-        <ScrollUp />
         <WhatsAppButton />
         <ScriptLoader />
       </body>

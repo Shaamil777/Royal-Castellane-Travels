@@ -176,48 +176,6 @@
             });
     });
 
-    // scroll btn
-    if ($('.prgoress_indicator path').length) {
-        var progressPath = document.querySelector('.prgoress_indicator path');
-        var pathLength = progressPath.getTotalLength();
-        progressPath.style.transition = progressPath.style.WebkitTransition = 'none';
-        progressPath.style.strokeDasharray = pathLength + ' ' + pathLength;
-        progressPath.style.strokeDashoffset = pathLength;
-        progressPath.getBoundingClientRect();
-        progressPath.style.transition = progressPath.style.WebkitTransition = 'stroke-dashoffset 10ms linear';
-        var updateProgress = function () {
-            var scroll = $(window).scrollTop();
-            var height = $(document).height() - $(window).height();
-            var progress = pathLength - (scroll * pathLength / height);
-            progressPath.style.strokeDashoffset = progress;
-        }
-        updateProgress();
-        $(window).on('scroll', updateProgress);
-        var offset = 250;
-        var duration = 550;
-        jQuery(window).on('scroll', function () {
-            if (jQuery(this).scrollTop() > offset) {
-                jQuery('.prgoress_indicator').addClass('active-progress');
-            } else {
-                jQuery('.prgoress_indicator').removeClass('active-progress');
-            }
-        });
-        jQuery('.prgoress_indicator').on('click', function (event) {
-            event.preventDefault();
-            // Bootstrap sets scroll-behavior: smooth on :root, which fights the jQuery animation
-            // and leaves the page short of the top. Switch it off while the animation runs.
-            var rootStyle = document.documentElement.style;
-            var previousBehavior = rootStyle.getPropertyValue('scroll-behavior');
-            var previousPriority = rootStyle.getPropertyPriority('scroll-behavior');
-            rootStyle.setProperty('scroll-behavior', 'auto', 'important');
-            jQuery('html, body').stop(true).animate({ scrollTop: 0 }, duration, function () {
-                if (previousBehavior) rootStyle.setProperty('scroll-behavior', previousBehavior, previousPriority);
-                else rootStyle.removeProperty('scroll-behavior');
-            });
-            return false;
-        });
-    }
-
 
     // The homepage destination and package carousels share one arrow pair. The template wires
     // the arrows backwards (".slider-prev" advances), so correct it on the homepage only.
