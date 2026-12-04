@@ -2966,7 +2966,131 @@ body:has(> .agency-home-hero) .about-section-one .row {
    active-page marker on the "Home" link.
    ========================================================================== */
 
-/* ---- Header: current page, hamburger button, focus ---- */
+/* ---- Header: sticky surface, layout, and navigation ---- */
+#sticky-header {
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    background-color: color-mix(in srgb, var(--color-primary) 25%, transparent);
+    transition: background-color 240ms ease, box-shadow 240ms ease;
+}
+
+#sticky-header[data-scrolled] {
+    background-color: var(--theme-bg-color);
+    box-shadow: 0 2px 5px -2px rgb(0 0 0 / 10%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #sticky-header {
+        transition: none;
+    }
+}
+
+/* Equal outer tracks keep the logo centered independently of the menu and CTA. */
+#sticky-header .header-wrap {
+    --rc-header-start-inset: 58px;
+    --rc-header-end-inset: 65px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    padding-inline: 0;
+}
+
+#sticky-header .header-wrap > * {
+    width: auto;
+    min-width: 0;
+}
+
+#sticky-header .rc-header__navigation {
+    padding-inline-start: calc(var(--bs-gutter-x) / 2 + var(--rc-header-start-inset));
+}
+
+#sticky-header .rc-header__brand {
+    justify-self: center;
+    padding-inline: 0;
+    text-align: center;
+}
+
+#sticky-header .rc-header__actions {
+    padding-inline-end: calc(var(--bs-gutter-x) / 2 + var(--rc-header-end-inset));
+}
+
+#sticky-header .header-menu,
+#sticky-header .header-menu > .nav_scroll {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+}
+
+#sticky-header .header-menu > .nav_scroll {
+    column-gap: clamp(0.375rem, 0.625vw, 0.75rem);
+    white-space: nowrap;
+}
+
+#sticky-header .header-sidbar-button {
+    display: flex;
+    flex: none;
+}
+
+#sticky-header .nav_scroll > li > a {
+    padding-inline: 0.375rem;
+    font-size: clamp(0.84375rem, 1.09vw, 0.875rem);
+    transition-property: color;
+}
+
+@media (max-width: 1700px) {
+    #sticky-header .header-wrap {
+        --rc-header-start-inset: 35px;
+        --rc-header-end-inset: 30px;
+    }
+}
+
+@media (max-width: 1600px) {
+    #sticky-header .header-wrap {
+        --rc-header-start-inset: 15px;
+        --rc-header-end-inset: 10px;
+    }
+}
+
+@media (max-width: 1200px) {
+    #sticky-header .header-wrap {
+        --rc-header-start-inset: 0px;
+        --rc-header-end-inset: 0px;
+    }
+
+    /* Retain the logo's previous width as the desktop header approaches 992px. */
+    #sticky-header .rc-header__brand .agency-logo {
+        width: min(158px, calc(100vw / 6 - var(--bs-gutter-x)));
+    }
+}
+
+/* Preserve the hamburger inset as the header narrows. */
+@media (max-width: 1400px) {
+    #sticky-header .header-sidbar-button {
+        margin-inline-start: 0;
+    }
+
+    #sticky-header .rc-menu-toggle svg {
+        margin-inline-end: 0;
+    }
+}
+
+/* Keep the desktop grid and move the links into its drawer below 1240px. */
+@media (992px <= width < 1240px) {
+    #sticky-header .header-menu {
+        min-block-size: 6.125rem;
+    }
+
+    #sticky-header .header-menu > .nav_scroll {
+        display: none;
+    }
+}
+
+@media (width < 992px) {
+    #sticky-header {
+        display: none;
+    }
+}
+
 .travelik-header-area .header-menu ul li a[aria-current="page"] {
     color: var(--color-gold);
 }
@@ -2974,23 +3098,11 @@ body:has(> .agency-home-hero) .about-section-one .row {
 .travelik-header-area .header-menu ul li a[aria-current="page"]::after {
     content: "";
     position: absolute;
-    inset-inline: 12px;
+    inset-inline: 0.375rem;
     bottom: 29px;
     height: 2px;
     border-radius: 2px;
     background: var(--color-gold);
-}
-
-@media (max-width: 1365px) {
-    .travelik-header-area .header-menu ul li a[aria-current="page"]::after {
-        inset-inline: 9px;
-    }
-}
-
-@media (max-width: 1170px) {
-    .travelik-header-area .header-menu ul li a[aria-current="page"]::after {
-        inset-inline: 5px;
-    }
 }
 
 .travelik-header-area :is(a, button):focus-visible {
@@ -3033,10 +3145,6 @@ html.rc-menu-open {
 }
 
 html.rc-menu-open body {
-    padding-right: var(--rc-scrollbar, 0px);
-}
-
-html.rc-menu-open .travelik-header-area.sticky {
     padding-right: var(--rc-scrollbar, 0px);
 }
 
@@ -3136,6 +3244,47 @@ html.rc-menu-open .travelik-header-area.sticky {
 
 .rc-drawer__logo .agency-logo {
     width: 150px;
+}
+
+.rc-drawer__navigation {
+    display: none;
+}
+
+@media (992px <= width < 1240px) {
+    .rc-drawer__navigation {
+        display: block;
+        margin-block-end: 1.5rem;
+        padding-block-end: 1rem;
+        border-bottom: 1px solid rgb(255 214 159 / 18%);
+    }
+}
+
+.rc-drawer__navigation ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rc-drawer__navigation a {
+    display: flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: var(--color-white);
+    font-family: var(--text-font);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.25s ease;
+}
+
+.rc-drawer__navigation a:is(:hover, :focus-visible, [aria-current="page"]) {
+    color: var(--color-gold);
+}
+
+.rc-drawer__navigation a[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 0.35em;
 }
 
 .rc-drawer__title {
@@ -3273,27 +3422,34 @@ html.rc-menu-open .travelik-header-area.sticky {
 .rc-mnav__bar {
     position: relative;
     z-index: 2;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: start;
     box-sizing: content-box;
     height: 60px;
-    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+    padding-block-start: env(safe-area-inset-top, 0px);
+    padding-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
     background: var(--theme-bg-color);
 }
 
 .rc-mnav__logo {
+    grid-column: 2;
+    justify-self: center;
     display: block;
-    margin: 8px 0 0 8px;
+    margin-block-start: 8px;
 }
 
 .rc-mnav__logo .agency-logo {
     display: block;
+    margin-inline: auto;
     width: auto;
     max-height: 46px;
 }
 
 .rc-mnav__toggle {
+    grid-column: 3;
+    align-self: center;
+    justify-self: end;
     display: flex;
     flex-direction: column;
     align-items: center;

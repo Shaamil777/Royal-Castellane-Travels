@@ -39,13 +39,13 @@ export default function Header() {
       <div className="travelik-header-area" id="sticky-header">
         <div className="container-fluid">
           <div className="row header-wrap align-items-center">
-            <div className="col-lg-6">
+            <div className="rc-header__navigation">
               <nav className="header-menu" aria-label="Primary">
                 <div className="header-sidbar-button">
                   <button
                     type="button"
                     className="rc-menu-toggle"
-                    aria-label="Open information panel"
+                    aria-label="Open site panel"
                     aria-haspopup="dialog"
                     aria-expanded={open === 'sidebar'}
                     aria-controls="rc-sidebar"
@@ -62,13 +62,12 @@ export default function Header() {
                 {menuItems}
               </nav>
             </div>
-            <div className="col-lg-2">
+            <div className="rc-header__brand">
               <div className="header-logo">
-                <Link className="active_logo" href="/"><AgencyLogo role="header" /></Link>
-                <Link className="logo_two" href="/"><AgencyLogo role="sticky" /></Link>
+                <Link href="/"><AgencyLogo role="header" /></Link>
               </div>
             </div>
-            <div className="col-lg-4">
+            <div className="rc-header__actions">
               <div className="header-right-wrapper">
                 <div className="header-sidebar">
                   <div className="header-btn">
