@@ -254,6 +254,28 @@ function mapSnapshotDestinations(
   return mapped.length > 0 ? mapped : null;
 }
 
+function baselineGalleryImageByKey(itemKey: unknown): MediaImage | undefined {
+  if (typeof itemKey !== "string" || !itemKey.startsWith("baseline-")) return undefined;
+  const stem = itemKey.slice("baseline-".length);
+  return homeContent.gallery.items.find((photo) => {
+    const fileStem = photo.src.split("/").pop()?.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+    return fileStem === stem;
+  });
+}
+
+function resolveGalleryItemImage(
+  item: PublicSnapshotRecord<"section_items">,
+  mediaMap: Map<string, PublicSnapshotRecord<"media">>,
+): MediaImage | undefined {
+  const altOverride = typeof item.label === "string" && item.label.trim() ? item.label.trim() : null;
+  if (typeof item.media_id === "string") {
+    return toMediaImage(mediaMap.get(item.media_id), altOverride);
+  }
+  const baseline = baselineGalleryImageByKey(item.item_key);
+  if (!baseline) return undefined;
+  return altOverride ? { ...baseline, alt: altOverride } : baseline;
+}
+
 function pageSectionsFor(snapshot: SnapshotPayload, pageKey: string) {
   const page = snapshot.resources.pages.find((p) => p.page_key === pageKey);
   if (!page) {
@@ -433,12 +455,9 @@ export async function getPublicSiteLayoutView(snapshotOverride?: SnapshotPayload
   const { sections: homeSections, itemsBySection: homeItems } = pageSectionsFor(snapshot, "home");
   const gallerySec = homeSections.get("gallery");
   const snapGalleryImages = gallerySec
-    ? (homeItems.get(gallerySec.id) ?? [])
-        .map((item) =>
-          typeof item.media_id === "string"
-            ? toMediaImage(mediaMap.get(item.media_id), typeof item.label === "string" ? item.label : null)
-            : undefined,
-        )
+    ? [...(homeItems.get(gallerySec.id) ?? [])]
+        .sort((a, b) => a.position - b.position || a.id.localeCompare(b.id))
+        .map((item) => resolveGalleryItemImage(item, mediaMap))
         .filter((img): img is MediaImage => Boolean(img))
     : [];
 
@@ -571,12 +590,9 @@ export async function getPublicHomeView(snapshotOverride?: SnapshotPayload | nul
   const blogSec = sections.get("blog");
 
   const galleryItems = gallerySec
-    ? (itemsBySection.get(gallerySec.id) ?? [])
-        .map((item) =>
-          typeof item.media_id === "string"
-            ? toMediaImage(mediaMap.get(item.media_id), typeof item.label === "string" ? item.label : null)
-            : undefined,
-        )
+    ? [...(itemsBySection.get(gallerySec.id) ?? [])]
+        .sort((a, b) => a.position - b.position || a.id.localeCompare(b.id))
+        .map((item) => resolveGalleryItemImage(item, mediaMap))
         .filter((img): img is MediaImage => Boolean(img))
     : [];
 
@@ -611,15 +627,10 @@ export async function getPublicHomeView(snapshotOverride?: SnapshotPayload | nul
 
   const home = {
     ...homeContent,
+    // Sections in content_sections are per-section content overrides; publishing a single
+    // section (such as Travel Gallery) must never hide unrelated homepage sections.
     sections: {
       ...homeContent.sections,
-      destinations: homePage && sections.size > 0 ? Boolean(destSec) : homeContent.sections.destinations,
-      booking: homePage && sections.size > 0 ? Boolean(bookingSec) : homeContent.sections.booking,
-      about: homePage && sections.size > 0 ? Boolean(aboutSec) : homeContent.sections.about,
-      gallery: homePage && sections.size > 0 ? Boolean(gallerySec) : homeContent.sections.gallery,
-      leadership: homePage && sections.size > 0 ? Boolean(leadershipSec) : homeContent.sections.leadership,
-      rating: homePage && sections.size > 0 ? Boolean(ratingSec) : homeContent.sections.rating,
-      promo: homePage && sections.size > 0 ? Boolean(promoSec) : homeContent.sections.promo,
     },
     destinations: {
       ...homeContent.destinations,

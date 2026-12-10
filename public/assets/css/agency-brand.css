@@ -808,11 +808,8 @@ body:has(> .agency-home-hero) .destination-thumb .image-anime::after {
 body:has(> .agency-home-hero) .destination-thumb img {
     aspect-ratio: 10 / 11;
     border-radius: 0;
-    transition: transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-
-body:has(> .agency-home-hero) .destination-single-box:hover .destination-thumb img {
-    transform: scale(1.04);
+    transform: translate3d(var(--rc-hx, 0px), var(--rc-hy, 0px), 0) scale(var(--rc-hs, 1));
+    will-change: transform;
 }
 
 body:has(> .agency-home-hero) .destination-single-box .destination-content {
@@ -1171,12 +1168,13 @@ body:has(> .agency-home-hero) .gallery-marquee:active {
 
 body:has(> .agency-home-hero) .gelary-track {
     display: flex;
+    align-items: flex-start;
     gap: 0;
     width: max-content;
     animation: rc-gallery-loop 80s linear infinite;
 }
 
-body:has(> .agency-home-hero) .gallery-marquee:is(:hover, :focus-within) .gelary-track {
+body:has(> .agency-home-hero) .gallery-marquee:is(:hover, :focus-within, [data-gallery-paused="true"]) .gelary-track {
     animation-play-state: paused;
 }
 
@@ -1197,6 +1195,36 @@ body:has(> .agency-home-hero) .galary-thumb img {
     border-radius: 0;
     user-select: none;
     -webkit-user-drag: none;
+    transform: translate3d(var(--rc-hx, 0px), var(--rc-hy, 0px), 0) scale(var(--rc-hs, 1));
+    will-change: transform;
+}
+
+/* Homepage-only blog card hover parallax (never touches /blog or /blog/[slug]) */
+body:has(> .agency-home-hero) .latest-blog-section .blog-thumb {
+    overflow: hidden;
+}
+
+body:has(> .agency-home-hero) .latest-blog-section .blog-thumb img {
+    transform: translate3d(var(--rc-hx, 0px), var(--rc-hy, 0px), 0) scale(var(--rc-hs, 1));
+    will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body:has(> .agency-home-hero) .destination-thumb img,
+    body:has(> .agency-home-hero) .galary-thumb img,
+    body:has(> .agency-home-hero) .latest-blog-section .blog-thumb img {
+        --rc-hx: 0px;
+        --rc-hy: 0px;
+        --rc-hs: 1;
+        transform: none !important;
+        will-change: auto;
+    }
+}
+
+/* Override Bootstrap 5's :root { scroll-behavior: smooth } on the homepage so GSAP
+   ScrollTrigger.refresh() measures true document coordinates synchronously after reload. */
+html:has(body > .agency-home-hero) {
+    scroll-behavior: auto !important;
 }
 
 /* Staggered inner-image parallax layer (Destinations, About Us, Travel Gallery) */
@@ -1218,8 +1246,23 @@ body:has(> .agency-home-hero) .rc-parallax-layer {
 
 @media (max-width: 767px) {
     body:has(> .agency-home-hero) .rc-parallax-layer {
-        --rc-ps: 1.38;
+        --rc-ps: 1.44;
     }
+}
+
+body:has(> .agency-home-hero) .destination__swiper {
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body:has(> .agency-home-hero) .destination__swiper :is(a, img) {
+    -webkit-user-drag: none;
+}
+
+body:has(> .agency-home-hero) .destination__swiper:active {
+    cursor: grabbing;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2270,11 +2313,8 @@ body:has(> .agency-home-hero) .destination-thumb .image-anime::after {
 body:has(> .agency-home-hero) .destination-thumb img {
     aspect-ratio: 10 / 11;
     border-radius: 0;
-    transition: transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-
-body:has(> .agency-home-hero) .destination-single-box:hover .destination-thumb img {
-    transform: scale(1.04);
+    transform: translate3d(var(--rc-hx, 0px), var(--rc-hy, 0px), 0) scale(var(--rc-hs, 1));
+    will-change: transform;
 }
 
 body:has(> .agency-home-hero) .destination-single-box .destination-content {
@@ -2633,12 +2673,13 @@ body:has(> .agency-home-hero) .gallery-marquee:active {
 
 body:has(> .agency-home-hero) .gelary-track {
     display: flex;
+    align-items: flex-start;
     gap: 0;
     width: max-content;
     animation: rc-gallery-loop 80s linear infinite;
 }
 
-body:has(> .agency-home-hero) .gallery-marquee:is(:hover, :focus-within) .gelary-track {
+body:has(> .agency-home-hero) .gallery-marquee:is(:hover, :focus-within, [data-gallery-paused="true"]) .gelary-track {
     animation-play-state: paused;
 }
 
@@ -2659,6 +2700,36 @@ body:has(> .agency-home-hero) .galary-thumb img {
     border-radius: 0;
     user-select: none;
     -webkit-user-drag: none;
+    transform: translate3d(var(--rc-hx, 0px), var(--rc-hy, 0px), 0) scale(var(--rc-hs, 1));
+    will-change: transform;
+}
+
+/* Homepage-only blog card hover parallax (never touches /blog or /blog/[slug]) */
+body:has(> .agency-home-hero) .latest-blog-section .blog-thumb {
+    overflow: hidden;
+}
+
+body:has(> .agency-home-hero) .latest-blog-section .blog-thumb img {
+    transform: translate3d(var(--rc-hx, 0px), var(--rc-hy, 0px), 0) scale(var(--rc-hs, 1));
+    will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body:has(> .agency-home-hero) .destination-thumb img,
+    body:has(> .agency-home-hero) .galary-thumb img,
+    body:has(> .agency-home-hero) .latest-blog-section .blog-thumb img {
+        --rc-hx: 0px;
+        --rc-hy: 0px;
+        --rc-hs: 1;
+        transform: none !important;
+        will-change: auto;
+    }
+}
+
+/* Override Bootstrap 5's :root { scroll-behavior: smooth } on the homepage so GSAP
+   ScrollTrigger.refresh() measures true document coordinates synchronously after reload. */
+html:has(body > .agency-home-hero) {
+    scroll-behavior: auto !important;
 }
 
 /* Staggered inner-image parallax layer (Destinations, About Us, Travel Gallery) */
@@ -2680,8 +2751,23 @@ body:has(> .agency-home-hero) .rc-parallax-layer {
 
 @media (max-width: 767px) {
     body:has(> .agency-home-hero) .rc-parallax-layer {
-        --rc-ps: 1.38;
+        --rc-ps: 1.44;
     }
+}
+
+body:has(> .agency-home-hero) .destination__swiper {
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body:has(> .agency-home-hero) .destination__swiper :is(a, img) {
+    -webkit-user-drag: none;
+}
+
+body:has(> .agency-home-hero) .destination__swiper:active {
+    cursor: grabbing;
 }
 
 @media (prefers-reduced-motion: reduce) {

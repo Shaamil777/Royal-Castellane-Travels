@@ -122,6 +122,7 @@ export function WorkspaceShell({
   const isBlog = pathname === "/admin/blog" || pathname?.startsWith("/admin/blog/");
   const isProfile = pathname === "/admin/profile";
   const title = isProfile ? "My Profile" : isInbox ? "Enquiries" : isNotifications ? "Notifications" : pathname === "/admin/administrators" ? "Administrators" :
+    pathname === "/admin/gallery" ? "Travel Gallery" :
     pathname === "/admin/destinations" ? "Destinations" : pathname === "/admin/leadership" ? "Leadership" :
     isBlog ? "Blog" : pathname === "/admin/media" ? "Media Library" : pathname === "/admin/publish" ? "Publishing" : isSettings ? "Website Settings" : isContent ? "Website Content" : "Dashboard";
   const initials = deriveInitials(liveDisplayName);

@@ -152,7 +152,7 @@ const homeHeroVideoFields: readonly EditorField[] = [
     label: "Hero background video",
     type: "media",
     mediaKind: "video",
-    hint: "Optional muted cinematic MP4 or WebM video for the homepage hero (up to 25 MiB). Falls back to the hero image when disabled, on reduced motion, or if playback fails.",
+    hint: "Optional muted cinematic MP4 or WebM video for the homepage hero (up to 50 MiB). Falls back to the hero image when disabled, on reduced motion, or if playback fails.",
   },
   {
     key: "hero_video_enabled",

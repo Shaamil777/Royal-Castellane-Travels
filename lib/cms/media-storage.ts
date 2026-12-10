@@ -144,7 +144,7 @@ export function cloudinaryStorage(env: NodeJS.ProcessEnv = process.env, fetcher:
         form.set(name, value);
       }
       form.set("file", new Blob([Uint8Array.from(video.bytes)], { type: "video/" + video.format }), "upload." + video.format);
-      const asset = metadata(await request("/video/upload", { method: "POST", body: form }, false, 60000), id, "video") as StoredVideo;
+      const asset = metadata(await request("/video/upload", { method: "POST", body: form }, false, 120000), id, "video") as StoredVideo;
       if (asset.format !== video.format) throw providerFailure();
       return asset;
     },

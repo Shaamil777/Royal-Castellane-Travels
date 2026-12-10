@@ -11,6 +11,8 @@ import {
 } from "@/lib/cms/website-editor";
 import { DraftForm } from "../DraftForm";
 import { EditorFields } from "../EditorFields";
+import { HeroMediaPanel } from "../HeroMediaPanel";
+import { RefreshDraftsButton } from "../RefreshDraftsButton";
 import styles from "../editor.module.css";
 
 function nextPosition(rows: readonly { position: number }[]) {
@@ -289,13 +291,52 @@ export default async function EditorPage({ params }: { params: Promise<{ area: s
         ))}
       </nav>
       <header className={styles.heading}>
-        <h1>{editorAreas[area]}</h1>
-        <p>Changes are saved as CMS drafts. The public website still uses its current content.</p>
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem" }}>
+          <div>
+            <h1>{editorAreas[area]}</h1>
+            <p>Changes are saved as CMS drafts. The public website still uses its current content until published.</p>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem" }}>
+            <RefreshDraftsButton area={area} />
+            {area === "home" && (
+              <Link
+                href="/admin/gallery"
+                style={{
+                  padding: "0.5rem 0.95rem",
+                  borderRadius: "0.5rem",
+                  background: "#5B634F",
+                  color: "#FFFFFF",
+                  fontWeight: 600,
+                  fontSize: "0.875rem",
+                  textDecoration: "none",
+                }}
+              >
+                Manage Travel Gallery →
+              </Link>
+            )}
+          </div>
+        </div>
       </header>
       {!data ? <div className={styles.card} role="alert">
-        <h2>Drafts are unavailable</h2><p>Try again in a moment.</p><a href={path}>Reload drafts</a>
+        <h2>Drafts are unavailable</h2>
+        <p>The CMS could not retrieve draft records right now. Click Refresh drafts to retry the backend request.</p>
+        <RefreshDraftsButton area={area} label="Refresh drafts" />
       </div> : (
         <>
+          {area === "home" && (
+            <HeroMediaPanel
+              draftId={data.pageDraft?.id}
+              draftRevision={data.pageDraft?.revision}
+              pageTitle={typeof data.page?.title === "string" ? data.page.title : "Royal Castellane Holidays"}
+              initialHeroMediaId={typeof data.page?.hero_media_id === "string" ? data.page.hero_media_id : ""}
+              initialHeroVideoMediaId={typeof data.page?.hero_video_media_id === "string" ? data.page.hero_video_media_id : ""}
+              initialHeroVideoEnabled={data.page?.hero_video_enabled === true}
+              isDraft={Boolean(data.pageDraft)}
+              hasPublished={Boolean(data.pagePublished)}
+              imageOptions={mediaField({ key: "hero_media_id", label: "Hero image", type: "media", mediaKind: "image" }, data.media).options ?? []}
+              videoOptions={mediaField({ key: "hero_video_media_id", label: "Hero video", type: "media", mediaKind: "video" }, data.media).options ?? []}
+            />
+          )}
           {area === "settings" && <>
             <SettingsForm media={data.media} draft={data.settingsDraft} published={data.settingsPublished} />
             <SiteLinks rows={data.phones} kind="phone" />
@@ -326,6 +367,16 @@ export default async function EditorPage({ params }: { params: Promise<{ area: s
               row={data.page}
               draftId={data.pageDraft?.id}
               draftRevision={data.pageDraft?.revision}
+              fields={
+                area === "home"
+                  ? editorFields("page", "home", !(data.pageDraft ?? data.page)).filter(
+                      (field) =>
+                        field.key !== "hero_media_id" &&
+                        field.key !== "hero_video_media_id" &&
+                        field.key !== "hero_video_enabled",
+                    )
+                  : undefined
+              }
               label={data.pageDraft ? "Save page details" : data.pagePublished ? "Save as draft update" : "Create draft"}
             />
           </section>

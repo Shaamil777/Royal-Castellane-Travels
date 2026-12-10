@@ -5,7 +5,7 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import styles from "../content/editor.module.css";
 
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
-const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const VIDEO_TYPES = new Set(["video/mp4", "video/webm"]);
 
@@ -116,7 +116,7 @@ export function UploadForm({
       return;
     }
     if (isVideo && file.size > MAX_VIDEO_BYTES) {
-      setError("This video exceeds the 25 MiB limit. Compress or trim the clip before uploading.");
+      setError("This video exceeds the 50 MiB limit. Compress or trim the clip before uploading.");
       fileRef.current?.focus();
       return;
     }
@@ -177,7 +177,8 @@ export function UploadForm({
         router.refresh();
       } else {
         setSuccess(`Uploaded "${uploaded.filename ?? noun}" to the Media Library.`);
-        router.replace("/admin/media?asset=" + encodeURIComponent(result.id) + "&result=uploaded", { scroll: false });
+        const tabParam = uploaded.resourceType === "video" ? "tab=videos&" : "";
+        router.replace(`/admin/media?${tabParam}asset=${encodeURIComponent(result.id)}&result=uploaded`, { scroll: false });
         router.refresh();
       }
     } catch {

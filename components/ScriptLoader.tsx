@@ -38,15 +38,27 @@ export default function ScriptLoader() {
     const loadSequential = async () => {
       for (const src of scripts) {
         if (isCancelled) break;
-        const existing = document.querySelector(`script[src="${src}"]`);
+        const existing = document.querySelector<HTMLScriptElement>(`script[src="${src}"]`);
         if (!existing) {
           await new Promise<void>((resolve) => {
             const script = document.createElement('script');
             script.src = src;
             script.async = false;
-            script.onload = () => resolve();
-            script.onerror = () => resolve();
+            script.onload = () => {
+              script.dataset.rcLoaded = 'true';
+              resolve();
+            };
+            script.onerror = () => {
+              script.dataset.rcLoaded = 'error';
+              resolve();
+            };
             document.body.appendChild(script);
+          });
+        } else if (existing.dataset.rcLoaded !== 'true' && existing.dataset.rcLoaded !== 'error') {
+          await new Promise<void>((resolve) => {
+            const done = () => resolve();
+            existing.addEventListener('load', done, { once: true });
+            existing.addEventListener('error', done, { once: true });
           });
         }
       }
@@ -73,13 +85,13 @@ export default function ScriptLoader() {
             ? { nextEl: '.slider-next', prevEl: '.slider-prev' }
             : { nextEl: '.slider-prev', prevEl: '.slider-next' };
           const breakpoints = {
-            1920: { slidesPerView: 4 },
-            1400: { slidesPerView: 4 },
-            1200: { slidesPerView: 4 },
-            992:  { slidesPerView: 3 },
-            768:  { slidesPerView: 2 },
-            576:  { slidesPerView: 1 },
-            0:    { slidesPerView: 1 },
+            1920: { slidesPerView: 4, spaceBetween: 30 },
+            1400: { slidesPerView: 4, spaceBetween: 30 },
+            1200: { slidesPerView: 4, spaceBetween: 30 },
+            992:  { slidesPerView: 3, spaceBetween: 24 },
+            768:  { slidesPerView: 2, spaceBetween: 20 },
+            576:  { slidesPerView: 1, spaceBetween: 16 },
+            0:    { slidesPerView: 1, spaceBetween: 16 },
           };
           const slidesPerGroup = 1;
           const maxSlidesPerView = Math.max(
@@ -92,7 +104,7 @@ export default function ScriptLoader() {
           const canLoop = slideCount >= maxSlidesPerView + slidesPerGroup;
 
           swiperRef.current = new w.Swiper(swiperEl, {
-            speed: 800,
+            speed: 750,
             slidesPerView: 3,
             slidesPerGroup,
             spaceBetween: 30,
@@ -100,8 +112,20 @@ export default function ScriptLoader() {
             watchOverflow: true,
             watchSlidesProgress: true,
             autoplay: false,
-            touchStartPreventDefault: false,
+            allowTouchMove: true,
             simulateTouch: true,
+            grabCursor: true,
+            threshold: 6,
+            touchAngle: 45,
+            shortSwipes: true,
+            longSwipesRatio: 0.25,
+            preventClicks: true,
+            preventClicksPropagation: true,
+            mousewheel: {
+              forceToAxis: true,
+              releaseOnEdges: true,
+              sensitivity: 1,
+            },
             // Do not enable MutationObserver (observer / observeParents / observeSlideChildren):
             // GSAP .reveal and WOW fadeInUp animate inline styles inside slides during scroll,
             // which would otherwise trigger repeated swiper.update() / loopFix() calls.
@@ -145,6 +169,15 @@ export default function ScriptLoader() {
         if (w.ScrollTrigger) {
           try {
             w.ScrollTrigger.refresh();
+            requestAnimationFrame(() => {
+              if (!isCancelled) {
+                try {
+                  w.ScrollTrigger.refresh();
+                } catch {
+                  // ignore
+                }
+              }
+            });
           } catch {
             // ignore
           }

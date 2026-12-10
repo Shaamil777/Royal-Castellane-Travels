@@ -91,7 +91,7 @@ export async function writeMedia(
       if (!form || form.getAll("file").length !== 1 || form.getAll("alt").length !== 1 ||
           Array.from(form.keys()).some((key) => key !== "file" && key !== "alt") ||
           !file || typeof file === "string" || !alt) {
-        return privateJson({ code: "invalid", message: "Choose a valid image (up to 4 MiB) or video (up to 25 MiB) and enter alt text." }, 400);
+        return privateJson({ code: "invalid", message: "Choose a valid image (up to 4 MiB) or video (up to 50 MiB) and enter alt text." }, 400);
       }
       const bytes = Buffer.from(await file.arrayBuffer());
       const looksLikeVideo =
@@ -101,7 +101,7 @@ export async function writeMedia(
 
       if (looksLikeVideo) {
         if (bytes.length > videoLimit) {
-          return privateJson({ code: "invalid", message: "Choose an MP4 or WebM video up to 25 MiB." }, 400);
+          return privateJson({ code: "invalid", message: "Choose an MP4 or WebM video up to 50 MiB." }, 400);
         }
         const video = inspectVideo(bytes);
         if (!video) {

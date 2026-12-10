@@ -215,3 +215,29 @@ test("getPublicHomeView maps published hero video when enabled and falls back to
   assert.equal(disabledView.hero.videoSources.length, 0);
   assert.equal(disabledView.hero.poster, "/assets/images/royal-castellane/forest-coast.webp");
 });
+
+test("videoLimit enforces 50 MiB maximum while keeping image mediaLimit at 4 MiB", async () => {
+  const { mediaLimit, videoLimit } = await import("../../lib/cms/media-image.ts");
+  assert.equal(mediaLimit, 4 * 1024 * 1024);
+  assert.equal(videoLimit, 50 * 1024 * 1024);
+
+  // Under 25 MiB (e.g. 10 MiB) -> accepted
+  const under25 = Buffer.alloc(10 * 1024 * 1024);
+  fakeMp4Bytes().copy(under25);
+  assert.equal(inspectVideo(under25)?.format, "mp4");
+
+  // Between 25 and 50 MiB (30 MiB) -> accepted
+  const mid30 = Buffer.alloc(30 * 1024 * 1024);
+  fakeMp4Bytes().copy(mid30);
+  assert.equal(inspectVideo(mid30)?.format, "mp4");
+
+  // Exactly 50 MiB -> accepted
+  const exact50 = Buffer.alloc(50 * 1024 * 1024);
+  fakeWebmBytes().copy(exact50);
+  assert.equal(inspectVideo(exact50)?.format, "webm");
+
+  // Above 50 MiB (50 MiB + 1 byte) -> rejected
+  const over50 = Buffer.alloc(50 * 1024 * 1024 + 1);
+  fakeMp4Bytes().copy(over50);
+  assert.equal(inspectVideo(over50), null);
+});

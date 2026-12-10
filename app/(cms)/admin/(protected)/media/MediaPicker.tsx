@@ -354,7 +354,7 @@ export function MediaPicker({
                 <div className={styles.modalBody}>
                   <p id={`${headingId}-limits`} className={editor.description}>
                     {isVideoPicker
-                      ? "Upload a new MP4 or WebM video (up to 25 MiB). It will be saved as a CMS draft and selected automatically."
+                      ? "Upload a new MP4 or WebM video (up to 50 MiB). It will be saved as a CMS draft and selected automatically."
                       : "Upload a new JPEG, PNG, or WebP image (up to 4 MiB). It will be saved as a CMS draft and selected automatically."}
                   </p>
                   <UploadForm

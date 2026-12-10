@@ -272,13 +272,38 @@ export function parseWrite(resource: ContentResource, value: unknown): ContentVa
 const timestamp: Rule = (value) => typeof value === "string" &&
   /^\d{4}-\d{2}-\d{2}T/.test(value) && Number.isFinite(Date.parse(value));
 
+export const OPTIONAL_SCHEMA_FIELDS: Partial<Record<ContentResource, Readonly<Record<string, ContentValue>>>> = {
+  pages: {
+    hero_video_media_id: null,
+    hero_video_enabled: false,
+  },
+};
+
+export function normalizeContentRow<K extends ContentResource>(resource: K, row: ContentRow<K>): ContentRow<K> {
+  const defaults = OPTIONAL_SCHEMA_FIELDS[resource];
+  if (!defaults) return row;
+  let patched: Record<string, unknown> | null = null;
+  for (const [key, fallback] of Object.entries(defaults)) {
+    if (!Object.hasOwn(row, key)) {
+      if (!patched) patched = { ...row };
+      patched[key] = fallback;
+    }
+  }
+  return (patched ?? row) as ContentRow<K>;
+}
+
 export function isContentRow<K extends ContentResource>(
   resource: K, value: unknown, state: ContentState, id?: string | null,
 ): value is ContentRow<K> {
   if (!object(value)) return false;
   const { id: rowId, state: rowState, revision: rowRevision, created_at, updated_at, ...fields } = value;
+  const optionalDefaults = OPTIONAL_SCHEMA_FIELDS[resource];
+  const expectedTotal = Object.keys(specs[resource]).length + Object.keys(shared).length;
+  const missingOptionalCount = optionalDefaults
+    ? Object.keys(optionalDefaults).filter((key) => !Object.hasOwn(fields, key)).length
+    : 0;
   return uuid(rowId) && (id == null || id === rowId) && rowState === state && isRevision(rowRevision) &&
     timestamp(created_at) && timestamp(updated_at) && parseWrite(resource, fields) !== null &&
-    Object.keys(fields).length === Object.keys(specs[resource]).length + Object.keys(shared).length &&
+    Object.keys(fields).length + missingOptionalCount === expectedTotal &&
     (resource !== "articles" || state !== "published" || date(fields.published_on));
 }

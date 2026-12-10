@@ -52,38 +52,15 @@ export function initStaggeredParallax(
       destAmp: number;
       aboutBack: number;
       aboutFront: number;
-      aboutBackDriftPx: number;
-      aboutFrontDriftPx: number;
       galleryAmp: number;
-      galleryDriftPx: number;
       scrub: number;
     },
   ) => {
     mm.add(query, () => {
-      // A. Homepage Destinations — one-time staggered card entrance (outer card) + intense staggered inner-image parallax
+      // A. Homepage Destinations — continuous staggered vertical scroll parallax strictly on inner .rc-parallax-layer
+      //    (outer .destination-single-box stays completely stationary)
       const destSection = document.getElementById("destinations");
       if (destSection) {
-        const cards = Array.from(destSection.querySelectorAll<HTMLElement>(".destination-single-box"));
-        if (cards.length) {
-          gsap.fromTo(
-            cards,
-            { y: 46, autoAlpha: 0 },
-            {
-              y: 0,
-              autoAlpha: 1,
-              duration: 0.78,
-              ease: "power3.out",
-              stagger: 0.12,
-              clearProps: "transform,opacity,visibility",
-              scrollTrigger: {
-                trigger: destSection,
-                start: "top 82%",
-                once: true,
-              },
-            },
-          );
-        }
-
         const layers = Array.from(
           destSection.querySelectorAll<HTMLElement>('[data-parallax-group="destination"]'),
         );
@@ -116,7 +93,7 @@ export function initStaggeredParallax(
         });
       }
 
-      // B. Homepage About Us — intense layered photographic depth (opposing back vs front + figure drift)
+      // B. Homepage About Us — layered opposing scroll parallax strictly on inner image layers
       const aboutSection = document.querySelector(".about-section-one");
       if (aboutSection) {
         const backLayer = aboutSection.querySelector<HTMLElement>(
@@ -125,8 +102,6 @@ export function initStaggeredParallax(
         const frontLayer = aboutSection.querySelector<HTMLElement>(
           '[data-parallax-group="about"][data-parallax-speed="front"]',
         );
-        const backFigure = aboutSection.querySelector<HTMLElement>(".rc-about-media__back");
-        const frontFigure = aboutSection.querySelector<HTMLElement>(".rc-about-media__front");
         if (backLayer) {
           gsap.fromTo(
             backLayer,
@@ -161,66 +136,26 @@ export function initStaggeredParallax(
             },
           );
         }
-        if (backFigure && cfg.aboutBackDriftPx > 0) {
-          gsap.fromTo(
-            backFigure,
-            { y: -cfg.aboutBackDriftPx },
-            {
-              y: cfg.aboutBackDriftPx,
-              ease: "none",
-              scrollTrigger: {
-                trigger: aboutSection,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: cfg.scrub + 0.14,
-                invalidateOnRefresh: true,
-              },
-            },
-          );
-        }
-        if (frontFigure && cfg.aboutFrontDriftPx > 0) {
-          gsap.fromTo(
-            frontFigure,
-            { y: cfg.aboutFrontDriftPx },
-            {
-              y: -cfg.aboutFrontDriftPx,
-              ease: "none",
-              scrollTrigger: {
-                trigger: aboutSection,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: cfg.scrub + 0.06,
-                invalidateOnRefresh: true,
-              },
-            },
-          );
-        }
       }
 
-      // C. Travel Gallery — intense 4-lane staggered vertical parallax layered over the running marquee
+      // C. Travel Gallery — 4-lane staggered inner-image vertical parallax only (outer .galary-thumb stays perfectly aligned)
       const gallerySection = document.querySelector(".photography-sectoin");
       if (gallerySection) {
+        const galleryTrigger = gallerySection.querySelector(".gallery-marquee") || gallerySection;
         const layers = Array.from(
           gallerySection.querySelectorAll<HTMLElement>('[data-parallax-group="gallery"]'),
         );
         const laneSpecs = [
           { mult: 1.08, dir: 1, scrubOffset: 0 },
-          { mult: 0.92, dir: -1, scrubOffset: 0.08 },
-          { mult: 0.78, dir: 1, scrubOffset: 0.14 },
-          { mult: 1.04, dir: -1, scrubOffset: 0.05 },
+          { mult: 0.92, dir: -1, scrubOffset: 0.06 },
+          { mult: 0.78, dir: 1, scrubOffset: 0.1 },
+          { mult: 1.04, dir: -1, scrubOffset: 0.04 },
         ];
         const laneGroups: HTMLElement[][] = [[], [], [], []];
-        const evenThumbs: HTMLElement[] = [];
-        const oddThumbs: HTMLElement[] = [];
         layers.forEach((layer, idx) => {
           const parsed = Number(layer.dataset.parallaxIndex);
           const slot = Number.isFinite(parsed) ? parsed : idx;
           laneGroups[slot % laneSpecs.length].push(layer);
-          const thumb = layer.closest<HTMLElement>(".galary-thumb");
-          if (thumb) {
-            if (slot % 2 === 0) evenThumbs.push(thumb);
-            else oddThumbs.push(thumb);
-          }
         });
         laneGroups.forEach((group, laneIdx) => {
           if (!group.length) return;
@@ -233,7 +168,7 @@ export function initStaggeredParallax(
               "--rc-py": `${(amp * spec.dir).toFixed(2)}%`,
               ease: "none",
               scrollTrigger: {
-                trigger: gallerySection,
+                trigger: galleryTrigger,
                 start: "top bottom",
                 end: "bottom top",
                 scrub: cfg.scrub + spec.scrubOffset,
@@ -242,79 +177,99 @@ export function initStaggeredParallax(
             },
           );
         });
-        if (cfg.galleryDriftPx > 0) {
-          if (evenThumbs.length) {
-            gsap.fromTo(
-              evenThumbs,
-              { y: cfg.galleryDriftPx },
-              {
-                y: -cfg.galleryDriftPx,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: gallerySection,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: cfg.scrub + 0.06,
-                  invalidateOnRefresh: true,
-                },
-              },
-            );
-          }
-          if (oddThumbs.length) {
-            gsap.fromTo(
-              oddThumbs,
-              { y: -cfg.galleryDriftPx },
-              {
-                y: cfg.galleryDriftPx,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: gallerySection,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: cfg.scrub + 0.12,
-                  invalidateOnRefresh: true,
-                },
-              },
-            );
-          }
-        }
       }
     });
   };
 
-  // Calibrated responsive amplitudes inside the overscan bleed (--rc-ps: 1.50 desktop, 1.44 tablet, 1.38 mobile)
+  // Calibrated responsive amplitudes inside the overscan bleed (--rc-ps: 1.50 desktop, 1.44 tablet/mobile)
   registerVertical("(min-width: 1200px) and (prefers-reduced-motion: no-preference)", {
     destAmp: 20.0,
-    aboutBack: 19.0,
+    aboutBack: 21.0,
     aboutFront: 22.0,
-    aboutBackDriftPx: 24,
-    aboutFrontDriftPx: 42,
     galleryAmp: 20.0,
-    galleryDriftPx: 16,
-    scrub: 0.32,
+    scrub: 0.22,
   });
   registerVertical("(min-width: 768px) and (max-width: 1199px) and (prefers-reduced-motion: no-preference)", {
+    destAmp: 17.5,
+    aboutBack: 17.5,
+    aboutFront: 19.5,
+    galleryAmp: 17.0,
+    scrub: 0.2,
+  });
+  registerVertical("(max-width: 767px) and (prefers-reduced-motion: no-preference)", {
     destAmp: 16.5,
     aboutBack: 15.5,
     aboutFront: 18.0,
-    aboutBackDriftPx: 14,
-    aboutFrontDriftPx: 26,
     galleryAmp: 16.0,
-    galleryDriftPx: 10,
-    scrub: 0.28,
-  });
-  registerVertical("(max-width: 767px) and (prefers-reduced-motion: no-preference)", {
-    destAmp: 13.5,
-    aboutBack: 12.5,
-    aboutFront: 15.0,
-    aboutBackDriftPx: 0,
-    aboutFrontDriftPx: 0,
-    galleryAmp: 13.0,
-    galleryDriftPx: 0,
-    scrub: 0.24,
+    scrub: 0.18,
   });
 
   cleanups.push(() => mm.revert());
+
+  // Recalibrate ScrollTrigger safely: Bootstrap 5 sets `:root { scroll-behavior: smooth; }`,
+  // which causes ScrollTrigger 3.12.5's synchronous scrollTo(0, 0) during refresh() to animate
+  // asynchronously and compute negative start/end offsets after a browser reload while scrolled.
+  // Force instant scroll-behavior during refreshInit -> refresh and re-measure on load/images/orientation.
+  const st = ScrollTrigger as {
+    refresh?: (safe?: boolean) => void;
+    addEventListener?: (event: string, cb: () => void) => void;
+    removeEventListener?: (event: string, cb: () => void) => void;
+  };
+  if (typeof st?.refresh === "function") {
+    let savedScrollBehavior: string | null = null;
+    const onRefreshInit = () => {
+      savedScrollBehavior = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = "auto";
+    };
+    const onRefreshDone = () => {
+      if (savedScrollBehavior !== null) {
+        document.documentElement.style.scrollBehavior = savedScrollBehavior;
+        savedScrollBehavior = null;
+      }
+    };
+    st.addEventListener?.("refreshInit", onRefreshInit);
+    st.addEventListener?.("refresh", onRefreshDone);
+    cleanups.push(() => {
+      st.removeEventListener?.("refreshInit", onRefreshInit);
+      st.removeEventListener?.("refresh", onRefreshDone);
+      onRefreshDone();
+    });
+
+    let refreshQueued = false;
+    const queueRefresh = () => {
+      if (refreshQueued) return;
+      refreshQueued = true;
+      window.requestAnimationFrame(() => {
+        refreshQueued = false;
+        st.refresh?.();
+      });
+    };
+
+    const onOrientationChange = () => {
+      window.setTimeout(() => st.refresh?.(), 120);
+    };
+    window.addEventListener("orientationchange", onOrientationChange, { passive: true });
+    cleanups.push(() => window.removeEventListener("orientationchange", onOrientationChange));
+
+    if (document.readyState !== "complete") {
+      window.addEventListener("load", queueRefresh, { once: true });
+      cleanups.push(() => window.removeEventListener("load", queueRefresh));
+    }
+
+    const trackedImages = Array.from(
+      document.querySelectorAll<HTMLImageElement>(
+        "#destinations img, .about-section-one img, .photography-sectoin img",
+      ),
+    ).filter((img) => !img.complete);
+    for (const img of trackedImages) {
+      img.addEventListener("load", queueRefresh, { once: true });
+    }
+    cleanups.push(() => {
+      for (const img of trackedImages) {
+        img.removeEventListener("load", queueRefresh);
+      }
+    });
+  }
 
   // 2. Horizontal swipe parallax on the Destination Swiper (reuses existing Swiper instance)
   if (destinationSwiper && !destinationSwiper.destroyed && destinationSwiper.on && destinationSwiper.off) {
@@ -346,14 +301,24 @@ export function initStaggeredParallax(
       }
     };
 
+    const onTransitionEnd = () => {
+      onSetTransition(destinationSwiper, 0);
+    };
+
     destinationSwiper.on("progress", onProgress);
+    destinationSwiper.on("sliderMove", onProgress);
+    destinationSwiper.on("slideChangeTransitionStart", onProgress);
     destinationSwiper.on("setTransition", onSetTransition);
+    destinationSwiper.on("transitionEnd", onTransitionEnd);
     onProgress();
 
     cleanups.push(() => {
       if (!destinationSwiper.destroyed) {
         destinationSwiper.off?.("progress", onProgress);
+        destinationSwiper.off?.("sliderMove", onProgress);
+        destinationSwiper.off?.("slideChangeTransitionStart", onProgress);
         destinationSwiper.off?.("setTransition", onSetTransition);
+        destinationSwiper.off?.("transitionEnd", onTransitionEnd);
       }
     });
   }
@@ -402,12 +367,20 @@ export function initStaggeredParallax(
       applyGalleryShift(norm, 0);
     };
 
+    let dragResetTimer: number | null = null;
     const endDrag = () => {
       if (!dragging) return;
       dragging = false;
       lockedAxis = null;
       pointerId = null;
       applyGalleryShift(0, 520);
+      if (dragResetTimer !== null) window.clearTimeout(dragResetTimer);
+      dragResetTimer = window.setTimeout(() => {
+        dragResetTimer = null;
+        for (const layer of galleryLayers) {
+          layer.style.setProperty("--rc-px-dur", "0ms");
+        }
+      }, 540);
     };
 
     marquee.addEventListener("pointerdown", onPointerDown, { passive: true });
@@ -416,6 +389,7 @@ export function initStaggeredParallax(
     window.addEventListener("pointercancel", endDrag, { passive: true });
 
     cleanups.push(() => {
+      if (dragResetTimer !== null) window.clearTimeout(dragResetTimer);
       marquee.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", endDrag);
@@ -425,6 +399,207 @@ export function initStaggeredParallax(
         layer.style.removeProperty("--rc-px-dur");
       }
     });
+  }
+
+  // 4. Homepage-only pointer-responsive hover parallax (Destinations, Homepage Blog, Travel Gallery)
+  //    Strictly gated to hover-capable fine-pointer devices and non-reduced-motion.
+  const hasFineHover = window.matchMedia?.("(hover: hover) and (pointer: fine)").matches;
+  const isHomepage = Boolean(document.querySelector(".agency-home-hero"));
+  if (hasFineHover && isHomepage) {
+    type HoverEntry = {
+      card: HTMLElement;
+      img: HTMLElement;
+      maxShift: number;
+      hoverScale: number;
+      isGallery: boolean;
+      tx: number;
+      ty: number;
+      ts: number;
+      cx: number;
+      cy: number;
+      cs: number;
+    };
+
+    const entries: HoverEntry[] = [];
+    const addCards = (selector: string, imgSelector: string, maxShift: number, hoverScale: number, isGallery: boolean) => {
+      const cards = Array.from(document.querySelectorAll<HTMLElement>(selector));
+      for (const card of cards) {
+        const img = card.querySelector<HTMLElement>(imgSelector);
+        if (!img) continue;
+        entries.push({
+          card,
+          img,
+          maxShift,
+          hoverScale,
+          isGallery,
+          tx: 0,
+          ty: 0,
+          ts: 1,
+          cx: 0,
+          cy: 0,
+          cs: 1,
+        });
+      }
+    };
+
+    addCards("#destinations .destination-single-box", ".destination-thumb img", 11, 1.045, false);
+    addCards(".latest-blog-section .single-blog-box, .latest-blog-section .blog-single-box", ".blog-thumb img", 10, 1.045, false);
+    addCards(".photography-sectoin .galary-thumb", "img", 10, 1.05, true);
+
+    if (entries.length > 0) {
+      const activeSet = new Set<HoverEntry>();
+      let rafId: number | null = null;
+      let galleryResumeTimer: number | null = null;
+      let activeGalleryCards = 0;
+
+      const setGalleryPaused = (paused: boolean) => {
+        if (!marquee) return;
+        if (paused) {
+          if (galleryResumeTimer !== null) {
+            window.clearTimeout(galleryResumeTimer);
+            galleryResumeTimer = null;
+          }
+          marquee.dataset.galleryPaused = "true";
+        } else {
+          if (galleryResumeTimer !== null) window.clearTimeout(galleryResumeTimer);
+          galleryResumeTimer = window.setTimeout(() => {
+            galleryResumeTimer = null;
+            if (activeGalleryCards <= 0 && marquee) {
+              delete marquee.dataset.galleryPaused;
+            }
+          }, 140);
+        }
+      };
+
+      const step = () => {
+        rafId = null;
+        let stillMoving = false;
+        const lerp = 0.14;
+        for (const entry of Array.from(activeSet)) {
+          entry.cx += (entry.tx - entry.cx) * lerp;
+          entry.cy += (entry.ty - entry.cy) * lerp;
+          entry.cs += (entry.ts - entry.cs) * lerp;
+
+          const done =
+            Math.abs(entry.tx - entry.cx) < 0.08 &&
+            Math.abs(entry.ty - entry.cy) < 0.08 &&
+            Math.abs(entry.ts - entry.cs) < 0.0008;
+
+          if (done) {
+            entry.cx = entry.tx;
+            entry.cy = entry.ty;
+            entry.cs = entry.ts;
+            if (entry.tx === 0 && entry.ty === 0 && entry.ts === 1) {
+              entry.img.style.removeProperty("--rc-hx");
+              entry.img.style.removeProperty("--rc-hy");
+              entry.img.style.removeProperty("--rc-hs");
+              activeSet.delete(entry);
+              continue;
+            }
+            activeSet.delete(entry);
+          } else {
+            stillMoving = true;
+          }
+
+          entry.img.style.setProperty("--rc-hx", `${entry.cx.toFixed(2)}px`);
+          entry.img.style.setProperty("--rc-hy", `${entry.cy.toFixed(2)}px`);
+          entry.img.style.setProperty("--rc-hs", entry.cs.toFixed(4));
+        }
+
+        if (stillMoving && activeSet.size > 0) {
+          rafId = window.requestAnimationFrame(step);
+        }
+      };
+
+      const schedule = (entry: HoverEntry) => {
+        activeSet.add(entry);
+        if (rafId === null) {
+          rafId = window.requestAnimationFrame(step);
+        }
+      };
+
+      const listenerCleanups: Array<() => void> = [];
+      for (const entry of entries) {
+        let hovered = false;
+
+        const updateFromEvent = (event: PointerEvent) => {
+          const rect = entry.card.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const nx = clamp(((event.clientX - rect.left) / rect.width) * 2 - 1, -1, 1);
+          const ny = clamp(((event.clientY - rect.top) / rect.height) * 2 - 1, -1, 1);
+          // Subtle opposing movement creates a restrained luxury depth effect
+          entry.tx = -nx * entry.maxShift;
+          entry.ty = -ny * entry.maxShift;
+          entry.ts = entry.hoverScale;
+          schedule(entry);
+        };
+
+        const onEnter = (event: PointerEvent) => {
+          if (event.pointerType === "touch") return;
+          if (!hovered) {
+            hovered = true;
+            entry.card.dataset.hoverActive = "true";
+            if (entry.isGallery) {
+              activeGalleryCards += 1;
+              setGalleryPaused(true);
+            }
+          }
+          updateFromEvent(event);
+        };
+
+        const onMove = (event: PointerEvent) => {
+          if (event.pointerType === "touch") return;
+          if (!hovered) {
+            hovered = true;
+            entry.card.dataset.hoverActive = "true";
+            if (entry.isGallery) {
+              activeGalleryCards += 1;
+              setGalleryPaused(true);
+            }
+          }
+          updateFromEvent(event);
+        };
+
+        const onLeave = (event: PointerEvent) => {
+          if (event.pointerType === "touch") return;
+          if (hovered) {
+            hovered = false;
+            delete entry.card.dataset.hoverActive;
+            if (entry.isGallery) {
+              activeGalleryCards = Math.max(0, activeGalleryCards - 1);
+              if (activeGalleryCards === 0) setGalleryPaused(false);
+            }
+          }
+          entry.tx = 0;
+          entry.ty = 0;
+          entry.ts = 1;
+          schedule(entry);
+        };
+
+        entry.card.addEventListener("pointerenter", onEnter, { passive: true });
+        entry.card.addEventListener("pointermove", onMove, { passive: true });
+        entry.card.addEventListener("pointerleave", onLeave, { passive: true });
+        entry.card.addEventListener("pointercancel", onLeave, { passive: true });
+
+        listenerCleanups.push(() => {
+          entry.card.removeEventListener("pointerenter", onEnter);
+          entry.card.removeEventListener("pointermove", onMove);
+          entry.card.removeEventListener("pointerleave", onLeave);
+          entry.card.removeEventListener("pointercancel", onLeave);
+          delete entry.card.dataset.hoverActive;
+          entry.img.style.removeProperty("--rc-hx");
+          entry.img.style.removeProperty("--rc-hy");
+          entry.img.style.removeProperty("--rc-hs");
+        });
+      }
+
+      cleanups.push(() => {
+        if (rafId !== null) window.cancelAnimationFrame(rafId);
+        if (galleryResumeTimer !== null) window.clearTimeout(galleryResumeTimer);
+        if (marquee) delete marquee.dataset.galleryPaused;
+        for (const fn of listenerCleanups) fn();
+      });
+    }
   }
 
   return () => {

@@ -944,7 +944,7 @@ export function validateSnapshotPayload(
   const hasValidRef = (id: unknown) => id === null || id === undefined || (typeof id === "string" && mediaIds.has(id));
   for (const row of res.settings) if (!hasValidRef(row.social_media_id)) return { ok: false, reason: "corrupted" };
   for (const row of res.pages) {
-    if (!hasValidRef(row.hero_media_id) || !hasValidRef(row.social_media_id)) return { ok: false, reason: "corrupted" };
+    if (!hasValidRef(row.hero_media_id) || !hasValidRef(row.hero_video_media_id) || !hasValidRef(row.social_media_id)) return { ok: false, reason: "corrupted" };
   }
   for (const row of res.section_items) if (!hasValidRef(row.media_id)) return { ok: false, reason: "corrupted" };
   for (const row of res.destinations) {
@@ -1031,7 +1031,7 @@ function finalizeSnapshotPayload(
   );
 
   for (const row of visibleSettings) assertMediaRefs(mediaIds, [row.social_media_id]);
-  for (const row of visiblePages) assertMediaRefs(mediaIds, [row.hero_media_id, row.social_media_id]);
+  for (const row of visiblePages) assertMediaRefs(mediaIds, [row.hero_media_id, row.hero_video_media_id, row.social_media_id]);
   for (const row of visibleSectionItems) assertMediaRefs(mediaIds, [row.media_id]);
   for (const row of visibleDestinations) assertMediaRefs(mediaIds, [row.media_id, row.social_media_id]);
   for (const row of visibleLeaders) assertMediaRefs(mediaIds, [row.image_id]);
@@ -1242,6 +1242,7 @@ export async function assembleCandidateSnapshot(
       if (entry.resource === "pages") {
         for (const s of draftByRes.sections) if (s.page_id === entry.row.id) selectIfDraft("sections", s.id);
         selectIfDraft("media", r.hero_media_id);
+        selectIfDraft("media", r.hero_video_media_id);
         selectIfDraft("media", r.social_media_id);
       } else if (entry.resource === "sections") {
         selectIfDraft("pages", r.page_id);
@@ -1316,7 +1317,8 @@ export async function assembleCandidateSnapshot(
           }
         }
       }
-      byKey.set(nk, drf);
+      const mergedRow = existing ? ({ ...drf, id: existing.id } as ContentRow<ContentResource>) : drf;
+      byKey.set(nk, mergedRow);
       promotedDrafts.push({ resource: res, id: drf.id, expected_revision: drf.revision });
     }
     mergedByRes[res] = [...byKey.values()] as never;
@@ -1334,6 +1336,33 @@ export async function assembleCandidateSnapshot(
     }
   }
   mergedByRes.article_blocks = mergedBlocks;
+
+  // Remap foreign-key references from draft IDs to preserved published IDs (matching promote_drafts in PostgreSQL)
+  if (idRemap.size > 0) {
+    const remapId = (val: unknown) => (typeof val === "string" ? (idRemap.get(val) ?? val) : val);
+    const remapFields = <K extends ContentResource>(rows: ContentRow<K>[], fields: readonly string[]): ContentRow<K>[] =>
+      rows.map((row) => {
+        let copy: Record<string, unknown> | null = null;
+        for (const field of fields) {
+          const current = (row as Record<string, unknown>)[field];
+          const next = remapId(current);
+          if (next !== current) {
+            if (!copy) copy = { ...row };
+            copy[field] = next;
+          }
+        }
+        return (copy ?? row) as ContentRow<K>;
+      });
+
+    mergedByRes.settings = remapFields(mergedByRes.settings, ["social_media_id"]);
+    mergedByRes.pages = remapFields(mergedByRes.pages, ["hero_media_id", "hero_video_media_id", "social_media_id"]);
+    mergedByRes.sections = remapFields(mergedByRes.sections, ["page_id"]);
+    mergedByRes.section_items = remapFields(mergedByRes.section_items, ["section_id", "media_id"]);
+    mergedByRes.destinations = remapFields(mergedByRes.destinations, ["media_id", "social_media_id"]);
+    mergedByRes.leaders = remapFields(mergedByRes.leaders, ["image_id"]);
+    mergedByRes.articles = remapFields(mergedByRes.articles, ["category_id", "featured_media_id", "social_media_id"]);
+    mergedByRes.article_blocks = remapFields(mergedByRes.article_blocks, ["article_id", "media_id"]);
+  }
 
   const finalized = finalizeSnapshotPayload(mergedByRes, { now: options.now });
   return { ...finalized, promotedDrafts };

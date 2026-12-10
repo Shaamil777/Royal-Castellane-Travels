@@ -4,7 +4,7 @@ import { checkCmsAccess } from "./access";
 import type { AuthProvider } from "./auth/provider";
 import type { Permission } from "./permissions";
 import {
-  isContentRow, isResource, isRevision, isState, object, parseWrite, queryLimit, queryOffset, uuid,
+  isContentRow, isResource, isRevision, isState, normalizeContentRow, object, OPTIONAL_SCHEMA_FIELDS, parseWrite, queryLimit, queryOffset, uuid,
   type ContentResource, type ContentRow, type ContentState,
 } from "./content-validation";
 
@@ -98,7 +98,7 @@ export function createContentRepository(auth: Pick<AuthProvider, "identify" | "f
           !rows.every((row): row is ContentRow<K> => isContentRow(resource, row, state, normalizedId))) {
         throw new ContentError("unavailable");
       }
-      return rows;
+      return rows.map((row) => normalizeContentRow(resource, row));
     },
 
     async save<K extends ContentResource>(
@@ -113,14 +113,34 @@ export function createContentRepository(auth: Pick<AuthProvider, "identify" | "f
       if (!input) throw new ContentError("invalid");
       await authorize("content:write");
       const id = expected?.id.toLowerCase() ?? null;
-      const row = await call("cms_content_save", {
-        p_resource: resource, p_id: id, p_expected_revision: expected?.revision ?? null, p_values: input,
-      });
+      let row: unknown;
+      try {
+        row = await call("cms_content_save", {
+          p_resource: resource, p_id: id, p_expected_revision: expected?.revision ?? null, p_values: input,
+        });
+      } catch (error) {
+        const optionalDefaults = OPTIONAL_SCHEMA_FIELDS[resource];
+        const canRetryLegacy =
+          error instanceof ContentError &&
+          error.code === "invalid" &&
+          optionalDefaults !== undefined &&
+          Object.entries(optionalDefaults).every(([key, fallback]) => {
+            const val = (input as Record<string, unknown>)[key];
+            return val === null || val === undefined || val === fallback;
+          });
+        if (!canRetryLegacy) throw error;
+        const legacyValues = Object.fromEntries(
+          Object.entries(input).filter(([key]) => !Object.hasOwn(optionalDefaults, key)),
+        );
+        row = await call("cms_content_save", {
+          p_resource: resource, p_id: id, p_expected_revision: expected?.revision ?? null, p_values: legacyValues,
+        });
+      }
       const revision = expected ? expected.revision + 1 : 0;
       if (!isContentRow(resource, row, "draft", id) || row.revision !== revision) {
         throw new ContentError("unavailable");
       }
-      return row;
+      return normalizeContentRow(resource, row);
     },
 
     async clonePublishedArticle(id: string, revision: number): Promise<{ id: string; revision: number }> {

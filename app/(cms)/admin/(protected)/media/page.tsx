@@ -15,8 +15,18 @@ import { UploadForm } from "./UploadForm";
 import styles from "./media.module.css";
 
 type Search = Record<string, string | string[] | undefined>;
-const formats = { jpg: "JPEG", png: "PNG", webp: "WebP", mp4: "MP4 Video", webm: "WebM Video", other: "Other existing formats" };
+type MediaTab = "images" | "videos";
+const imageFormats = { jpg: "JPEG", png: "PNG", webp: "WebP", other: "Other existing formats" };
+const videoFormats = { mp4: "MP4 Video", webm: "WebM Video" };
+const formats = { ...imageFormats, ...videoFormats };
 const states = { draft: "Draft", published: "Published" };
+
+function videoPosterUrl(url: string) {
+  if (/^https:\/\/res\.cloudinary\.com\/[a-z0-9_-]+\/video\/upload\//i.test(url)) {
+    return url.replace(/\.(mp4|webm)(\?.*)?$/i, ".jpg");
+  }
+  return undefined;
+}
 const resources: Record<string, string> = {
   settings: "Website settings", pages: "Website page", section_items: "Section item",
   destinations: "Destination", leaders: "Leadership", articles: "Article", article_blocks: "Article image block",
@@ -65,7 +75,7 @@ function Details({ item, references, canEdit, canDelete, configured, serverReady
       <div className={styles.detail}>
         {item.deleting ? <p className={editor.empty} role="status">Deletion is pending. This asset cannot be selected for new content.</p> :
           isVideo ? (
-            <video className={styles.full} src={item.url} muted loop playsInline controls preload="metadata" style={{ background: "#24291f" }} />
+            <video className={styles.full} src={item.url} poster={videoPosterUrl(item.url)} muted loop playsInline controls preload="metadata" style={{ background: "#24291f" }} />
           ) : (
             <img className={styles.full} src={item.url} alt={item.alt} style={objectPosition ? { objectPosition } : undefined} referrerPolicy="no-referrer" />
           )}
@@ -147,18 +157,22 @@ function Details({ item, references, canEdit, canDelete, configured, serverReady
   );
 }
 
-async function Library({ search, repository, canEdit, canDelete, configured, serverReady, currentAdminAvatarId, currentAdminName }: {
-  search: Search; repository: ContentRepository; canEdit: boolean; canDelete: boolean; configured: boolean; serverReady: boolean;
+async function Library({ search, tab, repository, canEdit, canDelete, configured, serverReady, currentAdminAvatarId, currentAdminName }: {
+  search: Search; tab: MediaTab; repository: ContentRepository; canEdit: boolean; canDelete: boolean; configured: boolean; serverReady: boolean;
   currentAdminAvatarId: string | null; currentAdminName: string;
 }) {
+  const isVideosTab = tab === "videos";
+  const tabFormats = isVideosTab ? videoFormats : imageFormats;
+  const nounPlural = isVideosTab ? "videos" : "images";
   const q = typeof search.q === "string" ? search.q.trim().slice(0, 120) : "";
-  const format = typeof search.format === "string" && Object.hasOwn(formats, search.format) ? search.format : "";
+  const format = typeof search.format === "string" && Object.hasOwn(tabFormats, search.format) ? search.format : "";
   const usage = search.usage === "used" || search.usage === "unused" ? search.usage : "";
   const state = canEdit && typeof search.state === "string" && Object.hasOwn(states, search.state) ? search.state : "";
   const page = typeof search.page === "string" && /^\d{1,3}$/.test(search.page) ? Math.min(626, Math.max(1, Number(search.page))) : 1;
   const asset = typeof search.asset === "string" && uuid(search.asset) ? search.asset.toLowerCase() : undefined;
   function link(page: number, id?: string) {
     const params = new URLSearchParams();
+    if (isVideosTab) params.set("tab", "videos");
     if (q) params.set("q", q);
     if (format) params.set("format", format);
     if (usage) params.set("usage", usage);
@@ -180,6 +194,7 @@ async function Library({ search, repository, canEdit, canDelete, configured, ser
 
   function filterLink(overrides: { state?: string; usage?: string }) {
     const params = new URLSearchParams();
+    if (isVideosTab) params.set("tab", "videos");
     if (q) params.set("q", q);
     if (format) params.set("format", format);
     const nextState = overrides.state !== undefined ? overrides.state : state;
@@ -188,7 +203,8 @@ async function Library({ search, repository, canEdit, canDelete, configured, ser
     if (canEdit && nextState) params.set("state", nextState);
     return mediaPath + (params.size ? "?" + params.toString() : "");
   }
-  const visibleRows = rows.slice(0, mediaPageSize);
+  const tabFilteredRows = rows.filter((item) => (isVideosTab ? isVideoMedia(item) : !isVideoMedia(item)));
+  const visibleRows = tabFilteredRows.slice(0, mediaPageSize);
   const filenameCounts = new Map<string, number>();
   for (const item of visibleRows) {
     const key = item.filename.toLowerCase();
@@ -198,9 +214,16 @@ async function Library({ search, repository, canEdit, canDelete, configured, ser
   return (
     <>
       {selected[0] ? <Details item={selected[0]} references={usageRows} canEdit={canEdit} canDelete={canDelete} configured={configured} serverReady={serverReady} back={link(page)} currentAdminAvatarId={currentAdminAvatarId} currentAdminName={currentAdminName} /> :
-        asset && <p className={editor.empty} role="status">This image is unavailable.</p>}
+        asset && <p className={editor.empty} role="status">This media asset is unavailable.</p>}
       <section className={editor.card} aria-labelledby="library-heading">
-        <h2 id="library-heading">Images</h2>
+        <div className={editor.sectionTop}>
+          <h2 id="library-heading">{isVideosTab ? "Videos" : "Images"}</h2>
+          {isVideosTab && canEdit && (
+            <Link href="/admin/content/home" className={editor.secondary}>
+              Assign to Homepage Hero →
+            </Link>
+          )}
+        </div>
         <nav className={styles.quickFilters} aria-label="Quick media filters">
           <Link href={filterLink({ state: "", usage: "" })} prefetch={false} className={styles.filterPill} data-filter-pill="true" aria-current={!state && !usage ? "true" : undefined}>All</Link>
           {canEdit && (
@@ -213,11 +236,12 @@ async function Library({ search, repository, canEdit, canDelete, configured, ser
           <Link href={filterLink({ state: "", usage: "unused" })} prefetch={false} className={styles.filterPill} data-filter-pill="true" aria-current={usage === "unused" ? "true" : undefined}>Unused</Link>
         </nav>
         <form className={styles.filters} action={mediaPath} method="get">
-          <label>Search images<input type="search" name="q" maxLength={120} defaultValue={q} placeholder="Filename or alt text" /></label>
+          {isVideosTab && <input type="hidden" name="tab" value="videos" />}
+          <label>Search {nounPlural}<input type="search" name="q" maxLength={120} defaultValue={q} placeholder="Filename or alt text" /></label>
           <label>Format<select name="format" defaultValue={format}><option value="">All formats</option>
-            {Object.entries(formats).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+            {Object.entries(tabFormats).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
           </select></label>
-          <label>{canEdit ? "Usage" : "Published usage"}<select name="usage" defaultValue={usage}><option value="">All images</option>
+          <label>{canEdit ? "Usage" : "Published usage"}<select name="usage" defaultValue={usage}><option value="">All {nounPlural}</option>
             <option value="used">In use</option><option value="unused">Unused</option>
           </select></label>
           {canEdit && (
@@ -227,7 +251,15 @@ async function Library({ search, repository, canEdit, canDelete, configured, ser
           )}
           <button className={editor.button} type="submit">Apply filters</button>
         </form>
-        {!rows.length && <p className={editor.empty}>{q || format || usage || state ? "No images match these filters." : "No images are available on this page."}</p>}
+        {!visibleRows.length && (
+          <p className={editor.empty}>
+            {q || format || usage || state
+              ? `No ${nounPlural} match these filters.`
+              : isVideosTab
+                ? "No videos uploaded yet. Upload an MP4 or WebM clip above to use it in the Homepage Hero."
+                : "No images are available on this page."}
+          </p>
+        )}
         <ul className={styles.grid}>
           {visibleRows.map((item) => {
             const tilePos = typeof item.focal_x === "number" && typeof item.focal_y === "number"
@@ -249,7 +281,7 @@ async function Library({ search, repository, canEdit, canDelete, configured, ser
                 <Link href={link(page, item.id)} prefetch={false} className={styles.cardLink} aria-current={item.id === asset ? "true" : undefined}>
                   {item.deleting ? <span className={styles.tileEmpty}>Deletion pending</span> :
                     isVideo ? (
-                      <video src={item.url} muted playsInline preload="metadata" style={{ width: "100%", aspectRatio: "16 / 10", objectFit: "cover", background: "#24291f" }} />
+                      <video src={item.url} poster={videoPosterUrl(item.url)} muted playsInline preload="metadata" style={{ width: "100%", aspectRatio: "16 / 10", objectFit: "cover", background: "#24291f" }} />
                     ) : (
                       <img src={item.url} alt="" loading="lazy" style={tilePos ? { objectPosition: tilePos } : undefined} referrerPolicy="no-referrer" />
                     )}
@@ -304,6 +336,8 @@ async function Library({ search, repository, canEdit, canDelete, configured, ser
 export default async function MediaPage({ searchParams }: { searchParams: Promise<Search> }) {
   const { admin, directory } = await requireAdminPage("cms:read", mediaPath);
   const search = await searchParams;
+  const tab: MediaTab = search.tab === "videos" ? "videos" : "images";
+  const isVideosTab = tab === "videos";
   const canEdit = admin.permissions.includes("content:write");
   const canDelete = admin.permissions.includes("content:delete");
   const configured = !!cloudinaryStorage();
@@ -311,18 +345,29 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
 
   return (
     <main className={editor.editor}>
-      <header className={editor.heading}><h1>Media Library</h1><p>Browse images and choose assets for website drafts.</p></header>
-      {search.result === "deleted" && canDelete && <p className={editor.empty} role="status">Draft image deleted.</p>}
-      {search.result === "uploaded" && canEdit && <p className={editor.empty} role="status">Draft image uploaded.</p>}
+      <nav aria-label="Media Library sections" className={editor.tabs}>
+        <Link href={mediaPath} prefetch={false} aria-current={!isVideosTab ? "page" : undefined}>Images</Link>
+        <Link href={`${mediaPath}?tab=videos`} prefetch={false} aria-current={isVideosTab ? "page" : undefined}>Videos</Link>
+      </nav>
+      <header className={editor.heading}>
+        <h1>Media Library</h1>
+        <p>{isVideosTab ? "Upload and manage MP4 or WebM videos for the homepage hero background." : "Browse images and choose assets for website drafts."}</p>
+      </header>
+      {search.result === "deleted" && canDelete && <p className={editor.empty} role="status">Draft media deleted.</p>}
+      {search.result === "uploaded" && canEdit && <p className={editor.empty} role="status">Draft media uploaded.</p>}
       {canEdit && <section className={editor.card} aria-labelledby="upload-heading">
-        <h2 id="upload-heading">Upload media</h2>
-        <p id="upload-limits" className={editor.description}>Images: JPEG, PNG or WebP up to 4 MiB. Hero videos: MP4 or WebM up to 25 MiB.</p>
-        {configured && serverReady ? <UploadForm acceptKind="any" /> : <p className={editor.empty} role="status">
-          {configured ? "Media server authorization is not configured." : "Image storage is not configured."} Existing images are available to browse.
+        <h2 id="upload-heading">{isVideosTab ? "Upload video" : "Upload image"}</h2>
+        <p id="upload-limits" className={editor.description}>
+          {isVideosTab
+            ? "Upload MP4 or WebM hero background videos up to 50 MiB. Uploaded videos stay as drafts until assigned and published."
+            : "Upload JPEG, PNG, or WebP images up to 4 MiB. Uploaded images stay as drafts until assigned and published."}
+        </p>
+        {configured && serverReady ? <UploadForm acceptKind={isVideosTab ? "video" : "image"} /> : <p className={editor.empty} role="status">
+          {configured ? "Media server authorization is not configured." : "Media storage is not configured."} Existing assets are available to browse.
         </p>}
       </section>}
       <Suspense fallback={<MediaGridSkeleton />}>
-        <Library repository={directory.content} search={search} canEdit={canEdit} canDelete={canDelete} configured={configured} serverReady={serverReady} currentAdminAvatarId={admin.avatarMediaId} currentAdminName={admin.displayName} />
+        <Library tab={tab} repository={directory.content} search={search} canEdit={canEdit} canDelete={canDelete} configured={configured} serverReady={serverReady} currentAdminAvatarId={admin.avatarMediaId} currentAdminName={admin.displayName} />
       </Suspense>
     </main>
   );

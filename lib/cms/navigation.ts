@@ -40,6 +40,7 @@ export function buildWorkspaceNavigation(permissions: WorkspaceNavPermissions): 
         ...(permissions.canWriteContent
           ? [
               { href: "/admin/content/home", label: "Website Content", icon: "document" as const },
+              { href: "/admin/gallery", label: "Travel Gallery", icon: "image" as const },
               { href: "/admin/destinations", label: "Destinations", icon: "map" as const },
               { href: "/admin/leadership", label: "Leadership", icon: "people" as const },
             ]

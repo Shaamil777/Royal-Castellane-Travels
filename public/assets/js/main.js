@@ -589,7 +589,8 @@
                 xPercent: 100,
                 scale: 1,
                 delay: -1,
-                ease: Power2.out
+                ease: Power2.out,
+                clearProps: "transform"
             });
         });
     }

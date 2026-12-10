@@ -1,7 +1,7 @@
 import "server-only";
 
 export const mediaLimit = 4 * 1024 * 1024;
-export const videoLimit = 25 * 1024 * 1024;
+export const videoLimit = 50 * 1024 * 1024;
 export type ImageFormat = "jpg" | "png" | "webp";
 export type VideoFormat = "mp4" | "webm";
 export type MediaFormat = ImageFormat | VideoFormat;
