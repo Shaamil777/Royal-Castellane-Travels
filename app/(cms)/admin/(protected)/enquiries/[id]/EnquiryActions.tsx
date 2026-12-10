@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { notifyBadgeCountsChanged } from "@/lib/cms/badge-sync";
 import { enquiryStatuses, enquiryStatusLabels, type EnquiryStatus } from "@/lib/enquiry";
 import { ConfirmDialog } from "../../ConfirmDialog";
 import styles from "../../workspace.module.css";
@@ -63,6 +64,7 @@ export function EnquiryActions({
       }
       setIsRead(nextOp === "read");
       setFeedback({ tone: "success", text: nextOp === "read" ? "Marked as read." : "Marked as unread." });
+      notifyBadgeCountsChanged();
       router.refresh();
     } catch {
       setFeedback({ tone: "error", text: "Could not update read state. Check your connection and try again." });
@@ -113,6 +115,7 @@ export function EnquiryActions({
               ? "Enquiry restored to the active inbox."
               : `Status updated to ${enquiryStatusLabels[nextStatus]}.`,
       });
+      notifyBadgeCountsChanged();
       router.refresh();
     } catch {
       setFeedback({ tone: "error", text: "Could not save status. Check your connection and try again." });
@@ -145,6 +148,7 @@ export function EnquiryActions({
         return;
       }
       setConfirmMode(null);
+      notifyBadgeCountsChanged();
       router.replace("/admin/enquiries?deleted=1");
       router.refresh();
     } catch {

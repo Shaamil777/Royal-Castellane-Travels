@@ -99,6 +99,8 @@ export type DraftSelection = {
   id: string;
 };
 
+export type DraftChangeType = "addition" | "update" | "removal";
+
 export type DraftSummaryItem = {
   resource: ContentResource;
   id: string;
@@ -107,7 +109,76 @@ export type DraftSummaryItem = {
   updatedAt: string | null;
   naturalKey: string;
   hasPublishedCounterpart: boolean;
+  changeType: DraftChangeType;
 };
+
+export type PendingPublicationSummary = {
+  total: number;
+  additions: number;
+  updates: number;
+  removals: number;
+  affectedSections: string[];
+};
+
+const SECTION_NAME_BY_RESOURCE: Record<ContentResource, string> = {
+  pages: "Website Pages",
+  settings: "Website Settings",
+  phones: "Website Settings",
+  navigation: "Website Settings",
+  sections: "Website Content",
+  section_items: "Travel Gallery & Sections",
+  destinations: "Destinations",
+  leaders: "Leadership",
+  categories: "Blog",
+  articles: "Blog",
+  article_blocks: "Blog",
+  media: "Media Library",
+};
+
+/**
+ * Summarizes real publishable content changes for the CMS-wide pending indicator
+ * and Publishing navigation badge. Excludes unassigned media drafts (media is
+ * auto-promoted when referenced by content drafts) and avoids double-counting
+ * article_blocks when their parent article draft is already listed.
+ */
+export function summarizePendingPublication(drafts: readonly DraftSummaryItem[]): PendingPublicationSummary {
+  const draftArticleKeys = new Set(
+    drafts.filter((d) => d.resource === "articles").map((d) => d.id.toLowerCase()),
+  );
+  let additions = 0;
+  let updates = 0;
+  let removals = 0;
+  const sections = new Set<string>();
+
+  for (const draft of drafts) {
+    if (draft.resource === "media") continue;
+    if (draft.resource === "article_blocks") {
+      const parentArticleId = draft.naturalKey.split(":")[0]?.toLowerCase() ?? "";
+      if (parentArticleId && draftArticleKeys.has(parentArticleId)) continue;
+    }
+    const kind: DraftChangeType =
+      draft.changeType ?? (draft.hasPublishedCounterpart ? "update" : "addition");
+    if (kind === "removal") removals += 1;
+    else if (kind === "update") updates += 1;
+    else additions += 1;
+
+    if (draft.resource === "section_items" && draft.naturalKey.includes(":gallery:")) {
+      sections.add("Travel Gallery");
+    } else if (draft.resource === "pages" && draft.naturalKey === "home") {
+      sections.add("Homepage");
+    } else {
+      sections.add(SECTION_NAME_BY_RESOURCE[draft.resource] ?? draft.resource);
+    }
+  }
+
+  return {
+    total: additions + updates + removals,
+    additions,
+    updates,
+    removals,
+    affectedSections: [...sections],
+  };
+}
 
 export type PublishRpcInput = {
   actorId: string;
@@ -1163,6 +1234,13 @@ export async function listPublishableDrafts(
     for (const row of draftByRes[res]) {
       const rec = row as unknown as Record<string, unknown>;
       const naturalKey = naturalKeyFor(res, rec, pageKeysById, sectionKeysById);
+      const hasPublishedCounterpart = pubKeys.has(naturalKey);
+      const changeType: DraftChangeType =
+        hasPublishedCounterpart && row.visible === false
+          ? "removal"
+          : hasPublishedCounterpart
+            ? "update"
+            : "addition";
       drafts.push({
         resource: res,
         id: row.id,
@@ -1170,7 +1248,8 @@ export async function listPublishableDrafts(
         label: draftLabelFor(res, rec),
         updatedAt: typeof rec.updated_at === "string" ? rec.updated_at : null,
         naturalKey,
-        hasPublishedCounterpart: pubKeys.has(naturalKey),
+        hasPublishedCounterpart,
+        changeType,
       });
     }
   }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireAdminPage } from "@/lib/cms/server";
-import { enquirySourceLabels, enquiryStatusLabels } from "@/lib/enquiry";
+import { enquirySourceLabels, enquiryStatusLabels, type EnquirySource } from "@/lib/enquiry";
+import { NotificationActionButton } from "./NotificationActionButton";
 import styles from "../workspace.module.css";
 
 const clock = new Intl.DateTimeFormat("en-IN", {
@@ -8,6 +9,29 @@ const clock = new Intl.DateTimeFormat("en-IN", {
   timeStyle: "short",
   timeZone: "Asia/Kolkata",
 });
+
+function formatNotificationPresentation(kind: string, source: EnquirySource): { title: string; description: string } {
+  const sourceLabel = enquirySourceLabels[source] ?? "Website";
+  if (kind === "enquiry_received") {
+    if (source === "homepage-booking") {
+      return {
+        title: "New homepage booking enquiry received",
+        description: "A visitor submitted a travel enquiry through the Homepage booking form.",
+      };
+    }
+    return {
+      title: "New website enquiry received",
+      description: `A visitor submitted an enquiry through the ${sourceLabel}.`,
+    };
+  }
+
+  const normalized = kind.replaceAll("_", " ").trim();
+  const title = normalized ? normalized.charAt(0).toUpperCase() + normalized.slice(1) : "Studio notification";
+  return {
+    title,
+    description: `Activity recorded from ${sourceLabel}.`,
+  };
+}
 
 export default async function NotificationsPage({
   searchParams,
@@ -37,29 +61,27 @@ export default async function NotificationsPage({
           </p>
         </div>
         {notifications.length > 0 && unread.unreadNotifications > 0 && (
-          <form action="/api/admin/notifications" method="post">
-            <input type="hidden" name="action" value="mark_all_read" />
-            <button type="submit" className={styles.secondaryBtn}>
-              Mark all read
-            </button>
-          </form>
+          <NotificationActionButton
+            action="mark_all_read"
+            label="Mark all read"
+            busyLabel="Updating…"
+          />
         )}
       </header>
 
       <section className={styles.panel} aria-labelledby="notifications-title">
-
         {error && (
           <p className={styles.alertBanner} data-tone="error" role="alert">
             Unable to update notification status. Please try again.
           </p>
         )}
         {saved === "all_read" && (
-          <p className={styles.notice} role="status">
+          <p className={styles.alertBanner} data-tone="success" role="status">
             All notifications marked as read.
           </p>
         )}
         {saved === "read" && (
-          <p className={styles.notice} role="status">
+          <p className={styles.alertBanner} data-tone="success" role="status">
             Notification status updated.
           </p>
         )}
@@ -68,28 +90,34 @@ export default async function NotificationsPage({
           <p className={styles.message}>No enquiry notifications yet.</p>
         ) : (
           <ul className={styles.activity}>
-            {notifications.map((n) => (
-              <li key={n.id} className={styles.notificationRow} data-unread={n.is_read ? undefined : "true"}>
-                <Link href={`/admin/enquiries/${n.enquiry_id}`} prefetch={false} className={styles.entry} style={{ flex: "1 1 20rem" }}>
-                  <span className={styles.entryName}>
-                    {n.reference_code}
-                    {!n.is_read && <span className={styles.unreadPill}>Unread</span>}
-                    <span className={styles.entryDestination}>{enquirySourceLabels[n.source]}</span>
-                  </span>
-                  <span className={styles.status} data-status={n.enquiry_status}>
-                    {enquiryStatusLabels[n.enquiry_status]}
-                  </span>
-                  <time dateTime={n.created_at}>{clock.format(new Date(n.created_at))} IST</time>
-                </Link>
-                <form action="/api/admin/notifications" method="post">
-                  <input type="hidden" name="action" value={n.is_read ? "mark_unread" : "mark_read"} />
-                  <input type="hidden" name="notificationId" value={n.id} />
-                  <button type="submit" className={styles.secondaryBtn}>
-                    {n.is_read ? "Mark unread" : "Mark read"}
-                  </button>
-                </form>
-              </li>
-            ))}
+            {notifications.map((n) => {
+              const presentation = formatNotificationPresentation(n.kind, n.source);
+              const sourceLabel = enquirySourceLabels[n.source] ?? n.source;
+              return (
+                <li key={n.id} className={styles.notificationRow} data-unread={n.is_read ? undefined : "true"}>
+                  <Link href={`/admin/enquiries/${n.enquiry_id}`} prefetch={false} className={styles.entry} style={{ flex: "1 1 20rem" }}>
+                    <span className={styles.entryName}>
+                      {presentation.title}
+                      {!n.is_read && <span className={styles.unreadPill}>Unread</span>}
+                      <span className={styles.entryDestination}>{presentation.description}</span>
+                      <span className={styles.entryDestination}>
+                        Reference: {n.reference_code} · Source: {sourceLabel}
+                      </span>
+                    </span>
+                    <span className={styles.status} data-status={n.enquiry_status}>
+                      {enquiryStatusLabels[n.enquiry_status]}
+                    </span>
+                    <time dateTime={n.created_at}>{clock.format(new Date(n.created_at))} IST</time>
+                  </Link>
+                  <NotificationActionButton
+                    action={n.is_read ? "mark_unread" : "mark_read"}
+                    notificationId={n.id}
+                    label={n.is_read ? "Mark unread" : "Mark read"}
+                    busyLabel="Updating…"
+                  />
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

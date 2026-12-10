@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { DraftSummaryItem, PublicSnapshotSummary, SnapshotStatus } from "@/lib/cms/publish";
+import { computePendingSummary, notifyDraftsChanged } from "@/lib/cms/publish-awareness";
 import { ConfirmDialog } from "../ConfirmDialog";
 import styles from "./publish.module.css";
 
@@ -22,18 +23,18 @@ const RESOURCE_LABELS: Record<string, string> = {
 };
 
 const STATUS_LABELS: Record<SnapshotStatus, string> = {
-  active: "Active",
-  superseded: "Superseded",
+  active: "Live now",
+  superseded: "Previous version",
   rolled_back: "Rolled back",
   unpublished: "Unpublished",
-  in_progress: "In progress",
+  in_progress: "Publishing",
   failed: "Failed",
 };
 
 const ERROR_MESSAGES: Record<string, string> = {
   unauthenticated: "Your session expired. Sign in again to continue.",
   forbidden: "Your account does not have permission to perform publishing actions.",
-  invalid: "Check your summary or selection and try again.",
+  invalid: "Check your release note or draft selection and try again.",
   missing: "The selected snapshot or its storage artifact could not be found. Refresh and choose another snapshot.",
   conflict: "Another publish or rollback completed first, or the active snapshot changed. Refresh status and try again.",
   unavailable: "The publishing service is temporarily unavailable. Try again in a moment.",
@@ -86,6 +87,7 @@ export function PublishWorkspace({
   const inFlight = useRef(false);
 
   const selectedDraftList = drafts.filter((d) => selectedDraftIds.has(`${d.resource}:${d.id}`));
+  const pendingBreakdown = computePendingSummary(drafts);
 
   async function refreshState() {
     const res = await fetch("/api/admin/publish", {
@@ -119,7 +121,7 @@ export function PublishWorkspace({
     setFeedback(null);
     try {
       await refreshState();
-      setFeedback({ tone: "info", text: "Snapshot status refreshed." });
+      setFeedback({ tone: "info", text: "Publishing status and draft queue refreshed." });
       router.refresh();
     } catch (err) {
       setFeedback({
@@ -168,12 +170,13 @@ export function PublishWorkspace({
       setConfirmingPublish(false);
       setChangeSummary("");
       await refreshState().catch(() => {});
+      notifyDraftsChanged();
       setFeedback({
         tone: "success",
         text:
           outcome?.revalidated === false
-            ? "Snapshot published to the database. Cache refresh will complete within 60 seconds."
-            : "Snapshot published and public cache refreshed.",
+            ? "Snapshot published to the database. Public website cache refresh will complete within 60 seconds."
+            : "Your changes are now live on the public website.",
       });
       router.refresh();
     } catch {
@@ -214,12 +217,13 @@ export function PublishWorkspace({
       setRollbackTargetId(null);
       setRollbackSummary("");
       await refreshState().catch(() => {});
+      notifyDraftsChanged();
       setFeedback({
         tone: "success",
         text:
           outcome?.revalidated === false
-            ? "Snapshot restored in the database. Cache refresh will complete within 60 seconds."
-            : "Snapshot restored and public cache refreshed.",
+            ? "Previous snapshot restored. Public website cache will refresh within 60 seconds."
+            : "Previous website version restored and live now.",
       });
       router.refresh();
     } catch {
@@ -259,12 +263,13 @@ export function PublishWorkspace({
       setConfirmingUnpublish(false);
       setUnpublishSummary("");
       await refreshState().catch(() => {});
+      notifyDraftsChanged();
       setFeedback({
         tone: "success",
         text:
           outcome?.revalidated === false
             ? "Live snapshot unpublished (drafts preserved). Public cache refresh will complete within 60 seconds."
-            : "Live snapshot unpublished. Public website now serves the static baseline while drafts remain intact.",
+            : "Live snapshot unpublished. Public website now serves the static baseline while all drafts remain intact.",
       });
       router.refresh();
     } catch {
@@ -287,10 +292,11 @@ export function PublishWorkspace({
     <main className={styles.page}>
       <header className={styles.heading}>
         <div>
-          <h1>Publishing</h1>
+          <span className={styles.eyebrow}>Release Management</span>
+          <h1>Publishing Centre</h1>
           <p>
             {canPublish
-              ? "Publish validated website content snapshots and restore earlier releases."
+              ? "Review private drafts, publish verified updates to your live website, or safely restore any previous release."
               : "Inspect the currently active published website snapshot."}
           </p>
         </div>
@@ -315,14 +321,245 @@ export function PublishWorkspace({
         </div>
       )}
 
+      {/* Stage 1: Pending Changes & Publish Release */}
+      {canPublish && (
+        <section className={styles.releaseCard} aria-labelledby="publish-controls-heading">
+          <div className={styles.cardHeader}>
+            <div>
+              <span className={styles.stepTag}>Step 1 · Review &amp; Release</span>
+              <h2 id="publish-controls-heading">Pending Website Changes</h2>
+            </div>
+            <span
+              className={styles.statusBadge}
+              data-status={
+                pendingAction === "publish"
+                  ? "in_progress"
+                  : drafts.length > 0
+                    ? "pending"
+                    : activeSnapshot
+                      ? "active"
+                      : "none"
+              }
+            >
+              {pendingAction === "publish"
+                ? "Publishing…"
+                : selectedDraftList.length > 0
+                  ? `${selectedDraftList.length} selected for release`
+                  : drafts.length > 0
+                    ? `${drafts.length} unpublished ${drafts.length === 1 ? "draft" : "drafts"}`
+                    : activeSnapshot
+                      ? "All changes published"
+                      : "No snapshot yet"}
+            </span>
+          </div>
+
+          <p className={styles.description}>
+            Saving a draft in the studio never changes your public website. Review the pending items below, select the
+            updates you want to release, and publish when ready.
+          </p>
+
+          {drafts.length > 0 ? (
+            <div className={styles.manifestBox}>
+              <div className={styles.metricRow} aria-label="Pending changes breakdown">
+                <div className={styles.metricTile} data-tone={pendingBreakdown.additions > 0 ? "addition" : undefined}>
+                  <strong>{pendingBreakdown.additions}</strong>
+                  <span>Additions</span>
+                </div>
+                <div className={styles.metricTile} data-tone={pendingBreakdown.updates > 0 ? "update" : undefined}>
+                  <strong>{pendingBreakdown.updates}</strong>
+                  <span>Updates</span>
+                </div>
+                <div className={styles.metricTile} data-tone={pendingBreakdown.removals > 0 ? "removal" : undefined}>
+                  <strong>{pendingBreakdown.removals}</strong>
+                  <span>Removals</span>
+                </div>
+              </div>
+
+              {pendingBreakdown.affectedSections.length > 0 && (
+                <div className={styles.affectedBar}>
+                  <span className={styles.affectedLabel}>Affected areas:</span>
+                  <div className={styles.affectedChips}>
+                    {pendingBreakdown.affectedSections.map((sec) => (
+                      <span key={sec} className={styles.affectedChip}>
+                        {sec}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className={styles.draftHeaderRow}>
+                <strong>Select drafts to include in this release ({drafts.length})</strong>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  disabled={busy}
+                  onClick={() => {
+                    if (selectedDraftIds.size === drafts.length) setSelectedDraftIds(new Set());
+                    else setSelectedDraftIds(new Set(drafts.map((d) => `${d.resource}:${d.id}`)));
+                  }}
+                >
+                  {selectedDraftIds.size === drafts.length ? "Clear selection" : "Select all drafts"}
+                </button>
+              </div>
+
+              <ul className={styles.draftList}>
+                {drafts.map((draft) => {
+                  const key = `${draft.resource}:${draft.id}`;
+                  const checked = selectedDraftIds.has(key);
+                  const kind = draft.changeType ?? (draft.hasPublishedCounterpart ? "update" : "addition");
+                  const pillLabel =
+                    kind === "removal" ? "Removal" : kind === "update" ? "Update" : "Addition";
+                  return (
+                    <li key={key} className={styles.draftRow} data-selected={checked ? "true" : undefined}>
+                      <label className={styles.draftLabel}>
+                        <input
+                          type="checkbox"
+                          className={styles.draftCheckbox}
+                          checked={checked}
+                          disabled={busy || confirmingPublish}
+                          onChange={(e) => {
+                            const next = new Set(selectedDraftIds);
+                            if (e.target.checked) next.add(key);
+                            else next.delete(key);
+                            setSelectedDraftIds(next);
+                          }}
+                        />
+                        <span className={styles.draftText}>
+                          <span className={styles.draftResource}>{RESOURCE_LABELS[draft.resource] ?? draft.resource}</span>
+                          <span className={styles.draftTitle}>{draft.label}</span>
+                        </span>
+                      </label>
+                      <span className={styles.changePill} data-kind={kind}>
+                        {pillLabel}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : (
+            <div className={styles.emptyDrafts}>
+              <strong>Your website is up to date.</strong>
+              <p>There are no unpublished drafts waiting. You can still publish a fresh snapshot of current live records if needed.</p>
+            </div>
+          )}
+
+          <label className={styles.field}>
+            <span>Release note (optional)</span>
+            <input
+              type="text"
+              name="changeSummary"
+              maxLength={500}
+              value={changeSummary}
+              disabled={busy || confirmingPublish}
+              onChange={(event) => setChangeSummary(event.target.value)}
+              placeholder="e.g. Updated winter Kerala destinations and refreshed homepage hero"
+            />
+            <small>Saved in Revision History so your team knows what changed in this release.</small>
+          </label>
+
+          <div className={styles.publishActionBar}>
+            <div className={styles.publishHint}>
+              Publishing immediately updates your public website and creates a restorable snapshot.
+            </div>
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={styles.secondaryButton}
+                disabled={busy}
+                onClick={async () => {
+                  if (inFlight.current) return;
+                  inFlight.current = true;
+                  setPendingAction("preview");
+                  setFeedback(null);
+                  try {
+                    const res = await fetch("/api/admin/preview", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ action: "enable", redirectTo: "/" }),
+                    });
+                    if (!res.ok) {
+                      setFeedback({ tone: "error", text: "Unable to enable draft preview." });
+                      return;
+                    }
+                    window.open("/", "_blank", "noopener,noreferrer");
+                    setFeedback({
+                      tone: "info",
+                      text: "Draft preview opened in a new tab. Public visitors still see the published site.",
+                    });
+                  } catch {
+                    setFeedback({ tone: "error", text: "Unable to enable draft preview." });
+                  } finally {
+                    inFlight.current = false;
+                    setPendingAction(null);
+                  }
+                }}
+              >
+                {pendingAction === "preview" ? "Opening preview…" : "Preview drafts"}
+              </button>
+              <button
+                type="button"
+                className={styles.button}
+                disabled={busy}
+                onClick={() => {
+                  setFeedback(null);
+                  setRollbackTargetId(null);
+                  setConfirmingPublish(true);
+                }}
+              >
+                {selectedDraftList.length > 0
+                  ? `Publish ${selectedDraftList.length} Selected ${selectedDraftList.length === 1 ? "Change" : "Changes"}`
+                  : "Publish Snapshot to Live Website"}
+              </button>
+            </div>
+          </div>
+
+          <ConfirmDialog
+            open={confirmingPublish}
+            title="Publish changes to live website?"
+            description={
+              selectedDraftList.length > 0
+                ? `${selectedDraftList.length} selected draft${selectedDraftList.length === 1 ? "" : "s"} will be merged with existing live content and become visible to website visitors immediately.${drafts.length > selectedDraftList.length ? ` The remaining ${drafts.length - selectedDraftList.length} unselected draft(s) will stay private.` : ""}`
+                : "No private drafts are selected. Publishing now will create a fresh live snapshot from the currently published records."
+            }
+            confirmLabel={pendingAction === "publish" ? "Publishing snapshot…" : "Confirm & Publish Live"}
+            tone="primary"
+            busy={busy}
+            onConfirm={confirmPublish}
+            onCancel={() => setConfirmingPublish(false)}
+          >
+            {selectedDraftList.length > 0 && (
+              <ul className={styles.confirmList}>
+                {selectedDraftList.map((draft) => (
+                  <li key={`${draft.resource}:${draft.id}`}>
+                    <strong>{RESOURCE_LABELS[draft.resource] ?? draft.resource}</strong>: {draft.label} (
+                    {draft.changeType === "removal"
+                      ? "Removal"
+                      : draft.hasPublishedCounterpart
+                        ? "Update"
+                        : "Addition"}
+                    )
+                  </li>
+                ))}
+              </ul>
+            )}
+          </ConfirmDialog>
+        </section>
+      )}
+
+      {/* Stage 2: Current Live Website State */}
       <section className={styles.card} aria-labelledby="active-snapshot-heading">
         <div className={styles.cardHeader}>
-          <h2 id="active-snapshot-heading">Live Website Status</h2>
+          <div>
+            <span className={styles.stepTag}>Current Public Site</span>
+            <h2 id="active-snapshot-heading">Live Website Status</h2>
+          </div>
           <span
             className={styles.statusBadge}
             data-status={activeSnapshot ? activeSnapshot.status : hasUnpublishedHistory ? "unpublished" : "none"}
           >
-            {activeSnapshot ? STATUS_LABELS[activeSnapshot.status] : hasUnpublishedHistory ? "Unpublished" : "Not published"}
+            {activeSnapshot ? STATUS_LABELS[activeSnapshot.status] : hasUnpublishedHistory ? "Unpublished" : "Static baseline"}
           </span>
         </div>
 
@@ -330,7 +567,7 @@ export function PublishWorkspace({
           <>
             {isRolledBackActive && (
               <div className={styles.banner} data-tone="info" role="status">
-                A restored previous version is currently live on the public website. Review pending drafts below before publishing new updates.
+                A restored previous version is currently live on the public website. Review pending drafts above before publishing new updates.
               </div>
             )}
             <dl className={styles.details}>
@@ -343,19 +580,19 @@ export function PublishWorkspace({
                 <dd>{formatTimestamp(activeSnapshot.activatedAt)}</dd>
               </div>
               <div>
-                <dt>Summary</dt>
-                <dd>{activeSnapshot.changeSummary || "No summary recorded"}</dd>
+                <dt>Release Note</dt>
+                <dd>{activeSnapshot.changeSummary || "No release note recorded"}</dd>
               </div>
             </dl>
-            <details style={{ marginTop: "0.75rem", fontSize: "0.85rem", color: "#555e4e" }}>
-              <summary style={{ cursor: "pointer", fontWeight: 600 }}>Technical details (advanced)</summary>
-              <dl className={styles.details} style={{ marginTop: "0.5rem" }}>
+            <details className={styles.techDetails}>
+              <summary>Technical verification details (SHA-256 &amp; snapshot key)</summary>
+              <dl className={styles.details}>
                 <div>
                   <dt>Snapshot Key</dt>
                   <dd className={styles.mono}>{activeSnapshot.snapshotKey}</dd>
                 </div>
                 <div>
-                  <dt>Content Hash</dt>
+                  <dt>Content Hash (SHA-256)</dt>
                   <dd className={styles.mono} title={activeSnapshot.snapshotHash}>
                     {shortHash(activeSnapshot.snapshotHash)}
                   </dd>
@@ -367,10 +604,11 @@ export function PublishWorkspace({
               </dl>
             </details>
             {canPublish && (
-              <div className={styles.actions}>
+              <div className={styles.unpublishRow}>
+                <span>Need to temporarily revert to the default static site?</span>
                 <button
                   type="button"
-                  className={styles.secondary}
+                  className={styles.dangerOutline}
                   disabled={busy}
                   onClick={() => {
                     setFeedback(null);
@@ -387,8 +625,8 @@ export function PublishWorkspace({
             <ConfirmDialog
               open={canPublish && confirmingUnpublish}
               title="Unpublish live website content?"
-              description="The public website will immediately revert to the static baseline while all CMS drafts and revision history remain preserved."
-              confirmLabel={pendingAction === "unpublish" ? "Unpublishing…" : "Confirm unpublish"}
+              description="The public website will immediately revert to the static baseline while all CMS drafts and revision history remain safely preserved."
+              confirmLabel={pendingAction === "unpublish" ? "Unpublishing…" : "Confirm Unpublish"}
               tone="danger"
               busy={busy}
               onConfirm={confirmUnpublish}
@@ -398,7 +636,7 @@ export function PublishWorkspace({
               }}
             >
               <label className={styles.field}>
-                Unpublish reason (optional)
+                <span>Unpublish reason (optional)</span>
                 <input
                   type="text"
                   name="unpublishSummary"
@@ -406,7 +644,7 @@ export function PublishWorkspace({
                   value={unpublishSummary}
                   disabled={busy}
                   onChange={(event) => setUnpublishSummary(event.target.value)}
-                  placeholder="e.g. Temporarily reverting to baseline"
+                  placeholder="e.g. Temporarily reverting to static baseline"
                 />
               </label>
             </ConfirmDialog>
@@ -414,8 +652,8 @@ export function PublishWorkspace({
         ) : (
           <p className={styles.description}>
             {hasUnpublishedHistory
-              ? "Published CMS content is currently unpublished. The public website is serving the static baseline while all drafts remain intact."
-              : "No snapshot has been published yet."}
+              ? "Published CMS content is currently unpublished. Your public website is serving the static baseline while all drafts remain intact."
+              : "No CMS snapshot has been published yet. Your public website is currently serving the built-in static content."}
           </p>
         )}
 
@@ -426,172 +664,20 @@ export function PublishWorkspace({
         )}
       </section>
 
-      {canPublish && (
-        <section className={styles.card} aria-labelledby="publish-controls-heading">
-          <div className={styles.cardHeader}>
-            <h2 id="publish-controls-heading">Publish New Snapshot</h2>
-            <span className={styles.statusBadge} data-status={pendingAction === "publish" ? "in_progress" : selectedDraftList.length > 0 ? "active" : "none"}>
-              {pendingAction === "publish"
-                ? "Publishing"
-                : selectedDraftList.length > 0
-                  ? `Ready to publish (${selectedDraftList.length} draft${selectedDraftList.length === 1 ? "" : "s"})`
-                  : drafts.length > 0
-                    ? `${drafts.length} draft${drafts.length === 1 ? "" : "s"} pending`
-                    : activeSnapshot
-                      ? "Published"
-                      : "Not published"}
-            </span>
-          </div>
-          <p className={styles.description}>
-            Drafts remain private until published. Selected drafts are validated, merged with existing published content, verified by SHA-256 digest, and promoted atomically into a live snapshot.
-          </p>
-
-          {drafts.length > 0 ? (
-            <div className={styles.draftListBox}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-                <strong>Private Drafts Pending Publication ({drafts.length})</strong>
-                <button
-                  type="button"
-                  className={styles.secondaryButton}
-                  disabled={busy}
-                  onClick={() => {
-                    if (selectedDraftIds.size === drafts.length) setSelectedDraftIds(new Set());
-                    else setSelectedDraftIds(new Set(drafts.map((d) => `${d.resource}:${d.id}`)));
-                  }}
-                >
-                  {selectedDraftIds.size === drafts.length ? "Clear selection" : "Select all drafts"}
-                </button>
-              </div>
-              <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.45rem" }}>
-                {drafts.map((draft) => {
-                  const key = `${draft.resource}:${draft.id}`;
-                  const checked = selectedDraftIds.has(key);
-                  return (
-                    <li key={key} className={styles.draftRow}>
-                      <label className={styles.draftLabel}>
-                        <input
-                          type="checkbox"
-                          className={styles.draftCheckbox}
-                          checked={checked}
-                          disabled={busy || confirmingPublish}
-                          onChange={(e) => {
-                            const next = new Set(selectedDraftIds);
-                            if (e.target.checked) next.add(key);
-                            else next.delete(key);
-                            setSelectedDraftIds(next);
-                          }}
-                        />
-                        <span>
-                          <strong>{RESOURCE_LABELS[draft.resource] ?? draft.resource}</strong>: {draft.label}
-                        </span>
-                      </label>
-                      <span className={styles.statusBadge} data-status="none">
-                        {draft.hasPublishedCounterpart ? "Updated" : "Added (new draft)"}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ) : (
-            <div className={styles.banner} data-tone="info">
-              No private drafts are waiting. Publishing now will snapshot the currently published records.
-            </div>
-          )}
-
-          <label className={styles.field}>
-            Change summary (optional)
-            <input
-              type="text"
-              name="changeSummary"
-              maxLength={500}
-              value={changeSummary}
-              disabled={busy || confirmingPublish}
-              onChange={(event) => setChangeSummary(event.target.value)}
-              placeholder="e.g. Updated winter Kerala packages and blog post"
-            />
-            <small>Plain text only, up to 500 characters.</small>
-          </label>
-
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className={styles.secondaryButton}
-              disabled={busy}
-              onClick={async () => {
-                if (inFlight.current) return;
-                inFlight.current = true;
-                setPendingAction("preview");
-                setFeedback(null);
-                try {
-                  const res = await fetch("/api/admin/preview", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ action: "enable", redirectTo: "/" }),
-                  });
-                  if (!res.ok) {
-                    setFeedback({ tone: "error", text: "Unable to enable draft preview." });
-                    return;
-                  }
-                  window.open("/", "_blank", "noopener,noreferrer");
-                  setFeedback({ tone: "info", text: "Draft preview enabled in a new tab. Public visitors still see the published site." });
-                } catch {
-                  setFeedback({ tone: "error", text: "Unable to enable draft preview." });
-                } finally {
-                  inFlight.current = false;
-                  setPendingAction(null);
-                }
-              }}
-            >
-              {pendingAction === "preview" ? "Opening preview..." : "Preview drafts"}
-            </button>
-            <button
-              type="button"
-              className={styles.button}
-              disabled={busy}
-              onClick={() => {
-                setFeedback(null);
-                setRollbackTargetId(null);
-                setConfirmingPublish(true);
-              }}
-            >
-              Publish snapshot
-            </button>
-          </div>
-          <ConfirmDialog
-            open={confirmingPublish}
-            title="Publish changes to live website?"
-            description={
-              selectedDraftList.length > 0
-                ? `${selectedDraftList.length} selected draft${selectedDraftList.length === 1 ? "" : "s"} will be merged with existing live content and published immediately.${drafts.length > selectedDraftList.length ? ` The remaining ${drafts.length - selectedDraftList.length} unselected draft(s) will stay private.` : ""}`
-                : "No private drafts are selected. Publishing now will create a fresh live snapshot from the currently published records."
-            }
-            confirmLabel={pendingAction === "publish" ? "Publishing snapshot…" : "Confirm publish"}
-            tone="primary"
-            busy={busy}
-            onConfirm={confirmPublish}
-            onCancel={() => setConfirmingPublish(false)}
-          >
-            {selectedDraftList.length > 0 && (
-              <ul style={{ margin: 0, paddingLeft: "1.2rem", display: "grid", gap: "0.25rem", fontSize: "0.88rem" }}>
-                {selectedDraftList.map((draft) => (
-                  <li key={`${draft.resource}:${draft.id}`}>
-                    <strong>{RESOURCE_LABELS[draft.resource] ?? draft.resource}</strong>: {draft.label} ({draft.hasPublishedCounterpart ? "Updated" : "Added"})
-                  </li>
-                ))}
-              </ul>
-            )}
-          </ConfirmDialog>
-        </section>
-      )}
-
+      {/* Stage 3: Snapshot History & Rollback */}
       {canPublish && (
         <section className={styles.card} aria-labelledby="revision-history-heading">
           <div className={styles.cardHeader}>
-            <h2 id="revision-history-heading">Revision History</h2>
+            <div>
+              <span className={styles.stepTag}>Safe Recovery</span>
+              <h2 id="revision-history-heading">Snapshot History &amp; Rollback</h2>
+            </div>
+            <span className={styles.historyCount}>
+              {history.length} {history.length === 1 ? "release" : "releases"}
+            </span>
           </div>
           {history.length === 0 ? (
-            <p className={styles.description}>No snapshot revisions recorded yet.</p>
+            <p className={styles.description}>No snapshot releases recorded yet.</p>
           ) : (
             <ul className={styles.historyList}>
               {history.map((item) => {
@@ -599,48 +685,47 @@ export function PublishWorkspace({
                   item.status === "superseded" || item.status === "rolled_back" || item.status === "unpublished";
                 const isConfirming = rollbackTargetId === item.id;
                 return (
-                  <li key={item.id} className={styles.historyItem}>
+                  <li key={item.id} className={styles.historyItem} data-active={item.status === "active" ? "true" : undefined}>
                     <div className={styles.historyTop}>
-                      <span className={`${styles.historyKey} ${styles.mono}`}>{item.snapshotKey}</span>
-                      <span className={styles.statusBadge} data-status={item.status}>
-                        {STATUS_LABELS[item.status]}
-                      </span>
-                    </div>
-                    <div className={styles.historyMeta}>
-                      <span>Published {formatTimestamp(item.publishedAt)}</span>
-                      {item.activatedAt && <span>Activated {formatTimestamp(item.activatedAt)}</span>}
-                      <span>Schema v{item.schemaVersion}</span>
-                      <span className={styles.mono} title={item.snapshotHash}>
-                        {shortHash(item.snapshotHash)}
-                      </span>
-                    </div>
-                    <p className={styles.historySummary}>
-                      {item.changeSummary || "No summary recorded"}
-                    </p>
-
-                    {canRestore && (
-                      <div className={styles.actions}>
-                        <button
-                          type="button"
-                          className={styles.secondary}
-                          disabled={busy}
-                          onClick={() => {
-                            setFeedback(null);
-                            setConfirmingPublish(false);
-                            setRollbackSummary("");
-                            setRollbackTargetId(item.id);
-                          }}
-                        >
-                          Restore snapshot
-                        </button>
+                      <div>
+                        <p className={styles.historySummary}>
+                          {item.changeSummary || "Website snapshot release"}
+                        </p>
+                        <div className={styles.historyMeta}>
+                          <span>Published {formatTimestamp(item.publishedAt)}</span>
+                          {item.activatedAt && <span>Live since {formatTimestamp(item.activatedAt)}</span>}
+                          <span className={styles.mono} title={item.snapshotHash}>
+                            {shortHash(item.snapshotHash)}
+                          </span>
+                        </div>
                       </div>
-                    )}
+                      <div className={styles.historyRight}>
+                        <span className={styles.statusBadge} data-status={item.status}>
+                          {STATUS_LABELS[item.status]}
+                        </span>
+                        {canRestore && (
+                          <button
+                            type="button"
+                            className={styles.secondary}
+                            disabled={busy}
+                            onClick={() => {
+                              setFeedback(null);
+                              setConfirmingPublish(false);
+                              setRollbackSummary("");
+                              setRollbackTargetId(item.id);
+                            }}
+                          >
+                            Restore version
+                          </button>
+                        )}
+                      </div>
+                    </div>
 
                     <ConfirmDialog
                       open={canRestore && isConfirming}
                       title="Restore this previous version?"
                       description={`Restore the snapshot published on ${formatTimestamp(item.publishedAt)} as the active live website version? Your current CMS drafts will remain untouched.`}
-                      confirmLabel={pendingAction === "rollback" ? "Restoring snapshot…" : "Confirm rollback"}
+                      confirmLabel={pendingAction === "rollback" ? "Restoring snapshot…" : "Confirm Restore"}
                       tone="primary"
                       busy={busy}
                       onConfirm={() => confirmRollback(item.id)}
@@ -650,7 +735,7 @@ export function PublishWorkspace({
                       }}
                     >
                       <label className={styles.field}>
-                        Rollback reason (optional)
+                        <span>Rollback note (optional)</span>
                         <input
                           type="text"
                           name="rollbackSummary"
@@ -658,7 +743,7 @@ export function PublishWorkspace({
                           value={rollbackSummary}
                           disabled={busy}
                           onChange={(event) => setRollbackSummary(event.target.value)}
-                          placeholder="e.g. Reverting to previous release"
+                          placeholder="e.g. Restoring previous stable release"
                         />
                       </label>
                     </ConfirmDialog>

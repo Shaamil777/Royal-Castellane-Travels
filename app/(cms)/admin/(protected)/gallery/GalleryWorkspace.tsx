@@ -5,15 +5,18 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type DragEvent, type FormEvent } from "react";
 import type { GalleryItemStatus, GalleryWorkspaceData, GalleryWorkspaceItem } from "@/lib/cms/gallery-editor";
 import type { MediaChoice } from "@/lib/cms/media-choices";
+import { notifyDraftsChanged } from "@/lib/cms/publish-awareness";
 import { ConfirmDialog } from "../ConfirmDialog";
+import { DraftSavedNotice } from "../DraftSavedNotice";
 import editorStyles from "../content/editor.module.css";
 import { MediaPicker } from "../media/MediaPicker";
+import styles from "./gallery.module.css";
 
 const STATUS_META: Record<GalleryItemStatus, { label: string; bg: string; color: string }> = {
-  published: { label: "Published", bg: "#eef3ea", color: "#2f3d26" },
-  draft_new: { label: "New draft", bg: "#fff4df", color: "#6b4700" },
-  draft_modified: { label: "Modified draft", bg: "#fff4df", color: "#6b4700" },
-  draft_removed: { label: "Pending removal", bg: "#fdecec", color: "#991b1b" },
+  published: { label: "Published — live on website", bg: "#eef3ea", color: "#2f3d26" },
+  draft_new: { label: "Pending addition (draft)", bg: "#fff4df", color: "#6b4700" },
+  draft_modified: { label: "Pending update (draft)", bg: "#fff4df", color: "#6b4700" },
+  draft_removed: { label: "Pending removal (draft)", bg: "#fdecec", color: "#991b1b" },
 };
 
 export function GalleryWorkspace({
@@ -101,6 +104,7 @@ export function GalleryWorkspace({
       }
       applyWorkspace(data);
       setFeedback({ tone: "ok", text: successText });
+      notifyDraftsChanged();
       router.refresh();
       return true;
     } catch {
@@ -207,60 +211,23 @@ export function GalleryWorkspace({
   return (
     <main className={editorStyles.editor}>
       <header className={editorStyles.heading}>
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem" }}>
+        <div className={styles.headerRow}>
           <div>
             <h1>Travel Gallery</h1>
             <p>
-              Manage the photographs displayed in the homepage Travel Photography strip. Additions, edits, reordering, and removals are saved as drafts until published.
+              Manage the photographs displayed in the homepage Travel Photography strip. Additions, edits, reordering, and removals are saved privately as drafts until published.
             </p>
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem" }}>
-            <button
-              type="button"
-              onClick={refreshGallery}
-              disabled={busy}
-              style={{
-                padding: "0.55rem 0.95rem",
-                borderRadius: "0.5rem",
-                border: "1px solid #d8d4ca",
-                background: "#ffffff",
-                color: "#2b3024",
-                fontWeight: 600,
-                fontSize: "0.875rem",
-                cursor: busy ? "wait" : "pointer",
-              }}
-            >
+          <div className={styles.headerActions}>
+            <button type="button" onClick={refreshGallery} disabled={busy} className={editorStyles.secondary}>
               {busy ? "Updating…" : "Refresh gallery"}
             </button>
-            <button
-              type="button"
-              onClick={() => setShowAdd((v) => !v)}
-              disabled={busy}
-              style={{
-                padding: "0.55rem 1.05rem",
-                borderRadius: "0.5rem",
-                border: "none",
-                background: "#5B634F",
-                color: "#FFFFFF",
-                fontWeight: 600,
-                fontSize: "0.875rem",
-                cursor: "pointer",
-              }}
-            >
+            <button type="button" onClick={() => setShowAdd((v) => !v)} disabled={busy} className={editorStyles.button}>
               {showAdd ? "Close add form" : "+ Add gallery image"}
             </button>
             <Link
               href="/admin/publish"
-              style={{
-                padding: "0.55rem 1.05rem",
-                borderRadius: "0.5rem",
-                border: "1px solid #5B634F",
-                background: totalPending > 0 ? "#FFD69F" : "#ffffff",
-                color: "#2b3024",
-                fontWeight: 600,
-                fontSize: "0.875rem",
-                textDecoration: "none",
-              }}
+              className={totalPending > 0 ? editorStyles.publishButton : editorStyles.secondary}
             >
               {totalPending > 0 ? `Review & publish (${totalPending})` : "Publishing"}
             </Link>
@@ -268,39 +235,42 @@ export function GalleryWorkspace({
         </div>
       </header>
 
-      <section className={editorStyles.card} aria-label="Gallery status summary" style={{ display: "flex", flexWrap: "wrap", gap: "1.25rem", alignItems: "center" }}>
-        <div>
-          <strong style={{ fontSize: "1.25rem", color: "#2b3024" }}>{counts.published + counts.draftModified + counts.draftRemoved}</strong>
-          <div style={{ fontSize: "0.8rem", color: "#5f6458" }}>Published live</div>
-        </div>
-        <div>
-          <strong style={{ fontSize: "1.25rem", color: "#6b4700" }}>{counts.draftNew}</strong>
-          <div style={{ fontSize: "0.8rem", color: "#5f6458" }}>New draft images</div>
-        </div>
-        <div>
-          <strong style={{ fontSize: "1.25rem", color: "#6b4700" }}>{counts.draftModified}</strong>
-          <div style={{ fontSize: "0.8rem", color: "#5f6458" }}>Modified in draft</div>
-        </div>
-        <div>
-          <strong style={{ fontSize: "1.25rem", color: "#991b1b" }}>{counts.draftRemoved}</strong>
-          <div style={{ fontSize: "0.8rem", color: "#5f6458" }}>Pending removal</div>
+      <section className={editorStyles.card} aria-label="Gallery status summary">
+        <div className={styles.summaryStrip}>
+          <div className={styles.metricCard}>
+            <strong className={styles.metricValue}>{counts.published + counts.draftModified + counts.draftRemoved}</strong>
+            <span className={styles.metricLabel}>Published live</span>
+          </div>
+          <div className={styles.metricCard}>
+            <strong className={styles.metricValue} data-tone="draft">{counts.draftNew}</strong>
+            <span className={styles.metricLabel}>Pending additions</span>
+          </div>
+          <div className={styles.metricCard}>
+            <strong className={styles.metricValue} data-tone="draft">{counts.draftModified}</strong>
+            <span className={styles.metricLabel}>Pending updates</span>
+          </div>
+          <div className={styles.metricCard}>
+            <strong className={styles.metricValue} data-tone="danger">{counts.draftRemoved}</strong>
+            <span className={styles.metricLabel}>Pending removals</span>
+          </div>
         </div>
       </section>
 
-      {feedback && (
+      {feedback && feedback.tone === "error" && (
         <div
-          role={feedback.tone === "error" ? "alert" : "status"}
+          role="alert"
           className={editorStyles.card}
           style={{
-            borderColor: feedback.tone === "error" ? "#fca5a5" : "#b8c4a8",
-            background: feedback.tone === "error" ? "#fef2f2" : "#f4f7f0",
-            color: feedback.tone === "error" ? "#991b1b" : "#2f3d26",
+            borderColor: "#fca5a5",
+            background: "#fef2f2",
+            color: "#991b1b",
             fontWeight: 500,
           }}
         >
           {feedback.text}
         </div>
       )}
+      {feedback && feedback.tone === "ok" && <DraftSavedNotice message={feedback.text} />}
 
       {showAdd && (
         <section className={editorStyles.card} aria-labelledby="add-gallery-heading">
@@ -373,7 +343,7 @@ export function GalleryWorkspace({
             </button>
           </div>
         ) : (
-          <div style={{ display: "grid", gap: "0.85rem", marginTop: "1rem" }}>
+          <div className={styles.itemGrid}>
             {items.map((item, idx) => {
               const badge = STATUS_META[item.status];
               const isEditing = editingKey === item.itemKey;
@@ -384,94 +354,44 @@ export function GalleryWorkspace({
                   onDragStart={() => handleDragStart(item.itemKey)}
                   onDragOver={handleDragOver}
                   onDrop={() => handleDrop(item.itemKey)}
-                  style={{
-                    border: draggedKey === item.itemKey ? "2px dashed #5B634F" : "1px solid #e4e0d6",
-                    borderRadius: "0.75rem",
-                    padding: "0.9rem",
-                    background: item.status === "draft_removed" ? "#fdf8f8" : "#ffffff",
-                    opacity: item.status === "draft_removed" ? 0.78 : 1,
-                  }}
+                  className={styles.itemCard}
+                  data-dragging={draggedKey === item.itemKey ? "true" : undefined}
+                  data-removed={item.status === "draft_removed" ? "true" : undefined}
                 >
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem", alignItems: "center", justifyContent: "space-between" }}>
-                    <div style={{ display: "flex", gap: "0.95rem", alignItems: "center", minWidth: 0, flex: "1 1 260px" }}>
-                      <span
-                        aria-label={`Position ${idx + 1}`}
-                        style={{
-                          minWidth: "2rem",
-                          height: "2rem",
-                          borderRadius: "999px",
-                          background: "#f3f1eb",
-                          color: "#2b3024",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          fontWeight: 700,
-                          fontSize: "0.85rem",
-                        }}
-                      >
+                  <div className={styles.itemRow}>
+                    <div className={styles.itemLead}>
+                      <span aria-label={`Position ${idx + 1}`} className={styles.positionBadge}>
                         #{idx + 1}
                       </span>
-                      <div
-                        style={{
-                          width: "4.25rem",
-                          height: "5.25rem",
-                          borderRadius: "0.5rem",
-                          overflow: "hidden",
-                          background: "#eceae3",
-                          flexShrink: 0,
-                        }}
-                      >
+                      <div className={styles.thumb}>
                         {item.previewUrl ? (
-                          <img
-                            src={item.previewUrl}
-                            alt={item.label}
-                            referrerPolicy="no-referrer"
-                            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-                          />
+                          <img src={item.previewUrl} alt={item.label} referrerPolicy="no-referrer" />
                         ) : (
-                          <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.72rem", color: "#6b7064" }}>
-                            No preview
-                          </div>
+                          <div className={styles.thumbEmpty}>No preview</div>
                         )}
                       </div>
-                      <div style={{ minWidth: 0 }}>
-                        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem" }}>
-                          <strong style={{ color: "#2b3024", fontSize: "0.95rem" }}>{item.label}</strong>
+                      <div className={styles.itemMeta}>
+                        <div className={styles.itemTitleRow}>
+                          <strong className={styles.itemTitle}>{item.label}</strong>
                           <span
-                            style={{
-                              padding: "0.18rem 0.55rem",
-                              borderRadius: "999px",
-                              background: badge.bg,
-                              color: badge.color,
-                              fontSize: "0.75rem",
-                              fontWeight: 600,
-                            }}
+                            className={styles.statusPill}
+                            style={{ background: badge.bg, color: badge.color }}
                           >
                             {badge.label}
                           </span>
                         </div>
-                        {item.caption && (
-                          <p style={{ margin: "0.25rem 0 0", fontSize: "0.84rem", color: "#5f6458" }}>{item.caption}</p>
-                        )}
-                        <small style={{ color: "#767b6e", fontSize: "0.75rem" }}>Key: {item.itemKey}</small>
+                        {item.caption && <p className={styles.caption}>{item.caption}</p>}
+                        <small className={styles.itemKey}>Key: {item.itemKey}</small>
                       </div>
                     </div>
 
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem", alignItems: "center" }}>
+                    <div className={styles.itemActions}>
                       <button
                         type="button"
                         disabled={busy || idx === 0}
                         onClick={() => moveItem(idx, -1)}
                         aria-label={`Move ${item.label} up`}
-                        style={{
-                          padding: "0.4rem 0.65rem",
-                          borderRadius: "0.45rem",
-                          border: "1px solid #d8d4ca",
-                          background: "#ffffff",
-                          color: "#2b3024",
-                          cursor: idx === 0 ? "not-allowed" : "pointer",
-                          opacity: idx === 0 ? 0.45 : 1,
-                        }}
+                        className={styles.orderBtn}
                       >
                         ↑ Up
                       </button>
@@ -480,15 +400,7 @@ export function GalleryWorkspace({
                         disabled={busy || idx === items.length - 1}
                         onClick={() => moveItem(idx, 1)}
                         aria-label={`Move ${item.label} down`}
-                        style={{
-                          padding: "0.4rem 0.65rem",
-                          borderRadius: "0.45rem",
-                          border: "1px solid #d8d4ca",
-                          background: "#ffffff",
-                          color: "#2b3024",
-                          cursor: idx === items.length - 1 ? "not-allowed" : "pointer",
-                          opacity: idx === items.length - 1 ? 0.45 : 1,
-                        }}
+                        className={styles.orderBtn}
                       >
                         ↓ Down
                       </button>
@@ -499,15 +411,7 @@ export function GalleryWorkspace({
                           onClick={() =>
                             sendMutation({ action: "restore", itemKey: item.itemKey }, `Restored "${item.label}" in draft gallery.`)
                           }
-                          style={{
-                            padding: "0.4rem 0.75rem",
-                            borderRadius: "0.45rem",
-                            border: "1px solid #5B634F",
-                            background: "#eef3ea",
-                            color: "#2f3d26",
-                            fontWeight: 600,
-                            cursor: "pointer",
-                          }}
+                          className={styles.restoreBtn}
                         >
                           Undo removal
                         </button>
@@ -517,15 +421,7 @@ export function GalleryWorkspace({
                             type="button"
                             disabled={busy}
                             onClick={() => setEditingKey(isEditing ? null : item.itemKey)}
-                            style={{
-                              padding: "0.4rem 0.75rem",
-                              borderRadius: "0.45rem",
-                              border: "1px solid #d8d4ca",
-                              background: "#ffffff",
-                              color: "#2b3024",
-                              fontWeight: 600,
-                              cursor: "pointer",
-                            }}
+                            className={styles.editBtn}
                           >
                             {isEditing ? "Close" : "Edit"}
                           </button>
@@ -533,15 +429,7 @@ export function GalleryWorkspace({
                             type="button"
                             disabled={busy}
                             onClick={() => setRemoveTarget(item)}
-                            style={{
-                              padding: "0.4rem 0.75rem",
-                              borderRadius: "0.45rem",
-                              border: "1px solid #fca5a5",
-                              background: "#ffffff",
-                              color: "#991b1b",
-                              fontWeight: 600,
-                              cursor: "pointer",
-                            }}
+                            className={styles.removeBtn}
                           >
                             Remove
                           </button>
@@ -551,11 +439,7 @@ export function GalleryWorkspace({
                   </div>
 
                   {isEditing && (
-                    <form
-                      onSubmit={(e) => handleUpdate(e, item)}
-                      className={editorStyles.form}
-                      style={{ marginTop: "1rem", paddingTop: "1rem", borderTop: "1px solid #ebe8df" }}
-                    >
+                    <form onSubmit={(e) => handleUpdate(e, item)} className={styles.editPanel}>
                       <div className={editorStyles.fields}>
                         <div className={editorStyles.wide}>
                           <span>Replace image</span>

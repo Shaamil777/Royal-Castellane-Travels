@@ -457,3 +457,28 @@ test("Travel Gallery adopts the exact 5 live homepage baseline photographs when 
     ],
   );
 });
+
+test("publishing awareness summarizes additions, updates, removals, excludes unassigned media, and avoids block double-counting", async () => {
+  const { computePendingSummary, formatPendingBreakdown } = await import("../../lib/cms/publish-awareness.ts");
+  const { buildWorkspaceNavigation } = await import("../../lib/cms/navigation.ts");
+
+  const summary = computePendingSummary([
+    { resource: "media", id: "m1", naturalKey: "unused-upload", hasPublishedCounterpart: false, changeType: "addition" },
+    { resource: "destinations", id: "d1", naturalKey: "kerala", hasPublishedCounterpart: true, changeType: "update" },
+    { resource: "section_items", id: "g1", naturalKey: "home:gallery:gallery-new", hasPublishedCounterpart: false, changeType: "addition" },
+    { resource: "destinations", id: "d2", naturalKey: "old-dest", hasPublishedCounterpart: true, changeType: "removal" },
+    { resource: "articles", id: "a1", naturalKey: "kerala-story", hasPublishedCounterpart: false, changeType: "addition" },
+    { resource: "article_blocks", id: "b1", naturalKey: "a1:b1", hasPublishedCounterpart: false, changeType: "addition" },
+  ]);
+
+  assert.equal(summary.total, 4);
+  assert.equal(summary.additions, 2);
+  assert.equal(summary.updates, 1);
+  assert.equal(summary.removals, 1);
+  assert.deepEqual(summary.affectedSections, ["Destinations", "Travel Gallery", "Blog"]);
+  assert.equal(formatPendingBreakdown(summary), "2 additions, 1 update, 1 removal");
+
+  const nav = buildWorkspaceNavigation({ canReadEnquiries: true, canWriteContent: true, canManageAdministrators: true });
+  const publishItem = nav.flatMap((s) => s.items).find((item) => item.href === "/admin/publish");
+  assert.equal(publishItem?.badgeKey, "publish");
+});

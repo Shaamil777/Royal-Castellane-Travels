@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import type { EnquiryPage } from "@/lib/cms/enquiries";
 import { enquiryStatuses, enquiryStatusLabels } from "@/lib/enquiry";
+import { CmsDatePicker } from "../CmsDatePicker";
 import styles from "../workspace.module.css";
 
 const receivedDate = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
@@ -11,6 +12,8 @@ const receivedDate = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", tim
 export default function EnquiryInbox({ initial }: { initial: EnquiryPage | null }) {
   const [result, setResult] = useState(initial);
   const [page, setPage] = useState(1);
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
   const [error, setError] = useState(initial ? "" : "The inbox could not be loaded.");
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -111,8 +114,33 @@ export default function EnquiryInbox({ initial }: { initial: EnquiryPage | null 
               {enquiryStatuses.map((status) => <option key={status} value={status}>{enquiryStatusLabels[status]}</option>)}
             </select>
           </label>
-          <label className={styles.filterField}>Received from <input name="from" type="date" min="2000-01-01" /></label>
-          <label className={styles.filterField}>Received through <input name="to" type="date" min="2000-01-01" /></label>
+          <CmsDatePicker
+            name="from"
+            label="Received from"
+            value={fromDate}
+            onChange={(nextFrom) => {
+              setFromDate(nextFrom);
+              if (nextFrom && toDate && toDate < nextFrom) {
+                setToDate(nextFrom);
+              }
+            }}
+            minDate="2000-01-01"
+            maxDate={toDate || undefined}
+            disabled={busy}
+          />
+          <CmsDatePicker
+            name="to"
+            label="Received through"
+            value={toDate}
+            onChange={(nextTo) => {
+              setToDate(nextTo);
+              if (nextTo && fromDate && fromDate > nextTo) {
+                setFromDate(nextTo);
+              }
+            }}
+            minDate={fromDate || "2000-01-01"}
+            disabled={busy}
+          />
           <button type="submit" className={styles.primaryBtn} disabled={busy}>{busy ? "Loading…" : "Apply filters"}</button>
         </form>
       </section>

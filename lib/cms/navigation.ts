@@ -2,7 +2,7 @@ export interface WorkspaceNavItem {
   href: string;
   label: string;
   icon: "dashboard" | "inbox" | "bell" | "document" | "map" | "people" | "book" | "image" | "publish" | "shield" | "settings";
-  badgeKey?: "enquiries" | "notifications";
+  badgeKey?: "enquiries" | "notifications" | "publish";
 }
 
 export interface WorkspaceNavSection {
@@ -53,7 +53,7 @@ export function buildWorkspaceNavigation(permissions: WorkspaceNavPermissions): 
       ? [
           {
             label: "Release",
-            items: [{ href: "/admin/publish", label: "Publishing", icon: "publish" as const }],
+            items: [{ href: "/admin/publish", label: "Publishing", icon: "publish" as const, badgeKey: "publish" as const }],
           },
         ]
       : []),

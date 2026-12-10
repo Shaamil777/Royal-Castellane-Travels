@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, type KeyboardEvent } from "react";
 import styles from "../content/editor.module.css";
+import { BrandedFileInput } from "./BrandedFileInput";
+import brandedStyles from "./BrandedFileInput.module.css";
 
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
@@ -65,7 +67,7 @@ export function UploadForm({
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const [selectedFileName, setSelectedFileName] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const acceptAttr =
     acceptKind === "video"
@@ -153,7 +155,7 @@ export function UploadForm({
 
       if (fileRef.current) fileRef.current.value = "";
       if (altRef.current) altRef.current.value = "";
-      setSelectedFileName("");
+      setSelectedFile(null);
 
       const localPreviewUrl = onUploaded && typeof URL !== "undefined" ? URL.createObjectURL(file) : undefined;
       const uploaded: UploadedMediaResult = {
@@ -202,26 +204,23 @@ export function UploadForm({
     <div role="group" aria-label={isVideoOnly ? "Upload video" : "Upload image"} aria-busy={busy} data-upload-form="true">
       <fieldset className={styles.formFields} disabled={busy}>
         <div className={styles.fields}>
-          <label>
-            {isVideoOnly ? "Video file" : acceptKind === "image" ? "Image file" : "Image or video file"}
-            <input
-              ref={fileRef}
-              type="file"
-              name="file"
-              accept={acceptAttr}
-              aria-describedby={limitsId}
-              onChange={(event) => {
-                const picked = event.target.files?.[0];
-                setSelectedFileName(picked ? picked.name : "");
-                setError("");
-                setSuccess("");
-                if (picked && altRef.current && !altRef.current.value.trim()) {
-                  const base = picked.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
-                  if (base) altRef.current.value = base.charAt(0).toUpperCase() + base.slice(1);
-                }
-              }}
-            />
-          </label>
+          <BrandedFileInput
+            inputRef={fileRef}
+            kind={acceptKind}
+            accept={acceptAttr}
+            disabled={busy}
+            describedBy={limitsId}
+            selectedFile={selectedFile}
+            onFileChange={(picked) => {
+              setSelectedFile(picked);
+              setError("");
+              setSuccess("");
+              if (picked && altRef.current && !altRef.current.value.trim()) {
+                const base = picked.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
+                if (base) altRef.current.value = base.charAt(0).toUpperCase() + base.slice(1);
+              }
+            }}
+          />
           <label>
             {isVideoOnly ? "Video description" : "Alt text"}
             <input
@@ -254,16 +253,20 @@ export function UploadForm({
                 ? "Upload image"
                 : "Upload media"}
         </button>
-        {selectedFileName && !busy && (
-          <small className={styles.description}>Selected: {selectedFileName}</small>
-        )}
       </div>
       {busy && (
-        <p role="status" className={styles.description}>
-          {progress !== null && progress > 0
-            ? `Uploading ${noun} to Cloudinary (${progress}%)…`
-            : `Uploading ${noun} to media storage…`}
-        </p>
+        <div role="status">
+          <p className={styles.description}>
+            {progress !== null && progress > 0
+              ? `Uploading ${noun} to Cloudinary (${progress}%)…`
+              : `Uploading ${noun} to media storage…`}
+          </p>
+          {progress !== null && (
+            <div className={brandedStyles.progressTrack} aria-hidden="true">
+              <div className={brandedStyles.progressFill} style={{ width: `${Math.max(4, progress)}%` }} />
+            </div>
+          )}
+        </div>
       )}
       {success && <p role="status" data-outcome="saved" className={styles.empty}>{success}</p>}
       {error && <p role="alert" className={styles.empty}>{error}</p>}

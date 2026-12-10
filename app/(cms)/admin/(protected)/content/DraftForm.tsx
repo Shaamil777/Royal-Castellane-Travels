@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { EditorArea } from "@/lib/cms/website-editor";
+import { notifyDraftsChanged } from "@/lib/cms/publish-awareness";
+import { DraftSavedNotice } from "../DraftSavedNotice";
 import styles from "./editor.module.css";
 
 const messages = {
@@ -95,11 +97,13 @@ export function DraftForm({ area, endpoint, returnPath, kind, id, revision, pare
         return;
       }
       if (deleteDraft && outcome.deleted === true) {
+        notifyDraftsChanged();
         router.replace((afterDelete ?? editorPath) + "?result=deleted", { scroll: false });
         router.refresh();
         return;
       }
       if (openRecordAt && typeof outcome.id === "string") {
+        notifyDraftsChanged();
         router.push(openRecordAt + "/" + encodeURIComponent(outcome.id));
         return;
       }
@@ -112,7 +116,11 @@ export function DraftForm({ area, endpoint, returnPath, kind, id, revision, pare
       } else if (!effectiveId) {
         form.reset();
       }
-      setResult({ code: "saved", message: "Draft saved." });
+      setResult({
+        code: "saved",
+        message: "Draft saved successfully. This change is not live on your website yet. Go to Publishing to review and publish your pending changes.",
+      });
+      notifyDraftsChanged();
       router.refresh();
     } catch {
       setResult({ code: "unavailable", message: messages.unavailable });
@@ -138,9 +146,9 @@ export function DraftForm({ area, endpoint, returnPath, kind, id, revision, pare
       </fieldset>
       <div className={styles.actions}>
         <button className={styles.button} data-danger={deleteDraft || undefined} type="submit" disabled={pending}>{pending ? (deleteDraft ? "Deleting…" : "Saving…") : label}</button>
-        {result && (
+        {result && result.code !== "saved" && (
           <div className={styles.feedback}>
-            <p role={result.code === "saved" ? "status" : "alert"} data-outcome={result.code}>{result.message}</p>
+            <p role="alert" data-outcome={result.code}>{result.message}</p>
             {result.code === "conflict" && (
               <button type="button" className={styles.secondary} onClick={() => window.location.reload()}>Reload draft</button>
             )}
@@ -150,6 +158,7 @@ export function DraftForm({ area, endpoint, returnPath, kind, id, revision, pare
           </div>
         )}
       </div>
+      {result && result.code === "saved" && <DraftSavedNotice message={result.message} />}
     </form>
   );
 }

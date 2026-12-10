@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { MediaChoice } from "@/lib/cms/media-choices";
+import { notifyDraftsChanged } from "@/lib/cms/publish-awareness";
+import { DraftSavedNotice } from "../DraftSavedNotice";
 import { MediaPicker } from "../media/MediaPicker";
 import styles from "./editor.module.css";
 
@@ -105,9 +107,10 @@ export function HeroMediaPanel({
         tone: "saved",
         text:
           mode === "video"
-            ? "Hero video draft saved. Go to Publishing to make it live on the homepage."
-            : "Hero image draft saved. Go to Publishing to make it live on the homepage.",
+            ? "Hero video draft saved successfully. This change is not live on your website yet. Go to Publishing to review and publish your pending changes."
+            : "Hero image draft saved successfully. This change is not live on your website yet. Go to Publishing to review and publish your pending changes.",
       });
+      notifyDraftsChanged();
       router.refresh();
     } catch {
       setFeedback({ tone: "error", text: "Network error while saving hero media draft." });
@@ -118,7 +121,7 @@ export function HeroMediaPanel({
   }
 
   return (
-    <section className={styles.card} aria-labelledby="hero-media-heading">
+    <section id="hero-media" className={styles.card} aria-labelledby="hero-media-heading">
       <div className={styles.sectionTop}>
         <div>
           <h2 id="hero-media-heading">Hero Media</h2>
@@ -220,17 +223,13 @@ export function HeroMediaPanel({
               />
             </svg>
           </Link>
-          {feedback && (
+          {feedback && feedback.tone === "error" && (
             <div className={styles.feedback}>
-              <p
-                role={feedback.tone === "error" ? "alert" : "status"}
-                data-outcome={feedback.tone === "saved" ? "saved" : undefined}
-              >
-                {feedback.text}
-              </p>
+              <p role="alert">{feedback.text}</p>
             </div>
           )}
         </div>
+        {feedback && feedback.tone === "saved" && <DraftSavedNotice message={feedback.text} />}
       </form>
     </section>
   );

@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { DraftSavedNotice } from "./DraftSavedNotice";
+import { notifyDraftsChanged } from "@/lib/cms/publish-awareness";
 import styles from "./content/editor.module.css";
 
 export function CatalogueLifecycleActions({
@@ -60,8 +62,9 @@ export function CatalogueLifecycleActions({
       setDialog(null);
       setFeedback({
         tone: "success",
-        text: `Unpublish draft saved for "${itemName}". Publish on the Publishing page to hide it from the live website.`,
+        text: `Pending removal draft saved for "${itemName}". It stays live on your website until you publish on the Publishing page.`,
       });
+      notifyDraftsChanged();
       router.refresh();
     } catch {
       setFeedback({ tone: "error", text: "Could not save unpublish draft. Check your connection and try again." });
@@ -98,6 +101,7 @@ export function CatalogueLifecycleActions({
       }
       setDialog(null);
       setFeedback({ tone: "success", text: `Draft "${itemName}" deleted.` });
+      notifyDraftsChanged();
       router.refresh();
     } catch {
       setFeedback({ tone: "error", text: "Could not delete draft. Check your connection and try again." });
@@ -111,11 +115,12 @@ export function CatalogueLifecycleActions({
 
   return (
     <div style={{ display: "grid", gap: "0.65rem", marginTop: "0.75rem", paddingTop: "0.75rem", borderTop: "1px solid var(--line)" }}>
-      {feedback && (
-        <p className={styles.empty} role={feedback.tone === "error" ? "alert" : "status"}>
+      {feedback && feedback.tone === "error" && (
+        <p className={styles.empty} role="alert">
           {feedback.text}
         </p>
       )}
+      {feedback && feedback.tone === "success" && <DraftSavedNotice message={feedback.text} />}
       <div className={styles.actions}>
         {canUnpublish && (
           <button
@@ -239,11 +244,12 @@ export function RestoreOriginalDirectorsButton({
           {busy ? "Restoring original directors…" : "Restore original directors"}
         </button>
       </div>
-      {feedback && (
-        <p className={styles.empty} role={feedback.tone === "error" ? "alert" : "status"}>
+      {feedback && feedback.tone === "error" && (
+        <p className={styles.empty} role="alert">
           {feedback.text}
         </p>
       )}
+      {feedback && feedback.tone === "success" && <DraftSavedNotice message={feedback.text} />}
     </div>
   );
 }

@@ -1,62 +1,126 @@
 .rc-cms-root {
+  /* ==========================================================================
+     Royal Castellane Holidays — Premium SaaS Content Workspace Design System
+     Strictly isolated to .rc-cms-root (zero leakage to public website)
+     Typography: Manrope (Headings) + DM Sans (Body & UI)
+     Foundation: #5B634F Olive | #FFD69F Champagne Gold | #FFFFFF White
+     Workspace Accents: Deep Navy, Sapphire Blue, Muted Lavender, Terracotta, Sand
+     ========================================================================== */
+
+  /* Royal Castellane Brand Core (also preserves exact original sidebar tokens) */
   --rc-olive: #5b634f;
   --rc-olive-hover: #484f40;
   --rc-olive-soft: #eff1ea;
   --rc-sidebar: #30362b;
   --rc-sidebar-deep: #252b23;
   --rc-gold: #ffd69f;
-  --rc-gold-soft: #ffedcf;
-  --rc-gold-subtle: #fcf5e8;
-  --rc-brand-ink: #24291f;
-  --rc-paper: #f6f5f0;
-  --rc-paper-alt: #e6e8df;
+  --rc-gold-hover: #f5c37e;
+  --rc-gold-soft: #fff2dc;
+  --rc-gold-subtle: #fffaf0;
+
+  /* Rich SaaS Workspace Surfaces & Ink */
+  --rc-paper: #f6f5f2;
+  --rc-paper-alt: #eceae4;
   --rc-surface: #ffffff;
-  --rc-ink: #24291f;
-  --rc-ink-soft: #353f31;
-  --rc-muted: #56604e;
-  --rc-line: #dce0d4;
-  --rc-line-subtle: #ebede5;
-  --rc-danger: #9b2c2c;
-  --rc-danger-bg: #fdf2f2;
-  --rc-success: #2f522b;
-  --rc-success-bg: #e6efe1;
+  --rc-surface-subtle: #faf9f6;
 
-  --rc-font-sans: var(--rc-font-sans-loaded), "Inter", system-ui, -apple-system, sans-serif;
+  --rc-brand-ink: #1e241b;
+  --rc-ink: #18202c;
+  --rc-ink-soft: #334155;
+  --rc-muted: #5a6578;
+  --rc-line: #e2e4ea;
+  --rc-line-strong: #cbd2dc;
+  --rc-line-subtle: #eff1f5;
 
-  /* Typography roles (Inter throughout CMS) */
-  --rc-text-page-title: 700 clamp(1.65rem, 2.6vw, 2.15rem) / 1.15 var(--rc-font-sans);
-  --rc-text-welcome-title: 700 clamp(1.65rem, 2.7vw, 2.25rem) / 1.14 var(--rc-font-sans);
-  --rc-text-section-title: 600 clamp(1.1rem, 1.5vw, 1.25rem) / 1.28 var(--rc-font-sans);
-  --rc-text-card-title: 600 0.9375rem / 1.35 var(--rc-font-sans);
-  --rc-text-body: 400 0.9375rem / 1.55 var(--rc-font-sans);
+  /* Primary Action — Deep Navy (NOT green) */
+  --rc-primary: #1e293b;
+  --rc-primary-hover: #0f172a;
+  --rc-primary-active: #090e1a;
+
+  /* Publish Action — Champagne Gold with Deep Ink Contrast */
+  --rc-publish: #ffd69f;
+  --rc-publish-hover: #f5c175;
+  --rc-publish-border: #dfa85c;
+  --rc-publish-ink: #1e241b;
+  --rc-publish-bg: #eefaf6;
+  --rc-publish-badge-border: #a7e3cf;
+  --rc-publish-badge-ink: #0f6853;
+
+  /* Category & Action Accents */
+  --rc-blue: #2563eb;
+  --rc-blue-hover: #1d4ed8;
+  --rc-blue-bg: #eff6ff;
+  --rc-blue-border: #bfdbfe;
+  --rc-blue-ink: #1e40af;
+
+  --rc-lavender: #6d28d9;
+  --rc-lavender-hover: #5b21b6;
+  --rc-lavender-bg: #f5f3ff;
+  --rc-lavender-border: #ddd6fe;
+  --rc-lavender-ink: #5b21b6;
+
+  --rc-terracotta: #c2410c;
+  --rc-terracotta-hover: #9a3412;
+  --rc-terracotta-bg: #fff5f0;
+  --rc-terracotta-border: #fed7aa;
+  --rc-terracotta-ink: #9a3412;
+
+  --rc-sand-bg: #fffbf2;
+  --rc-sand-border: #f0d7a8;
+  --rc-sand-ink: #7a4c0f;
+
+  --rc-teal-bg: #f0fdfa;
+  --rc-teal-border: #99f6e4;
+  --rc-teal-ink: #0f766e;
+
+  --rc-danger: #c0392b;
+  --rc-danger-hover: #9e2b20;
+  --rc-danger-bg: #fef2f2;
+  --rc-danger-border: #fecaca;
+
+  --rc-success: #0f766e;
+  --rc-success-bg: #f0fdfa;
+  --rc-warning: #92400e;
+  --rc-warning-bg: #fffbeb;
+  --rc-warning-border: #fde68a;
+
+  /* Typography — Manrope (Headings) + DM Sans (Body & UI) */
+  --rc-font-sans: var(--rc-font-sans-loaded), "DM Sans", system-ui, -apple-system, sans-serif;
+  --rc-font-display: var(--rc-font-display-loaded), "Manrope", system-ui, -apple-system, sans-serif;
+
+  --rc-text-page-title: 800 clamp(1.75rem, 2.7vw, 2.25rem) / 1.15 var(--rc-font-display);
+  --rc-text-welcome-title: 800 clamp(1.85rem, 2.9vw, 2.4rem) / 1.12 var(--rc-font-display);
+  --rc-text-section-title: 700 clamp(1.15rem, 1.6vw, 1.35rem) / 1.25 var(--rc-font-display);
+  --rc-text-card-title: 700 1rem / 1.35 var(--rc-font-display);
+  --rc-text-body: 400 0.9375rem / 1.6 var(--rc-font-sans);
   --rc-text-meta: 400 0.8125rem / 1.45 var(--rc-font-sans);
-  --rc-text-label: 500 0.8125rem / 1.35 var(--rc-font-sans);
-  --rc-text-stat: 700 1.6rem / 1.15 var(--rc-font-sans);
+  --rc-text-label: 600 0.8125rem / 1.35 var(--rc-font-sans);
+  --rc-text-eyebrow: 700 0.72rem / 1.2 var(--rc-font-sans);
+  --rc-text-stat: 800 1.9rem / 1.1 var(--rc-font-display);
 
-  --rc-space-1: 0.25rem;
-  --rc-space-2: 0.5rem;
-  --rc-space-3: 0.75rem;
-  --rc-space-4: 1rem;
-  --rc-space-5: 1.5rem;
-  --rc-space-6: 2rem;
-
-  --rc-radius-sm: 0.45rem;
-  --rc-radius-md: 0.75rem;
-  --rc-radius-lg: 1rem;
+  /* Spacing & Geometry */
+  --rc-radius-xs: 0.4rem;
+  --rc-radius-sm: 0.6rem;
+  --rc-radius-md: 0.9rem;
+  --rc-radius-lg: 1.15rem;
+  --rc-radius-xl: 1.4rem;
   --rc-radius-pill: 999px;
 
-  --rc-shadow-card: 0 1px 2px rgb(36 41 31 / 4%), 0 6px 20px -10px rgb(36 41 31 / 7%);
-  --rc-shadow-card-hover: 0 2px 6px rgb(36 41 31 / 6%), 0 12px 28px -12px rgb(36 41 31 / 11%);
-  --rc-shadow-elevated: 0 18px 40px -16px rgb(36 41 31 / 20%);
+  /* Elevation */
+  --rc-shadow-xs: 0 1px 2px rgb(15 23 42 / 4%);
+  --rc-shadow-card: 0 1px 3px rgb(15 23 42 / 4%), 0 8px 24px -14px rgb(15 23 42 / 9%);
+  --rc-shadow-card-hover: 0 6px 16px -4px rgb(15 23 42 / 8%), 0 16px 32px -16px rgb(15 23 42 / 14%);
+  --rc-shadow-elevated: 0 24px 54px -16px rgb(15 23 42 / 24%);
+
+  --rc-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   margin: 0;
   min-height: 100dvh;
   background: var(--rc-paper);
   color: var(--rc-ink);
   font-family: var(--rc-font-sans);
-  font-size: 1rem;
-  line-height: 1.5;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-size: 0.9375rem;
+  line-height: 1.58;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -73,11 +137,11 @@
 }
 
 .rc-cms-root :where(a, button, input, select, textarea, summary):focus-visible {
-  outline: 2px solid var(--rc-olive);
-  outline-offset: 3px;
+  outline: 2px solid var(--rc-blue);
+  outline-offset: 2px;
 }
 
-.rc-cms-root :where(button) {
+.rc-cms-root :where(button, input, select, textarea) {
   font-family: inherit;
 }
 
