@@ -98,6 +98,8 @@ const specs = {
     page_key: required(oneOf("home", "about", "contact", "blog", "footer", "drawer")),
     title: required(title),
     hero_media_id: uuid,
+    hero_video_media_id: uuid,
+    hero_video_enabled: boolean,
     seo_title: title,
     seo_description: line,
     canonical_url: canonical,

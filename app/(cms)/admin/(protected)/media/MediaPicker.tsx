@@ -11,14 +11,18 @@ export function MediaPicker({
   defaultValue,
   required,
   options,
+  mediaKind = "image",
   "aria-describedby": describedBy,
 }: {
   name: string;
   defaultValue: string;
   required?: boolean;
   options: readonly MediaChoice[];
+  mediaKind?: "image" | "video";
   "aria-describedby"?: string;
 }) {
+  const isVideoPicker = mediaKind === "video";
+  const mediaNoun = isVideoPicker ? "video" : "image";
   const headingId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -121,23 +125,36 @@ export function MediaPicker({
       <div className={styles.pickerControl}>
         {selected?.preview ? (
           <div className={styles.pickerPreview}>
-            <img
-              src={selected.preview}
-              alt=""
-              style={selectedPos ? { objectPosition: selectedPos } : undefined}
-              referrerPolicy="no-referrer"
-            />
+            {selected.resourceType === "video" || isVideoPicker ? (
+              <video
+                src={selected.preview}
+                muted
+                loop
+                playsInline
+                controls
+                preload="metadata"
+                style={{ width: "8.5rem", height: "4.75rem", objectFit: "cover", borderRadius: "0.45rem", background: "#24291f" }}
+              />
+            ) : (
+              <img
+                src={selected.preview}
+                alt=""
+                style={selectedPos ? { objectPosition: selectedPos } : undefined}
+                referrerPolicy="no-referrer"
+              />
+            )}
             <div className={styles.pickerMeta}>
               <strong>{selected.alt || selected.label}</strong>
               <small>
                 {selected.state ? `${selected.state === "published" ? "Published" : "Draft"}` : "Selected"}
+                {selected.format ? ` · ${selected.format.toUpperCase()}` : ""}
                 {selected.width && selected.height ? ` · ${selected.width}×${selected.height}` : ""}
               </small>
             </div>
           </div>
         ) : (
           <span className={styles.pickerMeta}>
-            <small>{current ? "Existing media reference" : "No image selected"}</small>
+            <small>{current ? "Existing media reference" : `No ${mediaNoun} selected`}</small>
           </span>
         )}
 
@@ -149,7 +166,7 @@ export function MediaPicker({
             onClick={openModal}
             data-media-picker-trigger={name}
           >
-            {current ? "Change image" : "Choose image"}
+            {current ? `Change ${mediaNoun}` : `Choose ${mediaNoun}`}
           </button>
           {!required && current && (
             <button
@@ -178,7 +195,7 @@ export function MediaPicker({
             aria-labelledby={headingId}
           >
             <div className={styles.modalHeader}>
-              <h3 id={headingId}>Select image</h3>
+              <h3 id={headingId}>Select {mediaNoun}</h3>
               <div className={styles.pickerActions}>
                 <button
                   type="button"
@@ -210,10 +227,19 @@ export function MediaPicker({
                     Format
                     <select value={formatFilter} onChange={(e) => setFormatFilter(e.target.value)}>
                       <option value="">All formats</option>
-                      <option value="jpg">JPEG</option>
-                      <option value="png">PNG</option>
-                      <option value="webp">WebP</option>
-                      <option value="other">Other</option>
+                      {isVideoPicker ? (
+                        <>
+                          <option value="mp4">MP4</option>
+                          <option value="webm">WebM</option>
+                        </>
+                      ) : (
+                        <>
+                          <option value="jpg">JPEG</option>
+                          <option value="png">PNG</option>
+                          <option value="webp">WebP</option>
+                          <option value="other">Other</option>
+                        </>
+                      )}
                     </select>
                   </label>
                   <label>
@@ -259,12 +285,22 @@ export function MediaPicker({
                               onClick={() => setDraftSelection(choice.value)}
                             >
                               {choice.preview ? (
-                                <img
-                                  src={choice.preview}
-                                  alt=""
-                                  style={pos ? { objectPosition: pos } : undefined}
-                                  referrerPolicy="no-referrer"
-                                />
+                                choice.resourceType === "video" || isVideoPicker ? (
+                                  <video
+                                    src={choice.preview}
+                                    muted
+                                    playsInline
+                                    preload="metadata"
+                                    style={{ width: "100%", aspectRatio: "16 / 10", objectFit: "cover", background: "#24291f" }}
+                                  />
+                                ) : (
+                                  <img
+                                    src={choice.preview}
+                                    alt=""
+                                    style={pos ? { objectPosition: pos } : undefined}
+                                    referrerPolicy="no-referrer"
+                                  />
+                                )
                               ) : (
                                 <span className={styles.tileEmpty}>No preview</span>
                               )}
@@ -317,20 +353,24 @@ export function MediaPicker({
               <>
                 <div className={styles.modalBody}>
                   <p id={`${headingId}-limits`} className={editor.description}>
-                    Upload a new JPEG, PNG, or WebP image (up to 4 MiB). It will be saved as a CMS draft and selected automatically.
+                    {isVideoPicker
+                      ? "Upload a new MP4 or WebM video (up to 25 MiB). It will be saved as a CMS draft and selected automatically."
+                      : "Upload a new JPEG, PNG, or WebP image (up to 4 MiB). It will be saved as a CMS draft and selected automatically."}
                   </p>
                   <UploadForm
+                    acceptKind={isVideoPicker ? "video" : "image"}
                     limitsId={`${headingId}-limits`}
-                    onUploaded={({ id, alt, url, filename, width, height, format }) => {
+                    onUploaded={({ id, alt, url, filename, width, height, format, resourceType }) => {
                       setUploadedChoices((prev) => [
                         {
                           value: id,
-                          label: `${alt || filename || "Uploaded image"} (draft)`,
+                          label: `${alt || filename || `Uploaded ${mediaNoun}`} (draft)`,
                           alt,
                           preview: url,
                           width,
                           height,
                           format,
+                          resourceType,
                           state: "draft",
                         },
                         ...prev,

@@ -37,6 +37,8 @@ export default async function Home() {
 		ctaLabel={heroContent.ctaLabel}
 		ctaHref={heroContent.ctaHref}
 		poster={heroContent.poster}
+		videoSources={heroContent.videoSources}
+		videoEnabled={heroContent.videoEnabled}
 		rating={heroContent.rating}
 		reviewCount={heroContent.reviewCount}
 	/>

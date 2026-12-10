@@ -501,6 +501,28 @@ export async function getPublicSiteLayoutView(snapshotOverride?: SnapshotPayload
   };
 }
 
+function resolveHeroVideoSources(
+  record: PublicSnapshotRecord<"media"> | undefined,
+): readonly Readonly<{ src: string; type: string }>[] {
+  if (!record || typeof record.url !== "string") return [];
+  const clean = record.url.split("?")[0]?.toLowerCase() ?? "";
+  const isCloudinaryVideo =
+    /^https:\/\/res\.cloudinary\.com\/[a-z0-9_-]+\/video\/upload\//i.test(record.url);
+  if (isCloudinaryVideo) {
+    // Deliver adaptive-quality WebM + H.264 MP4 from Cloudinary without extra uploads
+    const baseNoExt = record.url.replace(/\.(mp4|webm)$/i, "");
+    const webmSrc = baseNoExt.replace("/video/upload/", "/video/upload/q_auto,vc_auto,w_1920,c_limit/") + ".webm";
+    const mp4Src = baseNoExt.replace("/video/upload/", "/video/upload/q_auto,vc_h264,w_1920,c_limit/") + ".mp4";
+    return [
+      { src: webmSrc, type: "video/webm" },
+      { src: mp4Src, type: "video/mp4" },
+    ];
+  }
+  if (clean.endsWith(".webm")) return [{ src: record.url, type: "video/webm" }];
+  if (clean.endsWith(".mp4")) return [{ src: record.url, type: "video/mp4" }];
+  return [];
+}
+
 export async function getPublicHomeView(snapshotOverride?: SnapshotPayload | null) {
   const snapshot =
     snapshotOverride !== undefined ? snapshotOverride : (await getRequestPublicSnapshot()).snapshot;
@@ -514,6 +536,8 @@ export async function getPublicHomeView(snapshotOverride?: SnapshotPayload | nul
         ctaLabel: homeContent.hero.cta.label,
         ctaHref: homeContent.hero.cta.href,
         poster: homepageHeroVideo.poster,
+        videoSources: homepageHeroVideo.sources,
+        videoEnabled: homepageHeroVideo.sources.length > 0,
         rating: agency.googleBusinessProfile.rating,
         reviewCount: agency.googleBusinessProfile.reviewCount,
       },
@@ -572,6 +596,18 @@ export async function getPublicHomeView(snapshotOverride?: SnapshotPayload | nul
     homePage && typeof homePage.hero_media_id === "string"
       ? toMediaImage(mediaMap.get(homePage.hero_media_id))?.src
       : undefined;
+
+  const heroVideoEnabled =
+    homePage && typeof homePage.hero_video_enabled === "boolean"
+      ? homePage.hero_video_enabled
+      : false;
+  const heroVideoRecord =
+    heroVideoEnabled && homePage && typeof homePage.hero_video_media_id === "string"
+      ? mediaMap.get(homePage.hero_video_media_id)
+      : undefined;
+  const heroVideoSources = heroVideoEnabled
+    ? resolveHeroVideoSources(heroVideoRecord)
+    : [];
 
   const home = {
     ...homeContent,
@@ -696,6 +732,8 @@ export async function getPublicHomeView(snapshotOverride?: SnapshotPayload | nul
       ctaLabel: heroSec && typeof heroSec.cta_label === "string" ? heroSec.cta_label : homeContent.hero.cta.label,
       ctaHref: heroSec && typeof heroSec.cta_href === "string" ? heroSec.cta_href : homeContent.hero.cta.href,
       poster: heroPoster ?? homepageHeroVideo.poster,
+      videoSources: heroVideoSources.length > 0 ? heroVideoSources : homepageHeroVideo.sources,
+      videoEnabled: heroVideoSources.length > 0 || homepageHeroVideo.sources.length > 0,
       rating: settingsInfo?.rating ?? agency.googleBusinessProfile.rating,
       reviewCount: settingsInfo?.count ?? agency.googleBusinessProfile.reviewCount,
     },

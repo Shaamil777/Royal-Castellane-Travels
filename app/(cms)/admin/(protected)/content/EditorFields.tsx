@@ -14,7 +14,14 @@ export function EditorFields({ fields, row, prefix, position, positionOptions }:
   return (
     <div className={styles.fields}>
       {fields.map((field) => {
-        const fallback = field.key === "visible" ? true : (field.key === "is_primary" || field.key === "featured") ? false : field.key === "position" ? (position ?? 10) : "";
+        const fallback =
+          field.key === "visible"
+            ? true
+            : field.key === "is_primary" || field.key === "featured" || field.key === "hero_video_enabled"
+              ? false
+              : field.key === "position"
+                ? (position ?? 10)
+                : "";
         const saved = field.key === "position" && position !== undefined ? position : data[field.key];
         const value = field.type === "list-items" && Array.isArray(saved) ? saved.join("\n") : String(saved ?? fallback);
         const multiline = field.type === "textarea" || field.type === "list-items";
@@ -26,7 +33,7 @@ export function EditorFields({ fields, row, prefix, position, positionOptions }:
           return (
             <div className={styles.wide} key={field.key}>
               <span>{field.label}{field.required && <span className={styles.required}> Required</span>}</span>
-              <MediaPicker {...common} options={field.options ?? []} />
+              <MediaPicker {...common} options={field.options ?? []} mediaKind={field.mediaKind} />
               {field.hint && <small id={hint}>{field.hint}</small>}
             </div>
           );

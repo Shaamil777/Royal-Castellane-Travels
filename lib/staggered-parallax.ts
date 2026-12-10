@@ -52,13 +52,15 @@ export function initStaggeredParallax(
       destAmp: number;
       aboutBack: number;
       aboutFront: number;
+      aboutBackDriftPx: number;
       aboutFrontDriftPx: number;
       galleryAmp: number;
+      galleryDriftPx: number;
       scrub: number;
     },
   ) => {
     mm.add(query, () => {
-      // A. Homepage Destinations — one-time staggered card entrance (outer card) + pronounced inner-image parallax
+      // A. Homepage Destinations — one-time staggered card entrance (outer card) + intense staggered inner-image parallax
       const destSection = document.getElementById("destinations");
       if (destSection) {
         const cards = Array.from(destSection.querySelectorAll<HTMLElement>(".destination-single-box"));
@@ -85,14 +87,14 @@ export function initStaggeredParallax(
         const layers = Array.from(
           destSection.querySelectorAll<HTMLElement>('[data-parallax-group="destination"]'),
         );
-        const multipliers = [1.05, 0.78, 1.15, 0.84];
+        const multipliers = [1.08, 0.76, 1.16, 0.84, 1.0];
         layers.forEach((layer, idx) => {
           const parsed = Number(layer.dataset.parallaxIndex);
           const slot = Number.isFinite(parsed) ? parsed : idx;
           const mult = multipliers[slot % multipliers.length];
           const amp = Number((cfg.destAmp * mult).toFixed(2));
           // Opposing/staggered phase so adjacent cards glide at visibly different speeds & directions
-          const dir = slot % 2 === 0 ? 1 : -0.92;
+          const dir = slot % 2 === 0 ? 1 : -0.94;
           const fromY = Number((-amp * dir).toFixed(2));
           const toY = Number((amp * dir).toFixed(2));
           const triggerEl = layer.closest(".destination-single-box") || destSection;
@@ -106,7 +108,7 @@ export function initStaggeredParallax(
                 trigger: triggerEl,
                 start: "top bottom",
                 end: "bottom top",
-                scrub: cfg.scrub,
+                scrub: cfg.scrub + (slot % 3) * 0.05,
                 invalidateOnRefresh: true,
               },
             },
@@ -114,7 +116,7 @@ export function initStaggeredParallax(
         });
       }
 
-      // B. Homepage About Us — strong layered photographic depth (back vs front)
+      // B. Homepage About Us — intense layered photographic depth (opposing back vs front + figure drift)
       const aboutSection = document.querySelector(".about-section-one");
       if (aboutSection) {
         const backLayer = aboutSection.querySelector<HTMLElement>(
@@ -123,6 +125,7 @@ export function initStaggeredParallax(
         const frontLayer = aboutSection.querySelector<HTMLElement>(
           '[data-parallax-group="about"][data-parallax-speed="front"]',
         );
+        const backFigure = aboutSection.querySelector<HTMLElement>(".rc-about-media__back");
         const frontFigure = aboutSection.querySelector<HTMLElement>(".rc-about-media__front");
         if (backLayer) {
           gsap.fromTo(
@@ -158,6 +161,23 @@ export function initStaggeredParallax(
             },
           );
         }
+        if (backFigure && cfg.aboutBackDriftPx > 0) {
+          gsap.fromTo(
+            backFigure,
+            { y: -cfg.aboutBackDriftPx },
+            {
+              y: cfg.aboutBackDriftPx,
+              ease: "none",
+              scrollTrigger: {
+                trigger: aboutSection,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: cfg.scrub + 0.14,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+        }
         if (frontFigure && cfg.aboutFrontDriftPx > 0) {
           gsap.fromTo(
             frontFigure,
@@ -169,7 +189,7 @@ export function initStaggeredParallax(
                 trigger: aboutSection,
                 start: "top bottom",
                 end: "bottom top",
-                scrub: cfg.scrub + 0.08,
+                scrub: cfg.scrub + 0.06,
                 invalidateOnRefresh: true,
               },
             },
@@ -177,90 +197,128 @@ export function initStaggeredParallax(
         }
       }
 
-      // C. Travel Gallery — strong staggered vertical parallax layered over the running marquee
+      // C. Travel Gallery — intense 4-lane staggered vertical parallax layered over the running marquee
       const gallerySection = document.querySelector(".photography-sectoin");
       if (gallerySection) {
         const layers = Array.from(
           gallerySection.querySelectorAll<HTMLElement>('[data-parallax-group="gallery"]'),
         );
-        const evenLayers: HTMLElement[] = [];
-        const oddLayers: HTMLElement[] = [];
+        const laneSpecs = [
+          { mult: 1.08, dir: 1, scrubOffset: 0 },
+          { mult: 0.92, dir: -1, scrubOffset: 0.08 },
+          { mult: 0.78, dir: 1, scrubOffset: 0.14 },
+          { mult: 1.04, dir: -1, scrubOffset: 0.05 },
+        ];
+        const laneGroups: HTMLElement[][] = [[], [], [], []];
+        const evenThumbs: HTMLElement[] = [];
+        const oddThumbs: HTMLElement[] = [];
         layers.forEach((layer, idx) => {
           const parsed = Number(layer.dataset.parallaxIndex);
           const slot = Number.isFinite(parsed) ? parsed : idx;
-          if (slot % 2 === 0) evenLayers.push(layer);
-          else oddLayers.push(layer);
+          laneGroups[slot % laneSpecs.length].push(layer);
+          const thumb = layer.closest<HTMLElement>(".galary-thumb");
+          if (thumb) {
+            if (slot % 2 === 0) evenThumbs.push(thumb);
+            else oddThumbs.push(thumb);
+          }
         });
-        if (evenLayers.length) {
+        laneGroups.forEach((group, laneIdx) => {
+          if (!group.length) return;
+          const spec = laneSpecs[laneIdx];
+          const amp = Number((cfg.galleryAmp * spec.mult).toFixed(2));
           gsap.fromTo(
-            evenLayers,
-            { "--rc-py": `${-cfg.galleryAmp}%` },
+            group,
+            { "--rc-py": `${(-amp * spec.dir).toFixed(2)}%` },
             {
-              "--rc-py": `${cfg.galleryAmp}%`,
+              "--rc-py": `${(amp * spec.dir).toFixed(2)}%`,
               ease: "none",
               scrollTrigger: {
                 trigger: gallerySection,
                 start: "top bottom",
                 end: "bottom top",
-                scrub: cfg.scrub,
+                scrub: cfg.scrub + spec.scrubOffset,
                 invalidateOnRefresh: true,
               },
             },
           );
-        }
-        if (oddLayers.length) {
-          const oddAmp = Number((cfg.galleryAmp * 0.85).toFixed(2));
-          gsap.fromTo(
-            oddLayers,
-            { "--rc-py": `${oddAmp}%` },
-            {
-              "--rc-py": `${-oddAmp}%`,
-              ease: "none",
-              scrollTrigger: {
-                trigger: gallerySection,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: cfg.scrub + 0.12,
-                invalidateOnRefresh: true,
+        });
+        if (cfg.galleryDriftPx > 0) {
+          if (evenThumbs.length) {
+            gsap.fromTo(
+              evenThumbs,
+              { y: cfg.galleryDriftPx },
+              {
+                y: -cfg.galleryDriftPx,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: gallerySection,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: cfg.scrub + 0.06,
+                  invalidateOnRefresh: true,
+                },
               },
-            },
-          );
+            );
+          }
+          if (oddThumbs.length) {
+            gsap.fromTo(
+              oddThumbs,
+              { y: -cfg.galleryDriftPx },
+              {
+                y: cfg.galleryDriftPx,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: gallerySection,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: cfg.scrub + 0.12,
+                  invalidateOnRefresh: true,
+                },
+              },
+            );
+          }
         }
       }
     });
   };
 
-  // Responsive vertical amplitudes (safely inside the 18% overscan bleed of scale(1.36))
+  // Calibrated responsive amplitudes inside the overscan bleed (--rc-ps: 1.50 desktop, 1.44 tablet, 1.38 mobile)
   registerVertical("(min-width: 1200px) and (prefers-reduced-motion: no-preference)", {
-    destAmp: 13.5,
-    aboutBack: 13.0,
-    aboutFront: 15.0,
-    aboutFrontDriftPx: 22,
-    galleryAmp: 13.0,
-    scrub: 0.45,
+    destAmp: 20.0,
+    aboutBack: 19.0,
+    aboutFront: 22.0,
+    aboutBackDriftPx: 24,
+    aboutFrontDriftPx: 42,
+    galleryAmp: 20.0,
+    galleryDriftPx: 16,
+    scrub: 0.32,
   });
   registerVertical("(min-width: 768px) and (max-width: 1199px) and (prefers-reduced-motion: no-preference)", {
-    destAmp: 11.5,
-    aboutBack: 11.0,
-    aboutFront: 13.0,
-    aboutFrontDriftPx: 14,
-    galleryAmp: 11.0,
-    scrub: 0.4,
+    destAmp: 16.5,
+    aboutBack: 15.5,
+    aboutFront: 18.0,
+    aboutBackDriftPx: 14,
+    aboutFrontDriftPx: 26,
+    galleryAmp: 16.0,
+    galleryDriftPx: 10,
+    scrub: 0.28,
   });
   registerVertical("(max-width: 767px) and (prefers-reduced-motion: no-preference)", {
-    destAmp: 10.0,
-    aboutBack: 9.0,
-    aboutFront: 11.0,
+    destAmp: 13.5,
+    aboutBack: 12.5,
+    aboutFront: 15.0,
+    aboutBackDriftPx: 0,
     aboutFrontDriftPx: 0,
-    galleryAmp: 9.5,
-    scrub: 0.35,
+    galleryAmp: 13.0,
+    galleryDriftPx: 0,
+    scrub: 0.24,
   });
 
   cleanups.push(() => mm.revert());
 
   // 2. Horizontal swipe parallax on the Destination Swiper (reuses existing Swiper instance)
   if (destinationSwiper && !destinationSwiper.destroyed && destinationSwiper.on && destinationSwiper.off) {
-    const getHorizAmp = () => (window.innerWidth >= 1200 ? 14.0 : window.innerWidth >= 768 ? 12.0 : 11.0);
+    const getHorizAmp = () => (window.innerWidth >= 1200 ? 18.0 : window.innerWidth >= 768 ? 15.0 : 12.5);
 
     const onProgress = () => {
       if (destinationSwiper.destroyed || !destinationSwiper.slides) return;
@@ -311,7 +369,7 @@ export function initStaggeredParallax(
     let pointerId: number | null = null;
 
     const applyGalleryShift = (normDelta: number, durationMs: number) => {
-      const maxAmp = window.innerWidth >= 1200 ? 12.0 : window.innerWidth >= 768 ? 10.5 : 9.5;
+      const maxAmp = window.innerWidth >= 1200 ? 16.0 : window.innerWidth >= 768 ? 13.5 : 11.0;
       for (let i = 0; i < galleryLayers.length; i++) {
         const layer = galleryLayers[i];
         const slot = Number(layer.dataset.parallaxIndex) || i;

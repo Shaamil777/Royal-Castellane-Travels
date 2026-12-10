@@ -5,9 +5,14 @@ import { useEffect, useRef, useState } from 'react';
 import { agency, homepageHeroIntro, homepageHeroVideo } from '@/content/agency';
 import { homeContent } from '@/content/home';
 
+export type HeroVideoSource = Readonly<{ src: string; type: string }>;
+
 /**
- * Homepage hero. Always paints the poster. The video only mounts on wide
- * screens, without reduced motion or data saver, and only if sources exist.
+ * Homepage hero. Always paints the poster image immediately with zero layout shift.
+ * When a published CMS video (or static fallback source) is enabled, plays muted,
+ * looped, and inline across desktop, tablet, and mobile—automatically falling back
+ * to the static poster when prefers-reduced-motion or Data Saver is active or if
+ * video playback fails.
  */
 export default function HeroVideo({
   eyebrow = agency.location,
@@ -15,6 +20,8 @@ export default function HeroVideo({
   ctaLabel = homeContent.hero.cta.label,
   ctaHref = homeContent.hero.cta.href,
   poster: posterOverride,
+  videoSources,
+  videoEnabled,
   rating = agency.googleBusinessProfile.rating,
   reviewCount = agency.googleBusinessProfile.reviewCount,
 }: {
@@ -23,48 +30,87 @@ export default function HeroVideo({
   ctaLabel?: string;
   ctaHref?: string;
   poster?: string;
+  videoSources?: readonly HeroVideoSource[];
+  videoEnabled?: boolean;
   rating?: number;
   reviewCount?: number;
 } = {}) {
-  const { poster: defaultPoster, sources } = homepageHeroVideo;
+  const { poster: defaultPoster, sources: defaultSources } = homepageHeroVideo;
   const poster = posterOverride ?? defaultPoster;
+  const sources = videoSources && videoSources.length > 0 ? videoSources : defaultSources;
+  const enabled = videoEnabled ?? sources.length > 0;
+
   const [playVideo, setPlayVideo] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
   const [paused, setPaused] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    if (sources.length === 0) return;
+    setVideoFailed(false);
+    setVideoReady(false);
+    if (!enabled || sources.length === 0) {
+      setPlayVideo(false);
+      return;
+    }
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const wide = window.matchMedia('(min-width: 768px)');
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-    const update = () => setPlayVideo(wide.matches && !reduce.matches && !saveData);
+    const update = () => {
+      const shouldPlay = !reduce.matches && !saveData;
+      setPlayVideo(shouldPlay);
+      if (!shouldPlay) {
+        setPaused(false);
+      }
+    };
     update();
     reduce.addEventListener('change', update);
-    wide.addEventListener('change', update);
     return () => {
       reduce.removeEventListener('change', update);
-      wide.removeEventListener('change', update);
     };
-  }, [sources.length]);
+  }, [enabled, sources]);
+
+  useEffect(() => {
+    if (!playVideo || videoFailed) return;
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    const attempt = video.play();
+    if (attempt && typeof attempt.catch === 'function') {
+      attempt.catch(() => {
+        // Keep poster visible if browser blocks autoplay
+        setPaused(true);
+      });
+    }
+  }, [playVideo, videoFailed, sources]);
 
   const togglePlayback = () => {
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
-      void video.play();
-      setPaused(false);
+      void video.play().then(
+        () => setPaused(false),
+        () => setPaused(true),
+      );
     } else {
       video.pause();
       setPaused(true);
     }
   };
 
+  const showVideo = playVideo && !videoFailed && sources.length > 0;
+
   return (
-    <section className="rc-hero agency-home-hero" style={{ backgroundImage: `url(${poster})` }}>
-      {playVideo && (
+    <section
+      className="rc-hero agency-home-hero"
+      style={{ backgroundImage: `url(${poster})` }}
+      data-hero-video={showVideo ? (videoReady ? 'playing' : 'loading') : 'poster'}
+    >
+      {showVideo && (
         <video
           ref={videoRef}
           className="rc-hero__video"
+          data-ready={videoReady ? 'true' : 'false'}
           autoPlay
           muted
           loop
@@ -72,6 +118,12 @@ export default function HeroVideo({
           preload="metadata"
           poster={poster}
           aria-hidden="true"
+          onLoadedData={() => setVideoReady(true)}
+          onCanPlay={() => setVideoReady(true)}
+          onError={() => {
+            setVideoFailed(true);
+            setVideoReady(false);
+          }}
         >
           {sources.map((source) => (
             <source key={source.src} src={source.src} type={source.type} />
@@ -99,8 +151,13 @@ export default function HeroVideo({
           Rated {rating.toFixed(1)} on Google · Your Journey, Our Priority
         </p>
       </div>
-      {playVideo && (
-        <button type="button" className="rc-hero__pause" onClick={togglePlayback} aria-label={paused ? 'Play background video' : 'Pause background video'}>
+      {showVideo && (
+        <button
+          type="button"
+          className="rc-hero__pause"
+          onClick={togglePlayback}
+          aria-label={paused ? 'Play background video' : 'Pause background video'}
+        >
           <i className={paused ? 'fa-solid fa-play' : 'fa-solid fa-pause'} aria-hidden="true" />
         </button>
       )}

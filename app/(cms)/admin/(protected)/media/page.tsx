@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { ContentRepository } from "@/lib/cms/content";
 import { uuid } from "@/lib/cms/content-validation";
-import { mediaList, mediaPageSize, mediaPath, mediaUsage, type MediaItem, type MediaUsage } from "@/lib/cms/media";
+import { isVideoMedia, mediaList, mediaPageSize, mediaPath, mediaUsage, type MediaItem, type MediaUsage } from "@/lib/cms/media";
 import { mediaServer } from "@/lib/cms/media-server";
 import { cloudinaryStorage } from "@/lib/cms/media-storage";
 import { requireAdminPage } from "@/lib/cms/server";
@@ -15,13 +15,13 @@ import { UploadForm } from "./UploadForm";
 import styles from "./media.module.css";
 
 type Search = Record<string, string | string[] | undefined>;
-const formats = { jpg: "JPEG", png: "PNG", webp: "WebP", other: "Other existing formats" };
+const formats = { jpg: "JPEG", png: "PNG", webp: "WebP", mp4: "MP4 Video", webm: "WebM Video", other: "Other existing formats" };
 const states = { draft: "Draft", published: "Published" };
 const resources: Record<string, string> = {
   settings: "Website settings", pages: "Website page", section_items: "Section item",
   destinations: "Destination", leaders: "Leadership", articles: "Article", article_blocks: "Article image block",
 };
-const slots: Record<string, string> = { hero_media_id: "Hero", social_media_id: "Social sharing", featured_media_id: "Cover" };
+const slots: Record<string, string> = { hero_media_id: "Hero", hero_video_media_id: "Hero video", social_media_id: "Social sharing", featured_media_id: "Cover" };
 const endpoint = "/api/admin/media";
 
 function formatName(format: string) {
@@ -48,6 +48,7 @@ function Details({ item, references, canEdit, canDelete, configured, serverReady
   const isProfileAsset = isProfilePictureAsset(item, currentAdminAvatarId);
   const isCurrentAdminAvatar = item.id === currentAdminAvatarId;
   const isProtectedFromDelete = item.state !== "draft" || references.length > 0 || isCurrentAdminAvatar;
+  const isVideo = isVideoMedia(item);
   return (
     <section id="media-details" className={editor.card} aria-labelledby="details-heading">
       <div className={styles.detailHeading}>
@@ -56,13 +57,18 @@ function Details({ item, references, canEdit, canDelete, configured, serverReady
           <span className={item.state === "published" ? styles.badgePublished : styles.badgeDraft}>
             {item.state === "published" ? "Published" : "Draft"}
           </span>
+          {isVideo && <span className={styles.badgeProfile}>Video</span>}
           {isProfileAsset && <span className={styles.badgeProfile}>Profile Picture</span>}
         </div>
         <Link href={back} prefetch={false}>Close details</Link>
       </div>
       <div className={styles.detail}>
-        {item.deleting ? <p className={editor.empty} role="status">Deletion is pending. This image cannot be selected for new content.</p> :
-          <img className={styles.full} src={item.url} alt={item.alt} style={objectPosition ? { objectPosition } : undefined} referrerPolicy="no-referrer" />}
+        {item.deleting ? <p className={editor.empty} role="status">Deletion is pending. This asset cannot be selected for new content.</p> :
+          isVideo ? (
+            <video className={styles.full} src={item.url} muted loop playsInline controls preload="metadata" style={{ background: "#24291f" }} />
+          ) : (
+            <img className={styles.full} src={item.url} alt={item.alt} style={objectPosition ? { objectPosition } : undefined} referrerPolicy="no-referrer" />
+          )}
         <div>
           <dl className={styles.metadata}>
             <div><dt>Status</dt><dd>{item.state === "published" ? "Published" : "Draft"}</dd></div>
@@ -99,7 +105,7 @@ function Details({ item, references, canEdit, canDelete, configured, serverReady
           <div className={editor.fields}><label>Alt text<input name="alt" required maxLength={1000} defaultValue={item.alt} /></label></div>
         </DraftForm>
       )}
-      {!item.deleting && (
+      {!item.deleting && !isVideo && (
         <FocalPointEditor
           key={`${item.id}-${item.revision}`}
           id={item.id}
@@ -237,11 +243,16 @@ async function Library({ search, repository, canEdit, canDelete, configured, ser
               serverReady &&
               (item.byte_size === null || configured);
             const hasSameFilenameSibling = (filenameCounts.get(item.filename.toLowerCase()) ?? 0) > 1;
+            const isVideo = isVideoMedia(item);
             return (
               <li key={item.id} className={styles.mediaCard} data-selected={item.id === asset ? "true" : undefined}>
                 <Link href={link(page, item.id)} prefetch={false} className={styles.cardLink} aria-current={item.id === asset ? "true" : undefined}>
                   {item.deleting ? <span className={styles.tileEmpty}>Deletion pending</span> :
-                    <img src={item.url} alt="" loading="lazy" style={tilePos ? { objectPosition: tilePos } : undefined} referrerPolicy="no-referrer" />}
+                    isVideo ? (
+                      <video src={item.url} muted playsInline preload="metadata" style={{ width: "100%", aspectRatio: "16 / 10", objectFit: "cover", background: "#24291f" }} />
+                    ) : (
+                      <img src={item.url} alt="" loading="lazy" style={tilePos ? { objectPosition: tilePos } : undefined} referrerPolicy="no-referrer" />
+                    )}
                   <span className={styles.tileText}>
                     <strong>{item.filename}</strong>
                     <span className={styles.badgeRow}>
@@ -251,6 +262,7 @@ async function Library({ search, repository, canEdit, canDelete, configured, ser
                       <span className={isUsedOrAvatar ? styles.badgeUsed : styles.badgeUnused}>
                         {isUsedOrAvatar ? "In use" : "Unused"}
                       </span>
+                      {isVideo && <span className={styles.badgeProfile}>Video</span>}
                       {isProfileAsset && <span className={styles.badgeProfile}>Profile Picture</span>}
                     </span>
                     <small>{formatName(item.format)} · {item.width}×{item.height} · {formatFileSize(item.byte_size)}</small>
@@ -303,9 +315,9 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
       {search.result === "deleted" && canDelete && <p className={editor.empty} role="status">Draft image deleted.</p>}
       {search.result === "uploaded" && canEdit && <p className={editor.empty} role="status">Draft image uploaded.</p>}
       {canEdit && <section className={editor.card} aria-labelledby="upload-heading">
-        <h2 id="upload-heading">Upload image</h2>
-        <p id="upload-limits" className={editor.description}>JPEG, PNG or WebP. Maximum 4 MiB per image.</p>
-        {configured && serverReady ? <UploadForm /> : <p className={editor.empty} role="status">
+        <h2 id="upload-heading">Upload media</h2>
+        <p id="upload-limits" className={editor.description}>Images: JPEG, PNG or WebP up to 4 MiB. Hero videos: MP4 or WebM up to 25 MiB.</p>
+        {configured && serverReady ? <UploadForm acceptKind="any" /> : <p className={editor.empty} role="status">
           {configured ? "Media server authorization is not configured." : "Image storage is not configured."} Existing images are available to browse.
         </p>}
       </section>}

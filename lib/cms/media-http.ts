@@ -4,14 +4,14 @@ import { checkCmsAccess } from "./access";
 import type { AuthProvider } from "./auth/provider";
 import { ContentError, type ContentRepository } from "./content";
 import { isRevision, uuid } from "./content-validation";
-import { fileLabel, mediaLimit, raster, validateAlt } from "./media-image";
+import { fileLabel, inspectVideo, mediaLimit, raster, validateAlt, videoLimit } from "./media-image";
 import { deleteMedia, mutation } from "./media";
 import type { MediaServer } from "./media-server";
 import type { MediaStorage } from "./media-storage";
 import { checkDurableRateLimit, recordStructuredSecurityAudit } from "./durable-security";
 import { privateJson, readAdminForm, sameOrigin } from "./request-security";
 
-const maxBody = mediaLimit + 65536;
+const maxBody = videoLimit + 65536;
 const status = { invalid: 400, unauthenticated: 401, forbidden: 403, conflict: 409, unavailable: 503 };
 
 async function multipart(request: Request): Promise<FormData | null> {
@@ -90,10 +90,46 @@ export async function writeMedia(
       const alt = validateAlt(form?.get("alt"));
       if (!form || form.getAll("file").length !== 1 || form.getAll("alt").length !== 1 ||
           Array.from(form.keys()).some((key) => key !== "file" && key !== "alt") ||
-          !file || typeof file === "string" || file.size > mediaLimit || !alt) {
+          !file || typeof file === "string" || !alt) {
+        return privateJson({ code: "invalid", message: "Choose a valid image (up to 4 MiB) or video (up to 25 MiB) and enter alt text." }, 400);
+      }
+      const bytes = Buffer.from(await file.arrayBuffer());
+      const looksLikeVideo =
+        file.type === "video/mp4" ||
+        file.type === "video/webm" ||
+        /\.(mp4|webm)$/i.test(file.name);
+
+      if (looksLikeVideo) {
+        if (bytes.length > videoLimit) {
+          return privateJson({ code: "invalid", message: "Choose an MP4 or WebM video up to 25 MiB." }, 400);
+        }
+        const video = inspectVideo(bytes);
+        if (!video) {
+          return privateJson({ code: "invalid", message: "Choose a valid MP4 or WebM video file within the size limits." }, 400);
+        }
+        if (!storage.uploadVideo) {
+          return privateJson({ code: "unavailable", message: "Video storage is not configured." }, 503);
+        }
+        const permit = await server("budget", access.admin.id);
+        if (permit === false) return privateJson({ code: "limited", message: "Upload limit reached. Try again in a few minutes." }, 429);
+        if (typeof permit !== "string" || !uuid(permit)) throw new ContentError("unavailable");
+        const asset = await storage.uploadVideo(video);
+        const filename = fileLabel(file.name);
+        const result = mutation(await server("register", access.admin.id, { permit, values: { ...asset, resource_type: "video", alt, filename } }));
+        void recordStructuredSecurityAudit({
+          eventType: "media_uploaded",
+          actorId: access.admin.id,
+          targetResource: "media",
+          outcome: "success",
+          sourceContext: "admin_media",
+        });
+        return privateJson({ ...result, url: asset.url, format: asset.format, resource_type: "video", width: asset.width, height: asset.height, filename, alt }, 201);
+      }
+
+      if (file.size > mediaLimit) {
         return privateJson({ code: "invalid", message: "Choose an image up to 4 MiB and enter valid alt text." }, 400);
       }
-      const image = raster(Buffer.from(await file.arrayBuffer()));
+      const image = raster(bytes);
       if (!image) return privateJson({ code: "invalid", message: "Choose a valid JPEG, PNG, or WebP image within the size limits." }, 400);
       const permit = await server("budget", access.admin.id);
       if (permit === false) return privateJson({ code: "limited", message: "Upload limit reached. Try again in a few minutes." }, 429);

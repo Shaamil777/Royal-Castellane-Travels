@@ -18,6 +18,7 @@ export type MediaItem = {
   created_at: string;
   filename: string;
   format: string;
+  resource_type?: "image" | "video";
   byte_size: number | null;
   deleting: boolean;
   used: boolean;
@@ -29,6 +30,16 @@ export type MediaItem = {
 
 export type MediaUsage = { record_id: string; resource: string; state: "draft" | "published"; slot: string; label: string };
 export type MediaMutation = { id: string; revision: number; deleted?: boolean };
+
+export function isVideoMedia(item: { format?: string; resource_type?: string; url?: string }): boolean {
+  if (item.resource_type === "video") return true;
+  if (item.format === "mp4" || item.format === "webm") return true;
+  if (typeof item.url === "string") {
+    const clean = item.url.split("?")[0]?.toLowerCase() ?? "";
+    if (clean.endsWith(".mp4") || clean.endsWith(".webm") || clean.includes("/video/upload/")) return true;
+  }
+  return false;
+}
 
 export function previewUrl(url: unknown) {
   if (typeof url !== "string" || url.length > 2048 || /[\s\\<>]/.test(url)) return undefined;

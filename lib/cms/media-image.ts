@@ -1,8 +1,16 @@
 import "server-only";
 
 export const mediaLimit = 4 * 1024 * 1024;
+export const videoLimit = 25 * 1024 * 1024;
 export type ImageFormat = "jpg" | "png" | "webp";
+export type VideoFormat = "mp4" | "webm";
+export type MediaFormat = ImageFormat | VideoFormat;
 export type Raster = { format: ImageFormat; width: number; height: number; bytes: Buffer };
+export type VideoAsset = { format: VideoFormat; bytes: Buffer };
+
+export function isVideoFormat(value: unknown): value is VideoFormat {
+  return value === "mp4" || value === "webm";
+}
 
 export function validateAlt(value: unknown) {
   if (typeof value !== "string" || /[<>\p{Cc}]/u.test(value)) return null;
@@ -80,6 +88,27 @@ export function raster(bytes: Buffer): Raster | null {
     const [width, height] = size;
     if (width < 1 || height < 1 || width > 12000 || height > 12000 || width * height > 40000000) return null;
     return { format, width, height, bytes };
+  }
+  return null;
+}
+
+/**
+ * Validates raw MP4 (ISO BMFF `ftyp` box) or WebM (EBML header) bytes up to `videoLimit`.
+ * Never trusts client MIME headers alone.
+ */
+export function inspectVideo(bytes: Buffer): VideoAsset | null {
+  if (bytes.length < 16 || bytes.length > videoLimit) return null;
+  // MP4 / ISO BMFF: bytes 4..7 === "ftyp" and box size >= 16 and <= bytes.length
+  const boxSize = bytes.readUInt32BE(0);
+  if (boxSize >= 16 && boxSize <= bytes.length && bytes.toString("ascii", 4, 8) === "ftyp") {
+    return { format: "mp4", bytes };
+  }
+  // WebM / Matroska EBML header: 0x1A 0x45 0xDF 0xA3
+  if (bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) {
+    const header = bytes.subarray(0, Math.min(bytes.length, 64));
+    if (header.includes(Buffer.from("webm", "ascii"))) {
+      return { format: "webm", bytes };
+    }
   }
   return null;
 }

@@ -43,11 +43,12 @@ export const placements = [
   { value: "social", label: "Social links" },
 ] as const;
 
-type Choice = { value: string; label: string; preview?: string; alt?: string };
+type Choice = { value: string; label: string; preview?: string; alt?: string; format?: string; resourceType?: "image" | "video" };
 export type EditorField = {
   key: string;
   label: string;
   type?: "textarea" | "number" | "email" | "tel" | "destination" | "select" | "media" | "category" | "date" | "list-items";
+  mediaKind?: "image" | "video";
   required?: boolean;
   maxLength?: number;
   min?: number;
@@ -145,9 +146,45 @@ export function isEditorKind(value: string): value is EditorKind {
   return Object.hasOwn(schemas, value);
 }
 
+const homeHeroVideoFields: readonly EditorField[] = [
+  {
+    key: "hero_video_media_id",
+    label: "Hero background video",
+    type: "media",
+    mediaKind: "video",
+    hint: "Optional muted cinematic MP4 or WebM video for the homepage hero (up to 25 MiB). Falls back to the hero image when disabled, on reduced motion, or if playback fails.",
+  },
+  {
+    key: "hero_video_enabled",
+    label: "Hero video playback",
+    type: "select",
+    options: [
+      { value: "false", label: "Disabled (show static hero image)" },
+      { value: "true", label: "Enabled (play background video)" },
+    ],
+    hint: "Toggle homepage background video playback without removing the saved video asset.",
+  },
+];
+
 export function editorFields(kind: EditorKind, area: EditorArea, creating: boolean): readonly EditorField[] {
   if (kind === "page" && area === "settings") {
     return [title("title", "Page title", true), visibility];
+  }
+  if (kind === "page" && area === "home") {
+    return [
+      title("title", "Page title", true),
+      ...seo,
+      {
+        key: "hero_media_id",
+        label: "Hero poster / fallback image",
+        type: "media",
+        mediaKind: "image",
+        hint: "Main banner background image displayed immediately as the video poster and static fallback when reduced motion is enabled or no video is active.",
+      },
+      ...homeHeroVideoFields,
+      socialImage,
+      visibility,
+    ];
   }
   if (creating && kind === "section") {
     return [{
@@ -211,7 +248,7 @@ export function inputOf(field: EditorField, raw: string, current: unknown) {
   }
   if (field.type === "select") {
     if (!field.options?.some(({ value }) => value === raw)) throw new WebsiteFieldError("Choose a valid " + field.label.toLowerCase() + ".");
-    if (field.key === "visible" || field.key === "is_primary" || field.key === "featured") return raw === "true";
+    if (field.key === "visible" || field.key === "is_primary" || field.key === "featured" || field.key === "hero_video_enabled") return raw === "true";
     return raw;
   }
   if (field.type === "list-items") {

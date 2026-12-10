@@ -1,7 +1,15 @@
 import "server-only";
 
 import { createHash, randomUUID } from "node:crypto";
-import { mediaLimit, type ImageFormat, type Raster } from "./media-image";
+import {
+  isVideoFormat,
+  mediaLimit,
+  videoLimit,
+  type ImageFormat,
+  type Raster,
+  type VideoAsset,
+  type VideoFormat,
+} from "./media-image";
 
 export type StoredImage = {
   asset_id: string;
@@ -12,13 +20,29 @@ export type StoredImage = {
   width: number;
   height: number;
   byte_size: number;
+  resource_type?: "image";
 };
+
+export type StoredVideo = {
+  asset_id: string;
+  public_id: string;
+  cloud_name: string;
+  url: string;
+  format: VideoFormat;
+  width: number;
+  height: number;
+  byte_size: number;
+  resource_type: "video";
+};
+
+export type StoredMedia = StoredImage | StoredVideo;
 
 export type StorageIdentity = Pick<StoredImage, "asset_id" | "public_id" | "cloud_name" | "url">;
 export interface MediaStorage {
   readonly account: string;
   upload(image: Raster): Promise<StoredImage>;
-  retrieve(id: string): Promise<StoredImage | null>;
+  uploadVideo?(video: VideoAsset): Promise<StoredVideo>;
+  retrieve(id: string): Promise<StoredMedia | null>;
   remove(asset: StorageIdentity): Promise<void>;
 }
 
@@ -37,24 +61,43 @@ export function cloudinaryStorage(env: NodeJS.ProcessEnv = process.env, fetcher:
   const base = "https://api.cloudinary.com/v1_1/" + cloud;
   const adminHeaders = { Authorization: "Basic " + Buffer.from(key + ":" + secret).toString("base64") };
 
-  function metadata(value: unknown, expectedPublicId?: string): StoredImage {
+  function metadata(value: unknown, expectedPublicId?: string, expectedResourceType?: "image" | "video"): StoredMedia {
     if (!value || typeof value !== "object") throw providerFailure();
     const data = value as Record<string, unknown>;
     const { asset_id, asset_folder, public_id, resource_type, secure_url, version, format, width, height, bytes } = data;
+    const isVideo = resource_type === "video";
+    const isImage = resource_type === "image";
+    if (!isImage && !isVideo) throw providerFailure();
+    if (expectedResourceType && resource_type !== expectedResourceType) throw providerFailure();
+    const maxBytes = isVideo ? videoLimit : mediaLimit;
+    const formatOk = isVideo ? isVideoFormat(format) : isFormat(format);
     if (typeof asset_id !== "string" || !assetId.test(asset_id) || typeof public_id !== "string" || !publicId.test(public_id) ||
         (expectedPublicId !== undefined && (asset_folder !== assetFolder || public_id !== expectedPublicId)) ||
-        resource_type !== "image" || data.type !== "upload" || !isFormat(format) || typeof version !== "number" ||
+        data.type !== "upload" || !formatOk || typeof version !== "number" ||
         !Number.isSafeInteger(version) || version <= 0 || !dimensions(width) || !dimensions(height) || width * height > 40000000 ||
-        typeof bytes !== "number" || !Number.isInteger(bytes) || bytes <= 0 || bytes > mediaLimit ||
-        secure_url !== "https://res.cloudinary.com/" + cloud + "/image/upload/v" + version + "/" + public_id + "." + format) {
+        typeof bytes !== "number" || !Number.isInteger(bytes) || bytes <= 0 || bytes > maxBytes ||
+        secure_url !== "https://res.cloudinary.com/" + cloud + "/" + resource_type + "/upload/v" + version + "/" + public_id + "." + format) {
       throw providerFailure();
     }
-    return { asset_id, public_id, cloud_name: cloud!, url: secure_url, format, width, height, byte_size: bytes };
+    if (isVideo) {
+      return {
+        asset_id,
+        public_id,
+        cloud_name: cloud!,
+        url: secure_url,
+        format: format as VideoFormat,
+        width,
+        height,
+        byte_size: bytes,
+        resource_type: "video",
+      };
+    }
+    return { asset_id, public_id, cloud_name: cloud!, url: secure_url, format: format as ImageFormat, width, height, byte_size: bytes };
   }
 
-  async function request(path: string, init: RequestInit, allowMissing = false) {
+  async function request(path: string, init: RequestInit, allowMissing = false, timeoutMs = 20000) {
     try {
-      const response = await fetcher(base + path, { ...init, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(20000) });
+      const response = await fetcher(base + path, { ...init, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(timeoutMs) });
       if (allowMissing && response.status === 404) return null;
       if (!response.ok) throw providerFailure();
       return await response.json();
@@ -89,9 +132,20 @@ export function cloudinaryStorage(env: NodeJS.ProcessEnv = process.env, fetcher:
         form.set(name, value);
       }
       form.set("file", new Blob([Uint8Array.from(image.bytes)], { type: "image/" + (image.format === "jpg" ? "jpeg" : image.format) }), "upload." + image.format);
-      const asset = metadata(await request("/image/upload", { method: "POST", body: form }), id);
+      const asset = metadata(await request("/image/upload", { method: "POST", body: form }), id, "image") as StoredImage;
       if (asset.format !== image.format || asset.width !== image.width || asset.height !== image.height ||
           asset.byte_size !== image.bytes.length) throw providerFailure();
+      return asset;
+    },
+    async uploadVideo(video) {
+      const id = assetFolder + "/" + randomUUID();
+      const form = new FormData();
+      for (const [name, value] of Object.entries(signed({ public_id: id, asset_folder: assetFolder, overwrite: "false" }))) {
+        form.set(name, value);
+      }
+      form.set("file", new Blob([Uint8Array.from(video.bytes)], { type: "video/" + video.format }), "upload." + video.format);
+      const asset = metadata(await request("/video/upload", { method: "POST", body: form }, false, 60000), id, "video") as StoredVideo;
+      if (asset.format !== video.format) throw providerFailure();
       return asset;
     },
     retrieve,
