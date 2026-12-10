@@ -1,0 +1,8 @@
+{
+  "version": "3.5.0",
+  "platform": "windows-x64",
+  "archive": "supabase_3.5.0_windows_amd64.zip",
+  "sha256": "a02d6d50ebf7462fe6bf5b2e9c602e573ac4a3d98f7c86a2eb4177544b23f284",
+  "release": "https://github.com/supabase/cli/releases/tag/v3.5.0",
+  "note": "Keep downloaded archives and binaries outside the repository."
+}

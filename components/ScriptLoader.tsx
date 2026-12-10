@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import { initStaggeredParallax } from '@/lib/staggered-parallax';
 
 const scripts = [
   '/assets/js/jquery.js',
@@ -32,6 +33,7 @@ export default function ScriptLoader() {
   useEffect(() => {
     let isCancelled = false;
     let cleanupTestimonialScroll: (() => void) | undefined;
+    let cleanupParallax: (() => void) | undefined;
 
     const loadSequential = async () => {
       for (const src of scripts) {
@@ -54,47 +56,59 @@ export default function ScriptLoader() {
       if (typeof window !== 'undefined') {
         const w = window as any;
 
-        // Reinitialise the destination carousel on every navigation to a page
-        // that contains it. The script-tag guard above means main.js is only
-        // evaluated once (first visit), so its one-time Swiper constructor call
-        // leaves the carousel broken on subsequent client-side navigations.
-        // We destroy the stale instance (if any) and create a fresh one here.
-        const swiperEl = document.querySelector('.destination__swiper');
+        // ScriptLoader is the single owner of .destination__swiper initialization
+        // and cleanup across initial load and client-side navigations.
+        const swiperEl = document.querySelector('.destination__swiper') as (HTMLElement & { swiper?: any }) | null;
         if (swiperEl && w.Swiper) {
-          swiperRef.current?.destroy(true, true);
+          if (swiperRef.current && !swiperRef.current.destroyed) {
+            swiperRef.current.destroy(true, true);
+          }
+          if (swiperEl.swiper && !swiperEl.swiper.destroyed) {
+            swiperEl.swiper.destroy(true, true);
+          }
+          swiperRef.current = null;
+
           const isHome = document.querySelector('.agency-home-hero');
           const arrowNav = isHome
             ? { nextEl: '.slider-next', prevEl: '.slider-prev' }
             : { nextEl: '.slider-prev', prevEl: '.slider-next' };
-          swiperRef.current = new w.Swiper('.destination__swiper', {
+          const breakpoints = {
+            1920: { slidesPerView: 4 },
+            1400: { slidesPerView: 4 },
+            1200: { slidesPerView: 4 },
+            992:  { slidesPerView: 3 },
+            768:  { slidesPerView: 2 },
+            576:  { slidesPerView: 1 },
+            0:    { slidesPerView: 1 },
+          };
+          const slidesPerGroup = 1;
+          const maxSlidesPerView = Math.max(
+            3,
+            ...Object.values(breakpoints).map((bp) => bp.slidesPerView),
+          );
+          const slideCount = swiperEl.querySelectorAll('.swiper-wrapper > .swiper-slide').length;
+          // Swiper 11.0.5 loop mode requires slideCount >= slidesPerView + slidesPerGroup
+          // across all active breakpoints; otherwise loopFix() warns and destabilizes slides.
+          const canLoop = slideCount >= maxSlidesPerView + slidesPerGroup;
+
+          swiperRef.current = new w.Swiper(swiperEl, {
             speed: 800,
             slidesPerView: 3,
+            slidesPerGroup,
             spaceBetween: 30,
-            loop: true,
+            loop: canLoop,
+            watchOverflow: true,
+            watchSlidesProgress: true,
             autoplay: false,
             touchStartPreventDefault: false,
             simulateTouch: true,
-            // Auto-update when the DOM or container dimensions change.
-            // Catches the case where Swiper initialises before layout settles
-            // (common on first mobile load after main.js runs and ScriptLoader
-            // immediately destroys+recreates the instance).
-            observer: true,
-            observeParents: true,
-            observeSlideChildren: true,
-            breakpoints: {
-              1920: { slidesPerView: 4 },
-              1400: { slidesPerView: 4 },
-              1200: { slidesPerView: 4 },
-              992:  { slidesPerView: 3 },
-              768:  { slidesPerView: 2 },
-              576:  { slidesPerView: 1 },
-              0:    { slidesPerView: 1 },
-            },
+            // Do not enable MutationObserver (observer / observeParents / observeSlideChildren):
+            // GSAP .reveal and WOW fadeInUp animate inline styles inside slides during scroll,
+            // which would otherwise trigger repeated swiper.update() / loopFix() calls.
+            breakpoints,
             navigation: arrowNav,
           });
-          // Force a remeasure after the browser has had a chance to complete
-          // layout. Without this, Swiper may capture a zero or stale container
-          // width when the instance is created synchronously right after destroy.
+          // Force a remeasure after the browser has had a chance to complete layout.
           const sw = swiperRef.current;
           requestAnimationFrame(() => {
             requestAnimationFrame(() => {
@@ -120,6 +134,14 @@ export default function ScriptLoader() {
           if (isCancelled) return;
           cleanupTestimonialScroll = w.initTestimonialScroll(testimonial, wow);
         }
+        if (w.gsap && w.ScrollTrigger) {
+          try {
+            w.gsap.registerPlugin(w.ScrollTrigger);
+            cleanupParallax = initStaggeredParallax(w.gsap, w.ScrollTrigger, swiperRef.current);
+          } catch {
+            // ignore
+          }
+        }
         if (w.ScrollTrigger) {
           try {
             w.ScrollTrigger.refresh();
@@ -134,8 +156,11 @@ export default function ScriptLoader() {
 
     return () => {
       isCancelled = true;
+      cleanupParallax?.();
       cleanupTestimonialScroll?.();
-      swiperRef.current?.destroy(true, true);
+      if (swiperRef.current && !swiperRef.current.destroyed) {
+        swiperRef.current.destroy(true, true);
+      }
       swiperRef.current = null;
     };
   }, [pathname]);

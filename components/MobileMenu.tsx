@@ -6,13 +6,19 @@ import { usePathname } from 'next/navigation';
 import AgencyLogo from "@/components/AgencyLogo";
 import { useFocusTrap, useSiteMenu } from "@/components/SiteMenu";
 import { agency } from "@/content/agency";
-import { isNavActive, mainNav, visibleNav } from "@/content/site";
+import { isNavActive, mainNav as defaultMainNav, visibleNav, type NavItem } from "@/content/site";
 
 /**
  * Navigation bar for screens below 992px. State lives in React (no cloned markup), links use
  * client-side routing, and the current page is marked with aria-current.
  */
-export default function MobileMenu() {
+export default function MobileMenu({
+  navItems = defaultMainNav,
+  agencyName = agency.name,
+}: {
+  navItems?: readonly NavItem[];
+  agencyName?: string;
+}) {
   const pathname = usePathname();
   const { open, toggle, close } = useSiteMenu();
   const isOpen = open === 'mobile';
@@ -23,7 +29,7 @@ export default function MobileMenu() {
   return (
     <div ref={rootRef} className="rc-mnav" data-open={isOpen}>
       <div className="rc-mnav__bar">
-        <Link className="rc-mnav__logo" href="/" title={agency.name} onClick={() => close({ restoreFocus: false })}>
+        <Link className="rc-mnav__logo" href="/" title={agencyName} onClick={() => close({ restoreFocus: false })}>
           <AgencyLogo role="mobile" />
         </Link>
         <button
@@ -41,7 +47,7 @@ export default function MobileMenu() {
       </div>
       <nav id="rc-mobile-nav" className="rc-mnav__panel" aria-label="Mobile" inert={!isOpen}>
         <ul>
-          {visibleNav(mainNav).map((item) => {
+          {visibleNav(navItems).map((item) => {
             const active = isNavActive(item, pathname);
             return (
               <li key={item.href}>

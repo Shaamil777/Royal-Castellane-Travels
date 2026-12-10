@@ -61,17 +61,15 @@
         });
     }
 
-    // sticky
-    var wind = $(window);
-    var sticky = $('#sticky-header');
-    wind.on('scroll', function () {
-        var scroll = wind.scrollTop();
-        if (scroll < 100) {
-            sticky.removeClass('sticky');
-        } else {
-            sticky.addClass('sticky');
-        }
-    });
+    // The header stays sticky in CSS. Scrolling only changes its surface.
+    var siteHeader = document.getElementById('sticky-header');
+    if (siteHeader) {
+        const updateHeaderSurface = () => {
+            siteHeader.toggleAttribute('data-scrolled', window.scrollY >= 100);
+        };
+        updateHeaderSurface();
+        window.addEventListener('scroll', updateHeaderSurface, { passive: true });
+    }
 
     // Loder  //
     if ($('.preloader').length) {
@@ -177,45 +175,12 @@
     });
 
 
-    // The homepage destination and package carousels share one arrow pair. The template wires
-    // the arrows backwards (".slider-prev" advances), so correct it on the homepage only.
+    // Home-1 destination__swiper is initialized and cleaned up exclusively by
+    // components/ScriptLoader.tsx so React navigations never create duplicate instances.
+    // Keep homeArrowNav defined here for the remaining homepage carousels (e.g. popular__slider__active).
     var homeArrowNav = document.querySelector(".agency-home-hero")
         ? { nextEl: ".slider-next", prevEl: ".slider-prev" }
         : { nextEl: ".slider-prev", prevEl: ".slider-next" };
-
-    // Home-1 destination__swiper js
-    var slider = new Swiper(".destination__swiper", {
-        speed: 800,
-        slidesPerView: 3,
-        spaceBetween: 30,
-        loop: true,
-        autoplay: false,
-        breakpoints: {
-            1920: {
-                slidesPerView: 4,
-            },
-            1400: {
-                slidesPerView: 4,
-            },
-            1200: {
-                slidesPerView: 4,
-            },
-            992: {
-                slidesPerView: 3,
-            },
-            768: {
-                slidesPerView: 2,
-            },
-            576: {
-                slidesPerView: 1,
-            },
-            0: {
-                slidesPerView: 1,
-            },
-        },
-        // Navigation arrows
-        navigation: homeArrowNav,
-    });
 
     // Home-1 Brand Active js
     var slider = new Swiper(".band-active", {

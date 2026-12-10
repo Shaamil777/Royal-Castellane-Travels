@@ -24,12 +24,18 @@ export default function HomeDestinations({ content, children }: { content: Desti
             <div className="custom-swiper-slider">
               <div className="swiper destination__swiper">
                 <div className="swiper-wrapper">
-                  {content.items.map((item) => (
+                  {content.items.map((item, index) => (
                     <div className="swiper-slide" key={item.name}>
                       <div className="destination-single-box wow fadeInUp">
                         <div className="destination-thumb">
                           <figure className="reveal image-anime">
-                            <MediaImg image={item.image} sizes={CARD_SIZES} />
+                            <span
+                              className="rc-parallax-layer"
+                              data-parallax-group="destination"
+                              data-parallax-index={index}
+                            >
+                              <MediaImg image={item.image} sizes={CARD_SIZES} />
+                            </span>
                           </figure>
                         </div>
                         <div className="destination-content">

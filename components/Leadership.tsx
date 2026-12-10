@@ -62,6 +62,9 @@ export default function Leadership({ content, variant }: { content: LeadershipCo
                 <h3 className="rc-leaders__name">{member.name}</h3>
                 <p className="rc-leaders__role">{member.designation}</p>
                 {member.shortDescription && <p className="rc-leaders__text">{member.shortDescription}</p>}
+                {variant === 'about' && member.biography && (
+                  <p className="rc-leaders__text">{member.biography}</p>
+                )}
               </div>
             </li>
           ))}

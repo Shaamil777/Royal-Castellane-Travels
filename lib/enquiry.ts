@@ -1,9 +1,3 @@
-/**
- * Enquiry form helpers: field configuration types, validation and submission. They know nothing
- * about the page layout, so any form (home booking card, contact page, a future CRM-backed form)
- * can reuse them. The endpoint itself lives in content/agency.ts (`enquiryEndpoint`).
- */
-
 export type EnquiryFieldType = "text" | "tel" | "email" | "date" | "number" | "textarea";
 
 export type EnquiryField = Readonly<{
@@ -23,27 +17,46 @@ export type EnquiryField = Readonly<{
   maxLength?: number;
   /** Rows for `type: "textarea"`. */
   rows?: number;
+  /** Optional helper guidance shown beneath the field. */
+  helper?: string;
   /** Replaces the default messages. */
   messages?: Readonly<{ required?: string; invalid?: string }>;
 }>;
 
-export type SubmitResult = "unavailable" | "sent" | "failed";
+export type SubmitResult = "unavailable" | "sent" | "failed" | "rejected";
+export type EnquirySource = "contact" | "homepage-booking";
+export const enquiryStatuses = ["new", "read", "handled", "archived"] as const;
+export type EnquiryStatus = typeof enquiryStatuses[number];
+export const enquiryStatusLabels = { new: "New", read: "Read", handled: "Handled", archived: "Archived" } as const;
+export const enquirySourceLabels = { contact: "Contact page", "homepage-booking": "Homepage booking" } as const;
+export function isEnquiryStatus(value: unknown): value is EnquiryStatus {
+  return enquiryStatuses.some((status) => status === value);
+}
 
-export const isEndpointConfigured = (endpoint: string): boolean => endpoint.trim().length > 0;
+export function isEnquiryDate(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value < "2000-01-01") return false;
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
 
-/**
- * Posts the form to `endpoint`. With no endpoint it returns "unavailable" without touching the
- * network, so a form can never claim success when nothing was sent.
- */
-export async function submitEnquiry(endpoint: string, form: HTMLFormElement): Promise<SubmitResult> {
-  if (!isEndpointConfigured(endpoint)) return "unavailable";
+const indiaDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
+export function enquiryToday(): string {
+  const date = indiaDate.formatToParts(new Date());
+  return ["year", "month", "day"].map((part) => date.find(({ type }) => type === part)?.value).join("-");
+}
+
+export async function submitEnquiry(data: Record<string, FormDataEntryValue>, requestId: string): Promise<SubmitResult> {
   try {
-    const response = await fetch(endpoint, {
+    const response = await fetch("/api/enquiry", {
       method: "POST",
-      body: new FormData(form),
-      headers: { Accept: "application/json" },
+      credentials: "same-origin",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ ...data, requestId }),
+      signal: AbortSignal.timeout(15_000),
     });
-    return response.ok ? "sent" : "failed";
+    if (response.status === 503) return "unavailable";
+    if ([400, 409, 413, 415].includes(response.status)) return "rejected";
+    return response.status === 201 && (await response.json()).ok === true ? "sent" : "failed";
   } catch {
     return "failed";
   }
@@ -61,7 +74,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_CHARACTERS = /^[+\d][\d\s().-]*$/;
 
 /** Returns an error message for one field, or null when the value is acceptable. */
-export function validateField(field: EnquiryField, rawValue: string, today: string = localToday()): string | null {
+export function validateField(field: EnquiryField, rawValue: string): string | null {
   const value = rawValue.trim();
   const invalid = field.messages?.invalid;
 
@@ -79,7 +92,7 @@ export function validateField(field: EnquiryField, rawValue: string, today: stri
         : (invalid ?? "Please enter a valid phone number, using digits and an optional + at the start.");
     }
     case "date":
-      return value >= today ? null : (invalid ?? "Please choose today or a later date.");
+      return isEnquiryDate(value) ? null : (invalid ?? "Please choose a valid travel date.");
     case "number": {
       const count = Number(value);
       const withinRange = Number.isInteger(count) && count >= (field.min ?? 1) && (field.max === undefined || count <= field.max);

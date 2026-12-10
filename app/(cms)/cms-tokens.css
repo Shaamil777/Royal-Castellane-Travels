@@ -1,0 +1,101 @@
+.rc-cms-root {
+  --rc-olive: #5b634f;
+  --rc-olive-hover: #484f40;
+  --rc-olive-soft: #eff1ea;
+  --rc-sidebar: #30362b;
+  --rc-sidebar-deep: #252b23;
+  --rc-gold: #ffd69f;
+  --rc-gold-soft: #ffedcf;
+  --rc-gold-subtle: #fcf5e8;
+  --rc-brand-ink: #24291f;
+  --rc-paper: #f6f5f0;
+  --rc-paper-alt: #e6e8df;
+  --rc-surface: #ffffff;
+  --rc-ink: #24291f;
+  --rc-ink-soft: #353f31;
+  --rc-muted: #56604e;
+  --rc-line: #dce0d4;
+  --rc-line-subtle: #ebede5;
+  --rc-danger: #9b2c2c;
+  --rc-danger-bg: #fdf2f2;
+  --rc-success: #2f522b;
+  --rc-success-bg: #e6efe1;
+
+  --rc-font-sans: var(--rc-font-sans-loaded), "Inter", system-ui, -apple-system, sans-serif;
+
+  /* Typography roles (Inter throughout CMS) */
+  --rc-text-page-title: 700 clamp(1.65rem, 2.6vw, 2.15rem) / 1.15 var(--rc-font-sans);
+  --rc-text-welcome-title: 700 clamp(1.65rem, 2.7vw, 2.25rem) / 1.14 var(--rc-font-sans);
+  --rc-text-section-title: 600 clamp(1.1rem, 1.5vw, 1.25rem) / 1.28 var(--rc-font-sans);
+  --rc-text-card-title: 600 0.9375rem / 1.35 var(--rc-font-sans);
+  --rc-text-body: 400 0.9375rem / 1.55 var(--rc-font-sans);
+  --rc-text-meta: 400 0.8125rem / 1.45 var(--rc-font-sans);
+  --rc-text-label: 500 0.8125rem / 1.35 var(--rc-font-sans);
+  --rc-text-stat: 700 1.6rem / 1.15 var(--rc-font-sans);
+
+  --rc-space-1: 0.25rem;
+  --rc-space-2: 0.5rem;
+  --rc-space-3: 0.75rem;
+  --rc-space-4: 1rem;
+  --rc-space-5: 1.5rem;
+  --rc-space-6: 2rem;
+
+  --rc-radius-sm: 0.45rem;
+  --rc-radius-md: 0.75rem;
+  --rc-radius-lg: 1rem;
+  --rc-radius-pill: 999px;
+
+  --rc-shadow-card: 0 1px 2px rgb(36 41 31 / 4%), 0 6px 20px -10px rgb(36 41 31 / 7%);
+  --rc-shadow-card-hover: 0 2px 6px rgb(36 41 31 / 6%), 0 12px 28px -12px rgb(36 41 31 / 11%);
+  --rc-shadow-elevated: 0 18px 40px -16px rgb(36 41 31 / 20%);
+
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--rc-paper);
+  color: var(--rc-ink);
+  font-family: var(--rc-font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.rc-cms-root *,
+.rc-cms-root *::before,
+.rc-cms-root *::after {
+  box-sizing: border-box;
+}
+
+.rc-cms-root ::selection {
+  background: var(--rc-gold);
+  color: var(--rc-brand-ink);
+}
+
+.rc-cms-root :where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--rc-olive);
+  outline-offset: 3px;
+}
+
+.rc-cms-root :where(button) {
+  font-family: inherit;
+}
+
+.rc-cms-root :where(ul, ol) {
+  padding-left: 1.25rem;
+}
+
+.rc-cms-root :where(dd) {
+  margin-left: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-cms-root *,
+  .rc-cms-root *::before,
+  .rc-cms-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,7 @@
+# Destinations and leadership import baseline
+
+The accompanying JSON captures the existing public homepage destination cards from `content/home.ts` and `content/agency.ts`, and the shared directors from `content/leadership.ts`. Position preserves the current card and director ordering. The destination cards all link to the existing Contact page. The regional descriptions in the separate demo packages list are not part of the destination cards.
+
+The original destination cards have no description, region, or featured marker. The directors have no confirmed short descriptions or biographies. Those values are recorded as null. Import media records with the listed paths, responsive variants, dimensions, focal points, and alt text when the import is separately approved. Link the resulting media IDs to drafts. The optional record-level alt text overrides the media record where the presentation calls for different text.
+
+The catalogue migration adds draft fields and validation to existing private tables. It does not insert records. The CMS writes one leadership collection for future Homepage and About integration. Applying the migration and importing the baseline are separate operations. Apply the catalogue migration after the enquiry migration before running these editors. Editors can create and update drafts. The existing Super Admin permission is required to delete a destination draft.

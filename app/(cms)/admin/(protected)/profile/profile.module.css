@@ -1,0 +1,257 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(24, 28, 21, 0.56);
+  backdrop-filter: blur(2px);
+}
+
+.modal {
+  width: min(100%, 31rem);
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  display: grid;
+  gap: 1.15rem;
+  padding: 1.5rem;
+  background: #ffffff;
+  color: #24291f;
+  border: 1px solid #dce0d4;
+  border-radius: 0.9rem;
+  box-shadow: 0 24px 56px rgba(24, 28, 21, 0.24);
+}
+
+.modalHeader {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5b634f;
+}
+
+.modalTitle {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: #24291f;
+}
+
+.modalDescription {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #56604e;
+}
+
+.form {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.avatarSection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #e6e8df;
+  border-radius: 0.75rem;
+  background: #faf9f5;
+}
+
+.avatarPreview {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 2px solid #e5d1af;
+  background: #f8ebda;
+  color: #463a26;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.avatarPreview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.avatarControls {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+  flex: 1 1 13rem;
+}
+
+.avatarControls p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #56604e;
+  line-height: 1.4;
+}
+
+.buttonRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #24291f;
+}
+
+.field input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.75rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: #24291f;
+  background: #ffffff;
+  border: 1px solid #c5cbbd;
+  border-radius: 0.5rem;
+}
+
+.field input:focus-visible {
+  outline: 2px solid #5b634f;
+  outline-offset: 2px;
+  border-color: #5b634f;
+}
+
+.hint {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: #56604e;
+}
+
+.primaryBtn,
+.secondaryBtn,
+.dangerLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.55rem;
+  padding: 0.48rem 1.05rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.primaryBtn {
+  background: #5b634f;
+  color: #ffffff;
+  border: 1px solid #5b634f;
+}
+
+.primaryBtn:hover:not(:disabled) {
+  background: #484f40;
+  border-color: #484f40;
+}
+
+.secondaryBtn {
+  background: #ffffff;
+  color: #24291f;
+  border: 1px solid #c5cbbd;
+}
+
+.secondaryBtn:hover:not(:disabled) {
+  background: #f5f4ee;
+  border-color: #5b634f;
+}
+
+.dangerLink {
+  background: #ffffff;
+  color: #8f2d27;
+  border: 1px solid #dfb4b1;
+}
+
+.dangerLink:hover:not(:disabled) {
+  background: #fdf2f1;
+  border-color: #8f2d27;
+}
+
+.primaryBtn:disabled,
+.secondaryBtn:disabled,
+.dangerLink:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.modalActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid #eceee5;
+}
+
+.feedback {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.55rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  border: 1px solid #dce0d4;
+  background: #f4f6f0;
+  color: #24291f;
+}
+
+.feedback[data-tone="error"] {
+  border-color: #e4b4b4;
+  background: #fdf2f2;
+  color: #7c2020;
+}
+
+.feedback[data-tone="success"] {
+  border-color: #b7d1b2;
+  background: #e6efe1;
+  color: #244420;
+}
+
+.profileGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.fileInputHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 56rem) {
+  .profileGrid {
+    grid-template-columns: 1fr;
+  }
+}

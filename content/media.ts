@@ -44,3 +44,12 @@ export const backgroundStyle = (background?: SectionBackground): CSSProperties |
   if (typeof background.opacity === "number") style["--rc-bg-opacity"] = String(background.opacity);
   return style as CSSProperties;
 };
+
+const FALLBACK_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Image unavailable"><rect width="800" height="600" fill="#E3E5DB"/><rect x="32" y="32" width="736" height="536" fill="none" stroke="#5B634F" stroke-opacity="0.25" stroke-width="2"/><path d="M260 390l95-110 75 82 55-62 95 90H260z" fill="#5B634F" fill-opacity="0.25"/><circle cx="330" cy="235" r="32" fill="#5B634F" fill-opacity="0.25"/></svg>';
+
+export const FALLBACK_IMAGE_SRC = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(FALLBACK_SVG)}`;
+
+export function resolveImageSrc(src?: string | null): string {
+  return typeof src === "string" && src.trim().length > 0 ? src.trim() : FALLBACK_IMAGE_SRC;
+}

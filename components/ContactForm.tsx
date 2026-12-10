@@ -4,10 +4,10 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import DatePicker from '@/components/DatePicker';
 import PhoneLinks from '@/components/PhoneLinks';
-import { enquiryEndpoint } from '@/content/agency';
 import type { ContactContent } from '@/content/contact';
-import { isEndpointConfigured, localToday, submitEnquiry, validateField } from '@/lib/enquiry';
-import type { EnquiryField } from '@/lib/enquiry';
+import { enquiryToday, isEnquiryDate, submitEnquiry, validateField } from '@/lib/enquiry';
+import type { EnquiryField, EnquirySource } from '@/lib/enquiry';
+import { createEnquiryRetry } from '@/lib/enquiry-retry';
 
 type FormContent = ContactContent['form'];
 type Status =
@@ -27,8 +27,7 @@ const ErrorIcon = () => (
 
 /**
  * Enquiry form for the Contact page. Fields, labels and messages come from `content/contact.ts`;
- * validation and submission live in `lib/enquiry.ts`. While `enquiryEndpoint` is empty nothing is
- * sent, stored or logged, and the visitor is told so.
+ * the same-origin endpoint validates and stores submissions.
  */
 export default function ContactForm({ content }: { content: FormContent }) {
   const uid = useId();
@@ -37,11 +36,30 @@ export default function ContactForm({ content }: { content: FormContent }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [today, setToday] = useState<string | undefined>(undefined);
-  const connected = isEndpointConfigured(enquiryEndpoint);
+  const submitLock = useRef(false);
+  const [retry] = useState(createEnquiryRetry);
+  const [hasPending, setHasPending] = useState(false);
+  const [source, setSource] = useState<EnquirySource>("contact");
+  const [initialTravelDate, setInitialTravelDate] = useState("");
   const sending = status.kind === 'sending';
 
-  // The earliest travel date is computed in the browser so the server and client markup match.
-  useEffect(() => setToday(localToday()), []);
+  useEffect(() => {
+    const date = enquiryToday();
+    setToday(date);
+    const pending = retry.hasPending();
+    setHasPending(pending);
+    const fromBooking = window.location.hash.startsWith("#send-enquiry?");
+    const params = new URLSearchParams(fromBooking ? window.location.hash.slice("#send-enquiry?".length) : window.location.search);
+    if (params.get("from") !== "home") return;
+    setSource("homepage-booking");
+    const destination = params.get("destination")?.trim() ?? "";
+    const input = formRef.current?.elements.namedItem("destination");
+    if (input instanceof HTMLInputElement && !input.value && destination.length <= 120) input.value = destination;
+    const travelDate = params.get("arrive") ?? "";
+    if (isEnquiryDate(travelDate) && (travelDate >= date || pending)) setInitialTravelDate(travelDate);
+    window.history.replaceState(window.history.state, "", "/contact#send-enquiry?from=home");
+    document.getElementById("send-enquiry")?.scrollIntoView();
+  }, [retry]);
 
   // Move focus to the outcome panel so keyboard and screen-reader users land on it.
   useEffect(() => {
@@ -54,7 +72,7 @@ export default function ContactForm({ content }: { content: FormContent }) {
     return element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement ? element.value : '';
   };
 
-  const check = (field: EnquiryField, value: string) => validateField(field, value, today);
+  const check = (field: EnquiryField, value: string) => validateField(field, value);
 
   const setFieldError = (field: EnquiryField, message: string | null) =>
     setErrors((current) => {
@@ -67,6 +85,7 @@ export default function ContactForm({ content }: { content: FormContent }) {
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submitLock.current) return;
     const form = event.currentTarget;
     const found: Record<string, string> = {};
     for (const field of content.fields) {
@@ -82,18 +101,25 @@ export default function ContactForm({ content }: { content: FormContent }) {
       return;
     }
 
-    if (!connected) {
-      setStatus({ kind: 'unavailable' });
-      return;
-    }
-
-    setStatus({ kind: 'sending' });
-    const result = await submitEnquiry(enquiryEndpoint, form);
-    if (result === 'sent') {
-      form.reset();
-      setStatus({ kind: 'sent' });
-    } else {
-      setStatus({ kind: 'failed' });
+    const data = Object.fromEntries(new FormData(form));
+    submitLock.current = true;
+    setStatus({ kind: "sending" });
+    try {
+      const requestId = await retry.requestId(JSON.stringify(data));
+      setHasPending(true);
+      const result = await submitEnquiry(data, requestId);
+      if (result === "sent" || result === "rejected") {
+        retry.clear();
+        setHasPending(false);
+      }
+      if (result === "sent") {
+        form.reset();
+      }
+      setStatus({ kind: result === "rejected" ? "failed" : result });
+    } catch {
+      setStatus({ kind: "failed" });
+    } finally {
+      submitLock.current = false;
     }
   };
 
@@ -108,18 +134,24 @@ export default function ContactForm({ content }: { content: FormContent }) {
 
   return (
     <form ref={formRef} className="rc-contact-form" onSubmit={onSubmit} noValidate aria-label={content.heading}>
+      <input type="hidden" name="source" value={source} />
+      <div hidden aria-hidden="true">
+        <label>Leave blank <input name="website" autoComplete="off" tabIndex={-1} /></label>
+      </div>
       <div className="rc-contact-form__grid">
         {content.fields.map((field) => {
           const id = fieldId(field);
           const error = errors[field.name];
           const errorId = `${id}-error`;
+          const helperId = field.helper ? `${id}-helper` : undefined;
+          const describedBy = [helperId, error ? errorId : undefined].filter(Boolean).join(" ") || undefined;
           const common = {
             id,
             name: field.name,
             required: field.required,
             'aria-required': field.required ? true : undefined,
             'aria-invalid': error ? true : undefined,
-            'aria-describedby': error ? errorId : undefined,
+            'aria-describedby': describedBy,
             autoComplete: field.autoComplete,
             placeholder: field.placeholder,
             maxLength: field.maxLength,
@@ -134,14 +166,16 @@ export default function ContactForm({ content }: { content: FormContent }) {
               </label>
               {field.type === 'date' ? (
                 <DatePicker
+                  key={initialTravelDate}
+                  initialValue={initialTravelDate}
                   id={id}
                   name={field.name}
                   label={field.label}
-                  min={today}
+                  min={hasPending ? "2000-01-01" : today}
                   placeholder={field.placeholder}
                   required={field.required}
                   invalid={!!error}
-                  describedBy={error ? errorId : undefined}
+                  describedBy={describedBy}
                   onValueChange={error ? (value) => setFieldError(field, check(field, value)) : undefined}
                   onFieldBlur={(value) => setFieldError(field, check(field, value))}
                 />
@@ -156,6 +190,11 @@ export default function ContactForm({ content }: { content: FormContent }) {
                   max={field.max}
                 />
               )}
+              {field.helper && (
+                <p id={helperId} className="rc-contact-field__helper">
+                  {field.helper}
+                </p>
+              )}
               {error && (
                 <p id={errorId} className="rc-contact-field__error">
                   <ErrorIcon />
@@ -166,12 +205,6 @@ export default function ContactForm({ content }: { content: FormContent }) {
           );
         })}
       </div>
-
-      {!connected && (
-        <p className="rc-contact-form__note">
-          {content.offlineNote} {phoneLink}.
-        </p>
-      )}
 
       <div className="rc-contact-form__actions header-btn">
         {/* mousedown would blur the field first; the error message that appears can move the button and swallow the click. */}

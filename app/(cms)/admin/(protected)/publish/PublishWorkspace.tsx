@@ -1,0 +1,674 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import type { DraftSummaryItem, PublicSnapshotSummary, SnapshotStatus } from "@/lib/cms/publish";
+import { ConfirmDialog } from "../ConfirmDialog";
+import styles from "./publish.module.css";
+
+const RESOURCE_LABELS: Record<string, string> = {
+  pages: "Website Page",
+  settings: "Website Settings",
+  sections: "Page Section",
+  section_items: "Section Item",
+  destinations: "Destination",
+  leaders: "Leadership",
+  articles: "Blog Article",
+  article_blocks: "Article Block",
+  categories: "Blog Category",
+  media: "Media Asset",
+  phones: "Phone Number",
+  navigation: "Navigation Link",
+};
+
+const STATUS_LABELS: Record<SnapshotStatus, string> = {
+  active: "Active",
+  superseded: "Superseded",
+  rolled_back: "Rolled back",
+  unpublished: "Unpublished",
+  in_progress: "In progress",
+  failed: "Failed",
+};
+
+const ERROR_MESSAGES: Record<string, string> = {
+  unauthenticated: "Your session expired. Sign in again to continue.",
+  forbidden: "Your account does not have permission to perform publishing actions.",
+  invalid: "Check your summary or selection and try again.",
+  missing: "The selected snapshot or its storage artifact could not be found. Refresh and choose another snapshot.",
+  conflict: "Another publish or rollback completed first, or the active snapshot changed. Refresh status and try again.",
+  unavailable: "The publishing service is temporarily unavailable. Try again in a moment.",
+};
+
+const dateFormatter = new Intl.DateTimeFormat("en-IN", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Asia/Kolkata",
+});
+
+function formatTimestamp(iso: string | null): string {
+  if (!iso) return "—";
+  const parsed = Date.parse(iso);
+  return Number.isFinite(parsed) ? dateFormatter.format(new Date(parsed)) : iso;
+}
+
+function shortHash(hash: string): string {
+  return hash.length > 16 ? `${hash.slice(0, 12)}…${hash.slice(-4)}` : hash;
+}
+
+export function PublishWorkspace({
+  initialActive,
+  initialHistory,
+  initialDrafts = [],
+  initialError,
+  canPublish,
+}: {
+  initialActive: PublicSnapshotSummary | null;
+  initialHistory: PublicSnapshotSummary[];
+  initialDrafts?: DraftSummaryItem[];
+  initialError: string | null;
+  canPublish: boolean;
+}) {
+  const router = useRouter();
+  const [activeSnapshot, setActiveSnapshot] = useState<PublicSnapshotSummary | null>(initialActive);
+  const [history, setHistory] = useState<PublicSnapshotSummary[]>(initialHistory);
+  const [drafts, setDrafts] = useState<DraftSummaryItem[]>(initialDrafts);
+  const [selectedDraftIds, setSelectedDraftIds] = useState<Set<string>>(() => new Set());
+  const [changeSummary, setChangeSummary] = useState("");
+  const [confirmingPublish, setConfirmingPublish] = useState(false);
+  const [rollbackTargetId, setRollbackTargetId] = useState<string | null>(null);
+  const [rollbackSummary, setRollbackSummary] = useState("");
+  const [confirmingUnpublish, setConfirmingUnpublish] = useState(false);
+  const [unpublishSummary, setUnpublishSummary] = useState("");
+  const [pendingAction, setPendingAction] = useState<"publish" | "rollback" | "unpublish" | "refresh" | "preview" | null>(null);
+  const [feedback, setFeedback] = useState<{ tone: "success" | "error" | "info"; text: string } | null>(
+    initialError ? { tone: "error", text: initialError } : null,
+  );
+  const inFlight = useRef(false);
+
+  const selectedDraftList = drafts.filter((d) => selectedDraftIds.has(`${d.resource}:${d.id}`));
+
+  async function refreshState() {
+    const res = await fetch("/api/admin/publish", {
+      method: "GET",
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data || typeof data !== "object") {
+      const code = typeof data?.code === "string" ? data.code : "unavailable";
+      throw new Error(ERROR_MESSAGES[code] ?? ERROR_MESSAGES.unavailable);
+    }
+    setActiveSnapshot(data.activeSnapshot ?? null);
+    if (Array.isArray(data.history)) {
+      setHistory(data.history);
+    }
+    if (Array.isArray(data.drafts)) {
+      const nextDrafts = data.drafts as DraftSummaryItem[];
+      setDrafts(nextDrafts);
+      setSelectedDraftIds((prev) => {
+        const validKeys = new Set(nextDrafts.map((d) => `${d.resource}:${d.id}`));
+        return new Set([...prev].filter((k) => validKeys.has(k)));
+      });
+    }
+  }
+
+  async function handleManualRefresh() {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setPendingAction("refresh");
+    setFeedback(null);
+    try {
+      await refreshState();
+      setFeedback({ tone: "info", text: "Snapshot status refreshed." });
+      router.refresh();
+    } catch (err) {
+      setFeedback({
+        tone: "error",
+        text: err instanceof Error ? err.message : ERROR_MESSAGES.unavailable,
+      });
+    } finally {
+      inFlight.current = false;
+      setPendingAction(null);
+    }
+  }
+
+  async function confirmPublish() {
+    if (inFlight.current || !canPublish) return;
+    inFlight.current = true;
+    setPendingAction("publish");
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/admin/publish", {
+        method: "POST",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          kind: "publish",
+          changeSummary,
+          expectedActiveSnapshotId: activeSnapshot?.id ?? "",
+          ...(selectedDraftList.length > 0
+            ? {
+                selectedDrafts: selectedDraftList.map((d) => ({ resource: d.resource, id: d.id })),
+                expectedRevisions: Object.fromEntries(selectedDraftList.map((d) => [d.id, d.revision])),
+              }
+            : {}),
+        }),
+      });
+      const outcome = await res.json().catch(() => null);
+      if (!res.ok) {
+        const code = typeof outcome?.code === "string" ? outcome.code : "unavailable";
+        const msg =
+          (code === "invalid" || code === "conflict") && typeof outcome?.message === "string"
+            ? outcome.message
+            : (ERROR_MESSAGES[code] ?? ERROR_MESSAGES.unavailable);
+        setFeedback({ tone: "error", text: `Publishing failed: ${msg}` });
+        return;
+      }
+
+      setConfirmingPublish(false);
+      setChangeSummary("");
+      await refreshState().catch(() => {});
+      setFeedback({
+        tone: "success",
+        text:
+          outcome?.revalidated === false
+            ? "Snapshot published to the database. Cache refresh will complete within 60 seconds."
+            : "Snapshot published and public cache refreshed.",
+      });
+      router.refresh();
+    } catch {
+      setFeedback({ tone: "error", text: ERROR_MESSAGES.unavailable });
+    } finally {
+      inFlight.current = false;
+      setPendingAction(null);
+    }
+  }
+
+  async function confirmRollback(targetId: string) {
+    if (inFlight.current || !canPublish) return;
+    inFlight.current = true;
+    setPendingAction("rollback");
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/admin/publish/rollback", {
+        method: "POST",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          targetSnapshotId: targetId,
+          changeSummary: rollbackSummary,
+          expectedActiveSnapshotId: activeSnapshot?.id ?? "",
+        }),
+      });
+      const outcome = await res.json().catch(() => null);
+      if (!res.ok) {
+        const code = typeof outcome?.code === "string" ? outcome.code : "unavailable";
+        const msg =
+          (code === "invalid" || code === "conflict" || code === "missing") && typeof outcome?.message === "string"
+            ? outcome.message
+            : (ERROR_MESSAGES[code] ?? ERROR_MESSAGES.unavailable);
+        setFeedback({ tone: "error", text: msg });
+        return;
+      }
+
+      setRollbackTargetId(null);
+      setRollbackSummary("");
+      await refreshState().catch(() => {});
+      setFeedback({
+        tone: "success",
+        text:
+          outcome?.revalidated === false
+            ? "Snapshot restored in the database. Cache refresh will complete within 60 seconds."
+            : "Snapshot restored and public cache refreshed.",
+      });
+      router.refresh();
+    } catch {
+      setFeedback({ tone: "error", text: ERROR_MESSAGES.unavailable });
+    } finally {
+      inFlight.current = false;
+      setPendingAction(null);
+    }
+  }
+
+  async function confirmUnpublish() {
+    if (inFlight.current || !canPublish || !activeSnapshot) return;
+    inFlight.current = true;
+    setPendingAction("unpublish");
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/admin/publish/unpublish", {
+        method: "POST",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          changeSummary: unpublishSummary,
+          expectedActiveSnapshotId: activeSnapshot.id,
+        }),
+      });
+      const outcome = await res.json().catch(() => null);
+      if (!res.ok) {
+        const code = typeof outcome?.code === "string" ? outcome.code : "unavailable";
+        const msg =
+          (code === "invalid" || code === "conflict" || code === "missing") && typeof outcome?.message === "string"
+            ? outcome.message
+            : (ERROR_MESSAGES[code] ?? ERROR_MESSAGES.unavailable);
+        setFeedback({ tone: "error", text: msg });
+        return;
+      }
+
+      setConfirmingUnpublish(false);
+      setUnpublishSummary("");
+      await refreshState().catch(() => {});
+      setFeedback({
+        tone: "success",
+        text:
+          outcome?.revalidated === false
+            ? "Live snapshot unpublished (drafts preserved). Public cache refresh will complete within 60 seconds."
+            : "Live snapshot unpublished. Public website now serves the static baseline while drafts remain intact.",
+      });
+      router.refresh();
+    } catch {
+      setFeedback({ tone: "error", text: ERROR_MESSAGES.unavailable });
+    } finally {
+      inFlight.current = false;
+      setPendingAction(null);
+    }
+  }
+
+  const busy = pendingAction !== null;
+  const hasUnpublishedHistory = !activeSnapshot && history.some((item) => item.status === "unpublished");
+  const isRolledBackActive = Boolean(
+    activeSnapshot?.activatedAt &&
+      activeSnapshot.publishedAt &&
+      Date.parse(activeSnapshot.activatedAt) > Date.parse(activeSnapshot.publishedAt) + 100,
+  );
+
+  return (
+    <main className={styles.page}>
+      <header className={styles.heading}>
+        <div>
+          <h1>Publishing</h1>
+          <p>
+            {canPublish
+              ? "Publish validated website content snapshots and restore earlier releases."
+              : "Inspect the currently active published website snapshot."}
+          </p>
+        </div>
+        <button
+          type="button"
+          className={styles.secondary}
+          onClick={handleManualRefresh}
+          disabled={busy}
+        >
+          {pendingAction === "refresh" ? "Refreshing…" : "Refresh status"}
+        </button>
+      </header>
+
+      {feedback && (
+        <div
+          className={styles.banner}
+          data-tone={feedback.tone}
+          role={feedback.tone === "error" ? "alert" : "status"}
+          aria-live={feedback.tone === "error" ? "assertive" : "polite"}
+        >
+          {feedback.text}
+        </div>
+      )}
+
+      <section className={styles.card} aria-labelledby="active-snapshot-heading">
+        <div className={styles.cardHeader}>
+          <h2 id="active-snapshot-heading">Live Website Status</h2>
+          <span
+            className={styles.statusBadge}
+            data-status={activeSnapshot ? activeSnapshot.status : hasUnpublishedHistory ? "unpublished" : "none"}
+          >
+            {activeSnapshot ? STATUS_LABELS[activeSnapshot.status] : hasUnpublishedHistory ? "Unpublished" : "Not published"}
+          </span>
+        </div>
+
+        {activeSnapshot ? (
+          <>
+            {isRolledBackActive && (
+              <div className={styles.banner} data-tone="info" role="status">
+                A restored previous version is currently live on the public website. Review pending drafts below before publishing new updates.
+              </div>
+            )}
+            <dl className={styles.details}>
+              <div>
+                <dt>Last Published</dt>
+                <dd>{formatTimestamp(activeSnapshot.publishedAt)}</dd>
+              </div>
+              <div>
+                <dt>Live Since</dt>
+                <dd>{formatTimestamp(activeSnapshot.activatedAt)}</dd>
+              </div>
+              <div>
+                <dt>Summary</dt>
+                <dd>{activeSnapshot.changeSummary || "No summary recorded"}</dd>
+              </div>
+            </dl>
+            <details style={{ marginTop: "0.75rem", fontSize: "0.85rem", color: "#555e4e" }}>
+              <summary style={{ cursor: "pointer", fontWeight: 600 }}>Technical details (advanced)</summary>
+              <dl className={styles.details} style={{ marginTop: "0.5rem" }}>
+                <div>
+                  <dt>Snapshot Key</dt>
+                  <dd className={styles.mono}>{activeSnapshot.snapshotKey}</dd>
+                </div>
+                <div>
+                  <dt>Content Hash</dt>
+                  <dd className={styles.mono} title={activeSnapshot.snapshotHash}>
+                    {shortHash(activeSnapshot.snapshotHash)}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Schema Version</dt>
+                  <dd>v{activeSnapshot.schemaVersion}</dd>
+                </div>
+              </dl>
+            </details>
+            {canPublish && (
+              <div className={styles.actions}>
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  disabled={busy}
+                  onClick={() => {
+                    setFeedback(null);
+                    setConfirmingPublish(false);
+                    setRollbackTargetId(null);
+                    setUnpublishSummary("");
+                    setConfirmingUnpublish(true);
+                  }}
+                >
+                  Unpublish live content
+                </button>
+              </div>
+            )}
+            <ConfirmDialog
+              open={canPublish && confirmingUnpublish}
+              title="Unpublish live website content?"
+              description="The public website will immediately revert to the static baseline while all CMS drafts and revision history remain preserved."
+              confirmLabel={pendingAction === "unpublish" ? "Unpublishing…" : "Confirm unpublish"}
+              tone="danger"
+              busy={busy}
+              onConfirm={confirmUnpublish}
+              onCancel={() => {
+                setConfirmingUnpublish(false);
+                setUnpublishSummary("");
+              }}
+            >
+              <label className={styles.field}>
+                Unpublish reason (optional)
+                <input
+                  type="text"
+                  name="unpublishSummary"
+                  maxLength={500}
+                  value={unpublishSummary}
+                  disabled={busy}
+                  onChange={(event) => setUnpublishSummary(event.target.value)}
+                  placeholder="e.g. Temporarily reverting to baseline"
+                />
+              </label>
+            </ConfirmDialog>
+          </>
+        ) : (
+          <p className={styles.description}>
+            {hasUnpublishedHistory
+              ? "Published CMS content is currently unpublished. The public website is serving the static baseline while all drafts remain intact."
+              : "No snapshot has been published yet."}
+          </p>
+        )}
+
+        {!canPublish && (
+          <div className={styles.banner} data-tone="info">
+            Read-only access. Editors and Super Admins can publish new snapshots or restore previous releases.
+          </div>
+        )}
+      </section>
+
+      {canPublish && (
+        <section className={styles.card} aria-labelledby="publish-controls-heading">
+          <div className={styles.cardHeader}>
+            <h2 id="publish-controls-heading">Publish New Snapshot</h2>
+            <span className={styles.statusBadge} data-status={pendingAction === "publish" ? "in_progress" : selectedDraftList.length > 0 ? "active" : "none"}>
+              {pendingAction === "publish"
+                ? "Publishing"
+                : selectedDraftList.length > 0
+                  ? `Ready to publish (${selectedDraftList.length} draft${selectedDraftList.length === 1 ? "" : "s"})`
+                  : drafts.length > 0
+                    ? `${drafts.length} draft${drafts.length === 1 ? "" : "s"} pending`
+                    : activeSnapshot
+                      ? "Published"
+                      : "Not published"}
+            </span>
+          </div>
+          <p className={styles.description}>
+            Drafts remain private until published. Selected drafts are validated, merged with existing published content, verified by SHA-256 digest, and promoted atomically into a live snapshot.
+          </p>
+
+          {drafts.length > 0 ? (
+            <div className={styles.draftListBox}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                <strong>Private Drafts Pending Publication ({drafts.length})</strong>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  disabled={busy}
+                  onClick={() => {
+                    if (selectedDraftIds.size === drafts.length) setSelectedDraftIds(new Set());
+                    else setSelectedDraftIds(new Set(drafts.map((d) => `${d.resource}:${d.id}`)));
+                  }}
+                >
+                  {selectedDraftIds.size === drafts.length ? "Clear selection" : "Select all drafts"}
+                </button>
+              </div>
+              <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.45rem" }}>
+                {drafts.map((draft) => {
+                  const key = `${draft.resource}:${draft.id}`;
+                  const checked = selectedDraftIds.has(key);
+                  return (
+                    <li key={key} className={styles.draftRow}>
+                      <label className={styles.draftLabel}>
+                        <input
+                          type="checkbox"
+                          className={styles.draftCheckbox}
+                          checked={checked}
+                          disabled={busy || confirmingPublish}
+                          onChange={(e) => {
+                            const next = new Set(selectedDraftIds);
+                            if (e.target.checked) next.add(key);
+                            else next.delete(key);
+                            setSelectedDraftIds(next);
+                          }}
+                        />
+                        <span>
+                          <strong>{RESOURCE_LABELS[draft.resource] ?? draft.resource}</strong>: {draft.label}
+                        </span>
+                      </label>
+                      <span className={styles.statusBadge} data-status="none">
+                        {draft.hasPublishedCounterpart ? "Updated" : "Added (new draft)"}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : (
+            <div className={styles.banner} data-tone="info">
+              No private drafts are waiting. Publishing now will snapshot the currently published records.
+            </div>
+          )}
+
+          <label className={styles.field}>
+            Change summary (optional)
+            <input
+              type="text"
+              name="changeSummary"
+              maxLength={500}
+              value={changeSummary}
+              disabled={busy || confirmingPublish}
+              onChange={(event) => setChangeSummary(event.target.value)}
+              placeholder="e.g. Updated winter Kerala packages and blog post"
+            />
+            <small>Plain text only, up to 500 characters.</small>
+          </label>
+
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              disabled={busy}
+              onClick={async () => {
+                if (inFlight.current) return;
+                inFlight.current = true;
+                setPendingAction("preview");
+                setFeedback(null);
+                try {
+                  const res = await fetch("/api/admin/preview", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action: "enable", redirectTo: "/" }),
+                  });
+                  if (!res.ok) {
+                    setFeedback({ tone: "error", text: "Unable to enable draft preview." });
+                    return;
+                  }
+                  window.open("/", "_blank", "noopener,noreferrer");
+                  setFeedback({ tone: "info", text: "Draft preview enabled in a new tab. Public visitors still see the published site." });
+                } catch {
+                  setFeedback({ tone: "error", text: "Unable to enable draft preview." });
+                } finally {
+                  inFlight.current = false;
+                  setPendingAction(null);
+                }
+              }}
+            >
+              {pendingAction === "preview" ? "Opening preview..." : "Preview drafts"}
+            </button>
+            <button
+              type="button"
+              className={styles.button}
+              disabled={busy}
+              onClick={() => {
+                setFeedback(null);
+                setRollbackTargetId(null);
+                setConfirmingPublish(true);
+              }}
+            >
+              Publish snapshot
+            </button>
+          </div>
+          <ConfirmDialog
+            open={confirmingPublish}
+            title="Publish changes to live website?"
+            description={
+              selectedDraftList.length > 0
+                ? `${selectedDraftList.length} selected draft${selectedDraftList.length === 1 ? "" : "s"} will be merged with existing live content and published immediately.${drafts.length > selectedDraftList.length ? ` The remaining ${drafts.length - selectedDraftList.length} unselected draft(s) will stay private.` : ""}`
+                : "No private drafts are selected. Publishing now will create a fresh live snapshot from the currently published records."
+            }
+            confirmLabel={pendingAction === "publish" ? "Publishing snapshot…" : "Confirm publish"}
+            tone="primary"
+            busy={busy}
+            onConfirm={confirmPublish}
+            onCancel={() => setConfirmingPublish(false)}
+          >
+            {selectedDraftList.length > 0 && (
+              <ul style={{ margin: 0, paddingLeft: "1.2rem", display: "grid", gap: "0.25rem", fontSize: "0.88rem" }}>
+                {selectedDraftList.map((draft) => (
+                  <li key={`${draft.resource}:${draft.id}`}>
+                    <strong>{RESOURCE_LABELS[draft.resource] ?? draft.resource}</strong>: {draft.label} ({draft.hasPublishedCounterpart ? "Updated" : "Added"})
+                  </li>
+                ))}
+              </ul>
+            )}
+          </ConfirmDialog>
+        </section>
+      )}
+
+      {canPublish && (
+        <section className={styles.card} aria-labelledby="revision-history-heading">
+          <div className={styles.cardHeader}>
+            <h2 id="revision-history-heading">Revision History</h2>
+          </div>
+          {history.length === 0 ? (
+            <p className={styles.description}>No snapshot revisions recorded yet.</p>
+          ) : (
+            <ul className={styles.historyList}>
+              {history.map((item) => {
+                const canRestore =
+                  item.status === "superseded" || item.status === "rolled_back" || item.status === "unpublished";
+                const isConfirming = rollbackTargetId === item.id;
+                return (
+                  <li key={item.id} className={styles.historyItem}>
+                    <div className={styles.historyTop}>
+                      <span className={`${styles.historyKey} ${styles.mono}`}>{item.snapshotKey}</span>
+                      <span className={styles.statusBadge} data-status={item.status}>
+                        {STATUS_LABELS[item.status]}
+                      </span>
+                    </div>
+                    <div className={styles.historyMeta}>
+                      <span>Published {formatTimestamp(item.publishedAt)}</span>
+                      {item.activatedAt && <span>Activated {formatTimestamp(item.activatedAt)}</span>}
+                      <span>Schema v{item.schemaVersion}</span>
+                      <span className={styles.mono} title={item.snapshotHash}>
+                        {shortHash(item.snapshotHash)}
+                      </span>
+                    </div>
+                    <p className={styles.historySummary}>
+                      {item.changeSummary || "No summary recorded"}
+                    </p>
+
+                    {canRestore && (
+                      <div className={styles.actions}>
+                        <button
+                          type="button"
+                          className={styles.secondary}
+                          disabled={busy}
+                          onClick={() => {
+                            setFeedback(null);
+                            setConfirmingPublish(false);
+                            setRollbackSummary("");
+                            setRollbackTargetId(item.id);
+                          }}
+                        >
+                          Restore snapshot
+                        </button>
+                      </div>
+                    )}
+
+                    <ConfirmDialog
+                      open={canRestore && isConfirming}
+                      title="Restore this previous version?"
+                      description={`Restore the snapshot published on ${formatTimestamp(item.publishedAt)} as the active live website version? Your current CMS drafts will remain untouched.`}
+                      confirmLabel={pendingAction === "rollback" ? "Restoring snapshot…" : "Confirm rollback"}
+                      tone="primary"
+                      busy={busy}
+                      onConfirm={() => confirmRollback(item.id)}
+                      onCancel={() => {
+                        setRollbackTargetId(null);
+                        setRollbackSummary("");
+                      }}
+                    >
+                      <label className={styles.field}>
+                        Rollback reason (optional)
+                        <input
+                          type="text"
+                          name="rollbackSummary"
+                          maxLength={500}
+                          value={rollbackSummary}
+                          disabled={busy}
+                          onChange={(event) => setRollbackSummary(event.target.value)}
+                          placeholder="e.g. Reverting to previous release"
+                        />
+                      </label>
+                    </ConfirmDialog>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      )}
+    </main>
+  );
+}

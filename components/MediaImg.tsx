@@ -1,5 +1,6 @@
 import { objectPositionFor, srcSetFor } from '@/content/media';
 import type { MediaImage } from '@/content/media';
+import ResilientImage from './ResilientImage';
 
 type MediaImgProps = Readonly<{
   image: MediaImage;
@@ -11,9 +12,8 @@ type MediaImgProps = Readonly<{
 
 /** Renders a MediaImage: dimensions (no layout shift), srcSet, alt text and focal point. */
 export default function MediaImg({ image, sizes, priority = false, className }: MediaImgProps) {
-  const objectPosition = objectPositionFor(image);
   return (
-    <img
+    <ResilientImage
       className={className}
       src={image.src}
       srcSet={srcSetFor(image)}
@@ -22,7 +22,7 @@ export default function MediaImg({ image, sizes, priority = false, className }: 
       height={image.height}
       alt={image.alt}
       loading={priority ? 'eager' : 'lazy'}
-      style={objectPosition ? { objectPosition } : undefined}
+      objectPosition={objectPositionFor(image)}
     />
   );
 }
