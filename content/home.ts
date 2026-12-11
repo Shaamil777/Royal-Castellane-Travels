@@ -73,7 +73,7 @@ export const homeContent = {
     destinationPlaceholder: "Where would you like to go?",
     dateLabel: "Travel date",
     submitLabel: "Enquire now",
-    note: "Online enquiries are not connected yet, so nothing is sent from this form. To enquire, call",
+    note: "Continue to the enquiry form, or call",
   },
 
   destinations: {

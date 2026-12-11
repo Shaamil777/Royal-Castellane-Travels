@@ -15,10 +15,14 @@ export default function HomeAbout({ content }: { content: AboutContent }) {
           <div className="col-xl-6">
             <div className="rc-about-media wow fadeInUp">
               <figure className="rc-about-media__back reveal image-anime">
-                <MediaImg image={content.images.back} sizes="(min-width: 1200px) 400px, (min-width: 576px) 46vw, 0px" />
+                <span className="rc-parallax-layer" data-parallax-group="about" data-parallax-speed="back">
+                  <MediaImg image={content.images.back} sizes="(min-width: 1200px) 400px, (min-width: 576px) 46vw, 0px" />
+                </span>
               </figure>
               <figure className="rc-about-media__front reveal image-anime">
-                <MediaImg image={content.images.front} sizes="(min-width: 1200px) 400px, (min-width: 576px) 46vw, calc(100vw - 40px)" />
+                <span className="rc-parallax-layer" data-parallax-group="about" data-parallax-speed="front">
+                  <MediaImg image={content.images.front} sizes="(min-width: 1200px) 400px, (min-width: 576px) 46vw, calc(100vw - 40px)" />
+                </span>
               </figure>
             </div>
           </div>

@@ -175,45 +175,12 @@
     });
 
 
-    // The homepage destination and package carousels share one arrow pair. The template wires
-    // the arrows backwards (".slider-prev" advances), so correct it on the homepage only.
+    // Home-1 destination__swiper is initialized and cleaned up exclusively by
+    // components/ScriptLoader.tsx so React navigations never create duplicate instances.
+    // Keep homeArrowNav defined here for the remaining homepage carousels (e.g. popular__slider__active).
     var homeArrowNav = document.querySelector(".agency-home-hero")
         ? { nextEl: ".slider-next", prevEl: ".slider-prev" }
         : { nextEl: ".slider-prev", prevEl: ".slider-next" };
-
-    // Home-1 destination__swiper js
-    var slider = new Swiper(".destination__swiper", {
-        speed: 800,
-        slidesPerView: 3,
-        spaceBetween: 30,
-        loop: true,
-        autoplay: false,
-        breakpoints: {
-            1920: {
-                slidesPerView: 4,
-            },
-            1400: {
-                slidesPerView: 4,
-            },
-            1200: {
-                slidesPerView: 4,
-            },
-            992: {
-                slidesPerView: 3,
-            },
-            768: {
-                slidesPerView: 2,
-            },
-            576: {
-                slidesPerView: 1,
-            },
-            0: {
-                slidesPerView: 1,
-            },
-        },
-        // Navigation arrows
-        navigation: homeArrowNav,
-    });
 
     // Home-1 Brand Active js
     var slider = new Swiper(".band-active", {
@@ -622,7 +589,8 @@
                 xPercent: 100,
                 scale: 1,
                 delay: -1,
-                ease: Power2.out
+                ease: Power2.out,
+                clearProps: "transform"
             });
         });
     }

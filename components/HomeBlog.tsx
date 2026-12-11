@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import type { BlogPost } from '@/content/agency';
+import ResilientImage from './ResilientImage';
 
 const calendarIcon = (
   <svg width="16" height="15" viewBox="0 0 16 15" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -79,7 +80,7 @@ export default function HomeBlog({ posts }: { posts: readonly BlogPost[] }) {
           <div className="col-xl-6 col-lg-6 col-md-12">
             <div className="single-blog-box wow fadeInUp">
               <div className="blog-thumb reveal">
-                <img src={featured.image} alt={featured.imageAlt} />
+                <ResilientImage src={featured.image} alt={featured.imageAlt} />
               </div>
               <div className="blog-content">
                 <h1 className="blog-title"><Link href={featured.href} data-cursor-text="View">{featured.title}</Link></h1>
@@ -106,7 +107,7 @@ export default function HomeBlog({ posts }: { posts: readonly BlogPost[] }) {
                     </div>
                   </div>
                   <div className="blog-thumb reveal">
-                    <img src={post.image} alt={post.imageAlt} />
+                    <ResilientImage src={post.image} alt={post.imageAlt} />
                   </div>
                 </div>
               ))}

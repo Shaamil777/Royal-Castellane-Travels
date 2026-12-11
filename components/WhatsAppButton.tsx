@@ -12,8 +12,9 @@
 
 import { useEffect } from 'react';
 
-export default function WhatsAppButton() {
+export default function WhatsAppButton({ href }: { href?: string }) {
   const waUrl =
+    href ??
     'https://wa.me/917994186444?text=Hi%20Royal%20Castellane%20Holidays%2C%20I%27m%20interested%20in%20planning%20a%20trip.';
 
   useEffect(() => {

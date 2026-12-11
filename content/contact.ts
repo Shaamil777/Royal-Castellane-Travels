@@ -36,13 +36,18 @@ const enquiryFields: readonly EnquiryField[] = [
   { name: "name", label: "Your name", type: "text", required: true, autoComplete: "name", width: "half", maxLength: 100, messages: { required: "Please enter your name." } },
   {
     name: "phone",
-    label: "Phone number",
+    label: "WhatsApp mobile number",
     type: "tel",
     required: true,
     autoComplete: "tel",
     inputMode: "tel",
+    placeholder: "+91 98765 43210",
+    helper: "Include your country code (for example +91). Our team will contact you on WhatsApp using this number.",
     width: "half",
-    messages: { required: "Please enter a phone number so we can reach you." },
+    messages: {
+      required: "Please enter your WhatsApp mobile number so our team can reach you.",
+      invalid: "Please enter a valid WhatsApp mobile number with country code (7 to 15 digits).",
+    },
   },
   { name: "email", label: "Email", type: "email", autoComplete: "email", inputMode: "email", maxLength: 120 },
   { name: "destination", label: "Travel destination", type: "text", placeholder: "Where would you like to travel?", autoComplete: "off", maxLength: 120 },
@@ -84,8 +89,6 @@ export const contactContent = {
     submitLabel: "Send enquiry",
     sendingLabel: "Sending",
     requiredNote: "Fields without “optional” are required.",
-    /** Shown above the button while no form service is connected (`enquiryEndpoint` is empty). */
-    offlineNote: "Online enquiries are not connected yet. To enquire now, please call",
     status: {
       invalid: "Please check the highlighted fields and try again.",
       unavailableTitle: "Your enquiry has not been sent",

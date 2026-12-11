@@ -1,0 +1,118 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(15, 23, 42, 0.54);
+  backdrop-filter: blur(4px);
+}
+
+.dialog {
+  width: min(100%, 32rem);
+  max-height: calc(100vh - 2.5rem);
+  overflow-y: auto;
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.75rem;
+  background: var(--rc-surface, #ffffff);
+  color: var(--rc-ink, #18202c);
+  border: 1px solid var(--rc-line, #e2e4ea);
+  border-radius: var(--rc-radius-lg, 1.15rem);
+  box-shadow: var(--rc-shadow-elevated);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--rc-font-display, "Manrope", sans-serif);
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--rc-ink, #18202c);
+}
+
+.description {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--rc-muted, #5a6578);
+}
+
+.body {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rc-line-subtle, #eff1f5);
+}
+
+.primary,
+.danger,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.7rem;
+  padding: 0.52rem 1.2rem;
+  font: 700 0.875rem / 1.25 var(--rc-font-sans, sans-serif);
+  border-radius: var(--rc-radius-sm, 0.6rem);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.primary {
+  background: var(--rc-publish, #ffd69f);
+  color: var(--rc-publish-ink, #1e241b);
+  border: 1px solid var(--rc-publish-border, #dfa85c);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--rc-publish-hover, #f5c175);
+  border-color: #ce9547;
+  color: var(--rc-publish-ink, #1e241b);
+}
+
+.danger {
+  background: var(--rc-danger, #c0392b);
+  color: #ffffff;
+  border: 1px solid var(--rc-danger, #c0392b);
+}
+
+.danger:hover:not(:disabled) {
+  background: var(--rc-danger-hover, #9e2b20);
+  border-color: var(--rc-danger-hover, #9e2b20);
+  color: #ffffff;
+}
+
+.secondary {
+  background: var(--rc-surface, #ffffff);
+  color: var(--rc-ink, #18202c);
+  border: 1px solid var(--rc-line-strong, #cbd2dc);
+}
+
+.secondary:hover:not(:disabled) {
+  background: #f4f6fa;
+  border-color: var(--rc-primary, #1e293b);
+}
+
+.primary:disabled,
+.danger:disabled,
+.secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

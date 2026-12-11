@@ -30,7 +30,13 @@ export default function HomeGallery({ content }: { content: GalleryContent }) {
                       className="galary-thumb"
                       {...(copy > 0 ? { 'aria-hidden': true, 'data-dup': '' } : {})}
                     >
-                      <MediaImg image={copy === 0 ? image : { ...image, alt: '' }} sizes="(min-width: 1200px) 250px, 200px" />
+                      <span
+                        className="rc-parallax-layer"
+                        data-parallax-group="gallery"
+                        data-parallax-index={index}
+                      >
+                        <MediaImg image={copy === 0 ? image : { ...image, alt: '' }} sizes="(min-width: 1200px) 250px, 200px" />
+                      </span>
                     </div>
                   )),
                 )}

@@ -1,4 +1,4 @@
-﻿/* Agency accents and surfaces layered over the original template. */
+/* Agency accents and surfaces layered over the original template. */
 body {
     background-color: var(--theme-bg-color2);
 }
@@ -500,6 +500,13 @@ body:has(> .agency-home-hero) .testimonial-sectoin .client-text a:hover h2 {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.65s ease;
+    pointer-events: none;
+}
+
+.rc-hero__video[data-ready="true"] {
+    opacity: 1;
 }
 
 .rc-hero__shade {
@@ -801,11 +808,8 @@ body:has(> .agency-home-hero) .destination-thumb .image-anime::after {
 body:has(> .agency-home-hero) .destination-thumb img {
     aspect-ratio: 10 / 11;
     border-radius: 0;
-    transition: transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-
-body:has(> .agency-home-hero) .destination-single-box:hover .destination-thumb img {
-    transform: scale(1.04);
+    transform: translate3d(var(--rc-hx, 0px), var(--rc-hy, 0px), 0) scale(var(--rc-hs, 1));
+    will-change: transform;
 }
 
 body:has(> .agency-home-hero) .destination-single-box .destination-content {
@@ -1154,16 +1158,23 @@ body:has(> .agency-home-hero) .gallery-marquee {
     --gw: clamp(168px, calc(12vw + 72px), 250px);
     --gg: clamp(12px, 1.4vw, 20px);
     overflow: hidden;
+    touch-action: pan-y;
+    cursor: grab;
+}
+
+body:has(> .agency-home-hero) .gallery-marquee:active {
+    cursor: grabbing;
 }
 
 body:has(> .agency-home-hero) .gelary-track {
     display: flex;
+    align-items: flex-start;
     gap: 0;
     width: max-content;
     animation: rc-gallery-loop 80s linear infinite;
 }
 
-body:has(> .agency-home-hero) .gallery-marquee:is(:hover, :focus-within) .gelary-track {
+body:has(> .agency-home-hero) .gallery-marquee:is(:hover, :focus-within, [data-gallery-paused="true"]) .gelary-track {
     animation-play-state: paused;
 }
 
@@ -1171,6 +1182,9 @@ body:has(> .agency-home-hero) .galary-thumb {
     flex: 0 0 var(--gw);
     min-width: 0;
     margin-right: var(--gg);
+    overflow: hidden;
+    border-radius: var(--home-card-radius, 18px);
+    line-height: 0;
 }
 
 body:has(> .agency-home-hero) .galary-thumb img {
@@ -1178,7 +1192,88 @@ body:has(> .agency-home-hero) .galary-thumb img {
     height: auto;
     aspect-ratio: 4 / 5;
     object-fit: cover;
-    border-radius: var(--home-card-radius, 18px);
+    border-radius: 0;
+    user-select: none;
+    -webkit-user-drag: none;
+    transform: translate3d(var(--rc-hx, 0px), var(--rc-hy, 0px), 0) scale(var(--rc-hs, 1));
+    will-change: transform;
+}
+
+/* Homepage-only blog card hover parallax (never touches /blog or /blog/[slug]) */
+body:has(> .agency-home-hero) .latest-blog-section .blog-thumb {
+    overflow: hidden;
+}
+
+body:has(> .agency-home-hero) .latest-blog-section .blog-thumb img {
+    transform: translate3d(var(--rc-hx, 0px), var(--rc-hy, 0px), 0) scale(var(--rc-hs, 1));
+    will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body:has(> .agency-home-hero) .destination-thumb img,
+    body:has(> .agency-home-hero) .galary-thumb img,
+    body:has(> .agency-home-hero) .latest-blog-section .blog-thumb img {
+        --rc-hx: 0px;
+        --rc-hy: 0px;
+        --rc-hs: 1;
+        transform: none !important;
+        will-change: auto;
+    }
+}
+
+/* Override Bootstrap 5's :root { scroll-behavior: smooth } on the homepage so GSAP
+   ScrollTrigger.refresh() measures true document coordinates synchronously after reload. */
+html:has(body > .agency-home-hero) {
+    scroll-behavior: auto !important;
+}
+
+/* Staggered inner-image parallax layer (Destinations, About Us, Travel Gallery) */
+body:has(> .agency-home-hero) .rc-parallax-layer {
+    display: block;
+    width: 100%;
+    height: 100%;
+    --rc-ps: 1.5;
+    transform: translate3d(var(--rc-px, 0%), var(--rc-py, 0%), 0) scale(var(--rc-ps, 1.5));
+    transition: transform var(--rc-px-dur, 0ms) cubic-bezier(0.22, 0.61, 0.36, 1);
+    will-change: transform;
+}
+
+@media (max-width: 1199px) {
+    body:has(> .agency-home-hero) .rc-parallax-layer {
+        --rc-ps: 1.44;
+    }
+}
+
+@media (max-width: 767px) {
+    body:has(> .agency-home-hero) .rc-parallax-layer {
+        --rc-ps: 1.44;
+    }
+}
+
+body:has(> .agency-home-hero) .destination__swiper {
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body:has(> .agency-home-hero) .destination__swiper :is(a, img) {
+    -webkit-user-drag: none;
+}
+
+body:has(> .agency-home-hero) .destination__swiper:active {
+    cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body:has(> .agency-home-hero) .rc-parallax-layer {
+        --rc-px: 0%;
+        --rc-py: 0%;
+        --rc-ps: 1;
+        transform: none;
+        transition: none;
+        will-change: auto;
+    }
 }
 
 @keyframes rc-gallery-loop {
@@ -1910,6 +2005,13 @@ body:has(> .agency-home-hero) .testimonial-sectoin .client-text a:hover h2 {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.65s ease;
+    pointer-events: none;
+}
+
+.rc-hero__video[data-ready="true"] {
+    opacity: 1;
 }
 
 .rc-hero__shade {
@@ -2211,11 +2313,8 @@ body:has(> .agency-home-hero) .destination-thumb .image-anime::after {
 body:has(> .agency-home-hero) .destination-thumb img {
     aspect-ratio: 10 / 11;
     border-radius: 0;
-    transition: transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-
-body:has(> .agency-home-hero) .destination-single-box:hover .destination-thumb img {
-    transform: scale(1.04);
+    transform: translate3d(var(--rc-hx, 0px), var(--rc-hy, 0px), 0) scale(var(--rc-hs, 1));
+    will-change: transform;
 }
 
 body:has(> .agency-home-hero) .destination-single-box .destination-content {
@@ -2564,16 +2663,23 @@ body:has(> .agency-home-hero) .gallery-marquee {
     --gw: clamp(168px, calc(12vw + 72px), 250px);
     --gg: clamp(12px, 1.4vw, 20px);
     overflow: hidden;
+    touch-action: pan-y;
+    cursor: grab;
+}
+
+body:has(> .agency-home-hero) .gallery-marquee:active {
+    cursor: grabbing;
 }
 
 body:has(> .agency-home-hero) .gelary-track {
     display: flex;
+    align-items: flex-start;
     gap: 0;
     width: max-content;
     animation: rc-gallery-loop 80s linear infinite;
 }
 
-body:has(> .agency-home-hero) .gallery-marquee:is(:hover, :focus-within) .gelary-track {
+body:has(> .agency-home-hero) .gallery-marquee:is(:hover, :focus-within, [data-gallery-paused="true"]) .gelary-track {
     animation-play-state: paused;
 }
 
@@ -2581,6 +2687,9 @@ body:has(> .agency-home-hero) .galary-thumb {
     flex: 0 0 var(--gw);
     min-width: 0;
     margin-right: var(--gg);
+    overflow: hidden;
+    border-radius: var(--home-card-radius, 18px);
+    line-height: 0;
 }
 
 body:has(> .agency-home-hero) .galary-thumb img {
@@ -2588,7 +2697,88 @@ body:has(> .agency-home-hero) .galary-thumb img {
     height: auto;
     aspect-ratio: 4 / 5;
     object-fit: cover;
-    border-radius: var(--home-card-radius, 18px);
+    border-radius: 0;
+    user-select: none;
+    -webkit-user-drag: none;
+    transform: translate3d(var(--rc-hx, 0px), var(--rc-hy, 0px), 0) scale(var(--rc-hs, 1));
+    will-change: transform;
+}
+
+/* Homepage-only blog card hover parallax (never touches /blog or /blog/[slug]) */
+body:has(> .agency-home-hero) .latest-blog-section .blog-thumb {
+    overflow: hidden;
+}
+
+body:has(> .agency-home-hero) .latest-blog-section .blog-thumb img {
+    transform: translate3d(var(--rc-hx, 0px), var(--rc-hy, 0px), 0) scale(var(--rc-hs, 1));
+    will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body:has(> .agency-home-hero) .destination-thumb img,
+    body:has(> .agency-home-hero) .galary-thumb img,
+    body:has(> .agency-home-hero) .latest-blog-section .blog-thumb img {
+        --rc-hx: 0px;
+        --rc-hy: 0px;
+        --rc-hs: 1;
+        transform: none !important;
+        will-change: auto;
+    }
+}
+
+/* Override Bootstrap 5's :root { scroll-behavior: smooth } on the homepage so GSAP
+   ScrollTrigger.refresh() measures true document coordinates synchronously after reload. */
+html:has(body > .agency-home-hero) {
+    scroll-behavior: auto !important;
+}
+
+/* Staggered inner-image parallax layer (Destinations, About Us, Travel Gallery) */
+body:has(> .agency-home-hero) .rc-parallax-layer {
+    display: block;
+    width: 100%;
+    height: 100%;
+    --rc-ps: 1.5;
+    transform: translate3d(var(--rc-px, 0%), var(--rc-py, 0%), 0) scale(var(--rc-ps, 1.5));
+    transition: transform var(--rc-px-dur, 0ms) cubic-bezier(0.22, 0.61, 0.36, 1);
+    will-change: transform;
+}
+
+@media (max-width: 1199px) {
+    body:has(> .agency-home-hero) .rc-parallax-layer {
+        --rc-ps: 1.44;
+    }
+}
+
+@media (max-width: 767px) {
+    body:has(> .agency-home-hero) .rc-parallax-layer {
+        --rc-ps: 1.44;
+    }
+}
+
+body:has(> .agency-home-hero) .destination__swiper {
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body:has(> .agency-home-hero) .destination__swiper :is(a, img) {
+    -webkit-user-drag: none;
+}
+
+body:has(> .agency-home-hero) .destination__swiper:active {
+    cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body:has(> .agency-home-hero) .rc-parallax-layer {
+        --rc-px: 0%;
+        --rc-py: 0%;
+        --rc-ps: 1;
+        transform: none;
+        transition: none;
+        will-change: auto;
+    }
 }
 
 @keyframes rc-gallery-loop {
@@ -4087,6 +4277,14 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
 .rc-contact-field :is(input, textarea)[aria-invalid="true"] {
     border-color: var(--rc-contact-error);
     box-shadow: inset 3px 0 0 var(--rc-contact-error);
+}
+
+.rc-contact-field__helper {
+    margin: 0.45rem 0 0;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--text-color);
+    opacity: 0.82;
 }
 
 .rc-contact-field__error {

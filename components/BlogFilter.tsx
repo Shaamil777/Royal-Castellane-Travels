@@ -4,9 +4,12 @@ import { useState } from 'react';
 import Link from 'next/link';
 import type { BlogPost, BlogCategory } from '@/content/blog';
 import { blogCategories } from '@/content/blog';
+import { objectPositionFor } from '@/content/media';
+import ResilientImage from './ResilientImage';
 
 type Props = {
   posts: readonly BlogPost[];
+  categories?: ReadonlyArray<{ slug: string; label: string }>;
 };
 
 function formatDate(iso: string): string {
@@ -18,19 +21,26 @@ function CategoryChip({ label }: { label: string }) {
   return <span className="rc-blog-chip">{label}</span>;
 }
 
-function FeaturedCard({ post }: { post: BlogPost }) {
+function FeaturedCard({
+  post,
+  categories = blogCategories,
+}: {
+  post: BlogPost;
+  categories?: ReadonlyArray<{ slug: string; label: string }>;
+}) {
   const categoryLabel =
-    blogCategories.find((c) => c.slug === post.category)?.label ?? post.category;
+    categories.find((c) => c.slug === post.category)?.label ?? post.category;
   return (
     <article className="rc-blog-featured__card" aria-label={`Featured article: ${post.title}`}>
       <div className="rc-blog-featured__image-wrap">
-        <img
+        <ResilientImage
           src={post.featuredImage.src}
           alt={post.featuredImage.alt}
           width={post.featuredImage.width}
           height={post.featuredImage.height}
           loading="lazy"
           decoding="async"
+          objectPosition={objectPositionFor(post.featuredImage)}
         />
       </div>
       <div className="rc-blog-featured__body">
@@ -66,20 +76,27 @@ function FeaturedCard({ post }: { post: BlogPost }) {
   );
 }
 
-function ArticleCard({ post }: { post: BlogPost }) {
+function ArticleCard({
+  post,
+  categories = blogCategories,
+}: {
+  post: BlogPost;
+  categories?: ReadonlyArray<{ slug: string; label: string }>;
+}) {
   const categoryLabel =
-    blogCategories.find((c) => c.slug === post.category)?.label ?? post.category;
+    categories.find((c) => c.slug === post.category)?.label ?? post.category;
   return (
     <article className="rc-blog-card">
       <div className="rc-blog-card__image-wrap">
         <Link href={`/blog/${post.slug}`} tabIndex={-1} aria-hidden="true">
-          <img
+          <ResilientImage
             src={post.featuredImage.src}
             alt={post.featuredImage.alt}
             width={post.featuredImage.width}
             height={post.featuredImage.height}
             loading="lazy"
             decoding="async"
+            objectPosition={objectPositionFor(post.featuredImage)}
           />
         </Link>
       </div>
@@ -103,11 +120,11 @@ function ArticleCard({ post }: { post: BlogPost }) {
   );
 }
 
-export default function BlogFilter({ posts }: Props) {
-  const [activeCategory, setActiveCategory] = useState<BlogCategory | 'all'>('all');
+export default function BlogFilter({ posts, categories = blogCategories }: Props) {
+  const [activeCategory, setActiveCategory] = useState<string>('all');
 
   // Derive categories that actually have published posts
-  const usedCategories = blogCategories.filter((cat) =>
+  const usedCategories = categories.filter((cat) =>
     posts.some((p) => p.category === cat.slug),
   );
 
@@ -165,7 +182,7 @@ export default function BlogFilter({ posts }: Props) {
         <section className="rc-blog-featured" aria-labelledby="rc-blog-featured-heading">
           <div className="rc-blog-container">
             <p className="rc-blog-eyebrow" id="rc-blog-featured-heading">Featured</p>
-            <FeaturedCard post={featuredPost} />
+            <FeaturedCard post={featuredPost} categories={categories} />
           </div>
         </section>
       )}
@@ -177,7 +194,7 @@ export default function BlogFilter({ posts }: Props) {
             <ul className="rc-blog-grid" role="list">
               {gridPosts.map((post) => (
                 <li key={post.slug}>
-                  <ArticleCard post={post} />
+                  <ArticleCard post={post} categories={categories} />
                 </li>
               ))}
             </ul>

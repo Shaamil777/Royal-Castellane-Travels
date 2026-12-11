@@ -23,7 +23,7 @@ export default function HomeBooking({ content }: { content: BookingContent }) {
         </svg>
         {content.destinationLabel}</h1>
         <div className="booking-input-box">
-        <input type="text" id="enquiry-destination" name="destination" placeholder={content.destinationPlaceholder} autoComplete="off" aria-label={content.destinationLabel} />
+        <input type="text" id="enquiry-destination" name="destination" maxLength={120} placeholder={content.destinationPlaceholder} autoComplete="off" aria-label={content.destinationLabel} />
         </div>
         </div>
         <div className="bokking-main-card">

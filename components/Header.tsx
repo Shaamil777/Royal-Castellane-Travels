@@ -3,15 +3,21 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import AgencyLogo from "@/components/AgencyLogo";
-import { headerCta, isNavActive, mainNav, visibleNav } from "@/content/site";
+import { headerCta as defaultHeaderCta, isNavActive, mainNav as defaultMainNav, visibleNav, type NavItem } from "@/content/site";
 import { useSiteMenu } from "@/components/SiteMenu";
 
-export default function Header() {
+export default function Header({
+  navItems = defaultMainNav,
+  cta = defaultHeaderCta,
+}: {
+  navItems?: readonly NavItem[];
+  cta?: { label: string; href: string };
+}) {
   const pathname = usePathname();
   const { open, toggle } = useSiteMenu();
   const menuItems = (
     <ul className="nav_scroll">
-      {visibleNav(mainNav).map((item) => {
+      {visibleNav(navItems).map((item) => {
         const active = isNavActive(item, pathname);
         return (
           <li key={item.href}>
@@ -71,7 +77,7 @@ export default function Header() {
               <div className="header-right-wrapper">
                 <div className="header-sidebar">
                   <div className="header-btn">
-                    <Link href={headerCta.href}>{headerCta.label} {bookArrowSvg}</Link>
+                    <Link href={cta.href}>{cta.label} {bookArrowSvg}</Link>
                   </div>
                 </div>
               </div>

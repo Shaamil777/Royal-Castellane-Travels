@@ -1,0 +1,142 @@
+{
+  "destinations": [
+    {
+      "slug": "kerala",
+      "name": "Kerala",
+      "description": null,
+      "region": null,
+      "featured": null,
+      "href": "/contact",
+      "position": 0,
+      "visible": true,
+      "cover": {
+        "src": "/assets/images/royal-castellane/kerala-backwaters.webp",
+        "alt": "A houseboat on the Kerala backwaters",
+        "width": 342,
+        "height": 320,
+        "src2x": "/assets/images/royal-castellane/kerala-backwaters@2x.webp",
+        "width2x": 700
+      }
+    },
+    {
+      "slug": "goa",
+      "name": "Goa",
+      "description": null,
+      "region": null,
+      "featured": null,
+      "href": "/contact",
+      "position": 1,
+      "visible": true,
+      "cover": {
+        "src": "/assets/images/royal-castellane/goa-beach.webp",
+        "alt": "A golden beach in Goa",
+        "width": 342,
+        "height": 320,
+        "src2x": "/assets/images/royal-castellane/goa-beach@2x.webp",
+        "width2x": 700
+      }
+    },
+    {
+      "slug": "bali",
+      "name": "Bali",
+      "description": null,
+      "region": null,
+      "featured": null,
+      "href": "/contact",
+      "position": 2,
+      "visible": true,
+      "cover": {
+        "src": "/assets/images/royal-castellane/bali-temple.webp",
+        "alt": "Temple gateway in Bali",
+        "width": 342,
+        "height": 320,
+        "src2x": "/assets/images/royal-castellane/bali-temple@2x.webp",
+        "width2x": 700
+      }
+    },
+    {
+      "slug": "switzerland",
+      "name": "Switzerland",
+      "description": null,
+      "region": null,
+      "featured": null,
+      "href": "/contact",
+      "position": 3,
+      "visible": true,
+      "cover": {
+        "src": "/assets/images/royal-castellane/swiss-alps.webp",
+        "alt": "Hiker in the Swiss Alps",
+        "width": 342,
+        "height": 320,
+        "src2x": "/assets/images/royal-castellane/swiss-alps@2x.webp",
+        "width2x": 700,
+        "focal": {
+          "x": 50,
+          "y": 40
+        }
+      }
+    },
+    {
+      "slug": "singapore",
+      "name": "Singapore",
+      "description": null,
+      "region": null,
+      "featured": null,
+      "href": "/contact",
+      "position": 4,
+      "visible": true,
+      "cover": {
+        "src": "/assets/images/royal-castellane/singapore-bay.webp",
+        "alt": "Singapore skyline at dusk",
+        "width": 346,
+        "height": 361,
+        "src2x": "/assets/images/royal-castellane/singapore-bay@2x.webp",
+        "width2x": 700
+      }
+    }
+  ],
+  "leadership": [
+    {
+      "slug": "sudheesh-kumar-valappil",
+      "name": "SUDHEESH KUMAR V",
+      "designation": "Director",
+      "position": 1,
+      "visible": true,
+      "portrait": {
+        "src": "/assets/images/royal-castellane/leadership/sudheesh-kumar-valappil.webp",
+        "width": 640,
+        "height": 800,
+        "src2x": "/assets/images/royal-castellane/leadership/sudheesh-kumar-valappil@2x.webp",
+        "width2x": 1280,
+        "alt": "Portrait of Sudheesh Kumar Valappil, Director",
+        "focal": {
+          "x": 50,
+          "y": 25
+        }
+      },
+      "short_description": null,
+      "biography": null
+    },
+    {
+      "slug": "abdul-samad-muthassikavu",
+      "name": "ABDUL SAMAD MK",
+      "designation": "Director",
+      "position": 2,
+      "visible": true,
+      "portrait": {
+        "src": "/assets/images/royal-castellane/leadership/abdul-samad-muthassikavu.webp",
+        "width": 640,
+        "height": 800,
+        "src2x": "/assets/images/royal-castellane/leadership/abdul-samad-muthassikavu@2x.webp",
+        "width2x": 1280,
+        "alt": "Portrait of Abdul Samad Muthassikavu, Director",
+        "focal": {
+          "x": 50,
+          "y": 25
+        }
+      },
+      "short_description": null,
+      "biography": null
+    }
+  ]
+}

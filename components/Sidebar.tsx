@@ -7,12 +7,28 @@ import AgencyLogo from "@/components/AgencyLogo";
 import PhoneLinks from "@/components/PhoneLinks";
 import { useFocusTrap, useSiteMenu } from "@/components/SiteMenu";
 import { agency } from "@/content/agency";
-import { headerCta, isNavActive, mainNav, visibleNav } from "@/content/site";
+import { headerCta as defaultHeaderCta, isNavActive, mainNav as defaultMainNav, visibleNav, type NavItem } from "@/content/site";
 
 /**
  * Desktop hamburger panel. At compact desktop widths it also carries the primary navigation.
  */
-export default function Sidebar() {
+export default function Sidebar({
+  agencyName = agency.name,
+  location = agency.location,
+  tagline = agency.tagline,
+  address = agency.address,
+  cta = defaultHeaderCta,
+  navItems = defaultMainNav,
+  socialLinks = agency.socialLinks,
+}: {
+  agencyName?: string;
+  location?: string;
+  tagline?: string;
+  address?: string;
+  cta?: { label: string; href: string };
+  navItems?: readonly NavItem[];
+  socialLinks?: ReadonlyArray<{ href: string; label: string; iconClass: string }>;
+} = {}) {
   const { open, close } = useSiteMenu();
   const pathname = usePathname();
   const isOpen = open === 'sidebar';
@@ -60,7 +76,7 @@ export default function Sidebar() {
           </Link>
           <nav className="rc-drawer__navigation" aria-label="Primary">
             <ul>
-              {visibleNav(mainNav).map((item) => (
+              {visibleNav(navItems).map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
@@ -75,25 +91,25 @@ export default function Sidebar() {
           </nav>
           <h2 className="rc-drawer__title">About Us</h2>
           <p className="rc-drawer__text">
-            {agency.name} is a travel agency in {agency.location}. {agency.tagline}.
+            {agencyName} is a travel agency in {location}. {tagline}.
           </p>
-          <Link href={headerCta.href} className="rc-drawer__cta" onClick={() => close({ restoreFocus: false })}>
-            {headerCta.label}
+          <Link href={cta.href} className="rc-drawer__cta" onClick={() => close({ restoreFocus: false })}>
+            {cta.label}
           </Link>
           <h2 className="rc-drawer__title">Contact Info</h2>
           <ul className="rc-drawer__list">
             <li>
               <span className="rc-drawer__label">Address</span>
-              {agency.address}
+              {address}
             </li>
             <li>
               <span className="rc-drawer__label">Phone</span>
               <PhoneLinks separator={<br />} />
             </li>
           </ul>
-          {agency.socialLinks.length > 0 && (
+          {socialLinks.length > 0 && (
             <ul className="rc-drawer__social">
-              {agency.socialLinks.map(({ href, label, iconClass }) => (
+              {socialLinks.map(({ href, label, iconClass }) => (
                 <li key={href}>
                   <a href={href} aria-label={label}>
                     <i className={iconClass} aria-hidden="true"></i>

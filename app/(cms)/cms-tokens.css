@@ -1,0 +1,165 @@
+.rc-cms-root {
+  /* ==========================================================================
+     Royal Castellane Holidays — Premium SaaS Content Workspace Design System
+     Strictly isolated to .rc-cms-root (zero leakage to public website)
+     Typography: Manrope (Headings) + DM Sans (Body & UI)
+     Foundation: #5B634F Olive | #FFD69F Champagne Gold | #FFFFFF White
+     Workspace Accents: Deep Navy, Sapphire Blue, Muted Lavender, Terracotta, Sand
+     ========================================================================== */
+
+  /* Royal Castellane Brand Core (also preserves exact original sidebar tokens) */
+  --rc-olive: #5b634f;
+  --rc-olive-hover: #484f40;
+  --rc-olive-soft: #eff1ea;
+  --rc-sidebar: #30362b;
+  --rc-sidebar-deep: #252b23;
+  --rc-gold: #ffd69f;
+  --rc-gold-hover: #f5c37e;
+  --rc-gold-soft: #fff2dc;
+  --rc-gold-subtle: #fffaf0;
+
+  /* Rich SaaS Workspace Surfaces & Ink */
+  --rc-paper: #f6f5f2;
+  --rc-paper-alt: #eceae4;
+  --rc-surface: #ffffff;
+  --rc-surface-subtle: #faf9f6;
+
+  --rc-brand-ink: #1e241b;
+  --rc-ink: #18202c;
+  --rc-ink-soft: #334155;
+  --rc-muted: #5a6578;
+  --rc-line: #e2e4ea;
+  --rc-line-strong: #cbd2dc;
+  --rc-line-subtle: #eff1f5;
+
+  /* Primary Action — Deep Navy (NOT green) */
+  --rc-primary: #1e293b;
+  --rc-primary-hover: #0f172a;
+  --rc-primary-active: #090e1a;
+
+  /* Publish Action — Champagne Gold with Deep Ink Contrast */
+  --rc-publish: #ffd69f;
+  --rc-publish-hover: #f5c175;
+  --rc-publish-border: #dfa85c;
+  --rc-publish-ink: #1e241b;
+  --rc-publish-bg: #eefaf6;
+  --rc-publish-badge-border: #a7e3cf;
+  --rc-publish-badge-ink: #0f6853;
+
+  /* Category & Action Accents */
+  --rc-blue: #2563eb;
+  --rc-blue-hover: #1d4ed8;
+  --rc-blue-bg: #eff6ff;
+  --rc-blue-border: #bfdbfe;
+  --rc-blue-ink: #1e40af;
+
+  --rc-lavender: #6d28d9;
+  --rc-lavender-hover: #5b21b6;
+  --rc-lavender-bg: #f5f3ff;
+  --rc-lavender-border: #ddd6fe;
+  --rc-lavender-ink: #5b21b6;
+
+  --rc-terracotta: #c2410c;
+  --rc-terracotta-hover: #9a3412;
+  --rc-terracotta-bg: #fff5f0;
+  --rc-terracotta-border: #fed7aa;
+  --rc-terracotta-ink: #9a3412;
+
+  --rc-sand-bg: #fffbf2;
+  --rc-sand-border: #f0d7a8;
+  --rc-sand-ink: #7a4c0f;
+
+  --rc-teal-bg: #f0fdfa;
+  --rc-teal-border: #99f6e4;
+  --rc-teal-ink: #0f766e;
+
+  --rc-danger: #c0392b;
+  --rc-danger-hover: #9e2b20;
+  --rc-danger-bg: #fef2f2;
+  --rc-danger-border: #fecaca;
+
+  --rc-success: #0f766e;
+  --rc-success-bg: #f0fdfa;
+  --rc-warning: #92400e;
+  --rc-warning-bg: #fffbeb;
+  --rc-warning-border: #fde68a;
+
+  /* Typography — Manrope (Headings) + DM Sans (Body & UI) */
+  --rc-font-sans: var(--rc-font-sans-loaded), "DM Sans", system-ui, -apple-system, sans-serif;
+  --rc-font-display: var(--rc-font-display-loaded), "Manrope", system-ui, -apple-system, sans-serif;
+
+  --rc-text-page-title: 800 clamp(1.75rem, 2.7vw, 2.25rem) / 1.15 var(--rc-font-display);
+  --rc-text-welcome-title: 800 clamp(1.85rem, 2.9vw, 2.4rem) / 1.12 var(--rc-font-display);
+  --rc-text-section-title: 700 clamp(1.15rem, 1.6vw, 1.35rem) / 1.25 var(--rc-font-display);
+  --rc-text-card-title: 700 1rem / 1.35 var(--rc-font-display);
+  --rc-text-body: 400 0.9375rem / 1.6 var(--rc-font-sans);
+  --rc-text-meta: 400 0.8125rem / 1.45 var(--rc-font-sans);
+  --rc-text-label: 600 0.8125rem / 1.35 var(--rc-font-sans);
+  --rc-text-eyebrow: 700 0.72rem / 1.2 var(--rc-font-sans);
+  --rc-text-stat: 800 1.9rem / 1.1 var(--rc-font-display);
+
+  /* Spacing & Geometry */
+  --rc-radius-xs: 0.4rem;
+  --rc-radius-sm: 0.6rem;
+  --rc-radius-md: 0.9rem;
+  --rc-radius-lg: 1.15rem;
+  --rc-radius-xl: 1.4rem;
+  --rc-radius-pill: 999px;
+
+  /* Elevation */
+  --rc-shadow-xs: 0 1px 2px rgb(15 23 42 / 4%);
+  --rc-shadow-card: 0 1px 3px rgb(15 23 42 / 4%), 0 8px 24px -14px rgb(15 23 42 / 9%);
+  --rc-shadow-card-hover: 0 6px 16px -4px rgb(15 23 42 / 8%), 0 16px 32px -16px rgb(15 23 42 / 14%);
+  --rc-shadow-elevated: 0 24px 54px -16px rgb(15 23 42 / 24%);
+
+  --rc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--rc-paper);
+  color: var(--rc-ink);
+  font-family: var(--rc-font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.58;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.rc-cms-root *,
+.rc-cms-root *::before,
+.rc-cms-root *::after {
+  box-sizing: border-box;
+}
+
+.rc-cms-root ::selection {
+  background: var(--rc-gold);
+  color: var(--rc-brand-ink);
+}
+
+.rc-cms-root :where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--rc-blue);
+  outline-offset: 2px;
+}
+
+.rc-cms-root :where(button, input, select, textarea) {
+  font-family: inherit;
+}
+
+.rc-cms-root :where(ul, ol) {
+  padding-left: 1.25rem;
+}
+
+.rc-cms-root :where(dd) {
+  margin-left: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-cms-root *,
+  .rc-cms-root *::before,
+  .rc-cms-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

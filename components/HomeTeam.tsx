@@ -1,6 +1,7 @@
 'use client';
 
 import type { TeamMember } from '@/content/agency';
+import ResilientImage from './ResilientImage';
 
 const WOW_DELAYS = [undefined, '300ms', '400ms', '600ms'] as const;
 
@@ -26,7 +27,7 @@ export default function HomeTeam({ members }: { members: readonly TeamMember[] }
             <div key={member.name} className="col-xl-3 col-lg-4 col-md-6 advance-item">
               <div className="team-single-box wow fadeInUp" data-wow-delay={WOW_DELAYS[index]}>
                 <div className="team-thumb">
-                  <figure><img src={member.image} alt={member.imageAlt} /></figure>
+                  <figure><ResilientImage src={member.image} alt={member.imageAlt} /></figure>
                   {member.socialLinks && member.socialLinks.length > 0 && (
                     <ul className="team-social">
                       {member.socialLinks.map(({ href, label, iconClass }) => (

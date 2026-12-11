@@ -132,9 +132,6 @@ export const sampleHomePackages = [
 // later) and the sections render without further code changes.
 // ---------------------------------------------------------------------------
 
-/** Where enquiry and newsletter forms are sent. Leave empty until the agency has its own form service. */
-export const enquiryEndpoint = "";
-
 export type BlogPost = Readonly<{
   title: string;
   href: string;

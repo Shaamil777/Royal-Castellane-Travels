@@ -60,6 +60,7 @@ export type DatePickerProps = {
   /** Earliest selectable date, YYYY-MM-DD. Earlier days are shown muted and cannot be chosen. */
   min?: string;
   placeholder?: string;
+  initialValue?: string;
   required?: boolean;
   invalid?: boolean;
   describedBy?: string;
@@ -77,7 +78,7 @@ export type DatePickerProps = {
  * overflow, transform or stacking context can clip or trap it, and opening/closing never
  * shifts the page layout.
  */
-export default function DatePicker({ id, name, label, min, placeholder = 'Select a date', required, invalid, describedBy, onValueChange, onFieldBlur }: DatePickerProps) {
+export default function DatePicker({ id, name, label, min, initialValue = '', placeholder = 'Select a date', required, invalid, describedBy, onValueChange, onFieldBlur }: DatePickerProps) {
   const uid = useId();
   const popupId = `${uid}-popup`;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -86,7 +87,7 @@ export default function DatePicker({ id, name, label, min, placeholder = 'Select
   const popupRef = useRef<HTMLDivElement>(null);
   const exitTimer = useRef<number | undefined>(undefined);
   const valueRef = useRef('');
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState(initialValue);
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [view, setView] = useState<{ y: number; m: number }>({ y: 2000, m: 0 });
