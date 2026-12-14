@@ -727,4 +727,33 @@
   .modalToolbar {
     grid-template-columns: minmax(0, 1fr);
   }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
+    gap: 0.85rem;
+  }
+  .metadata div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+  .modalBackdrop {
+    padding: 0.5rem;
+  }
+  .modalDialog {
+    max-height: 94dvh;
+    border-radius: var(--rc-radius-md, 0.9rem);
+  }
+  .modalHeader,
+  .modalToolbar,
+  .modalBody,
+  .modalFooter {
+    padding-inline: 1rem;
+  }
+  .modalGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+  .modalFooter {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }

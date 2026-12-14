@@ -95,7 +95,7 @@ export default async function NotificationsPage({
               const sourceLabel = enquirySourceLabels[n.source] ?? n.source;
               return (
                 <li key={n.id} className={styles.notificationRow} data-unread={n.is_read ? undefined : "true"}>
-                  <Link href={`/admin/enquiries/${n.enquiry_id}`} prefetch={false} className={styles.entry} style={{ flex: "1 1 20rem" }}>
+                  <Link href={`/admin/enquiries/${n.enquiry_id}`} prefetch={false} className={styles.entry} style={{ flex: "1 1 min(100%, 16rem)" }}>
                     <span className={styles.entryName}>
                       {presentation.title}
                       {!n.is_read && <span className={styles.unreadPill}>Unread</span>}

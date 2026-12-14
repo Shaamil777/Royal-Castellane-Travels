@@ -365,5 +365,57 @@
 .confirmList { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; font-size: 0.88rem; }
 
 @media (max-width: 44rem) {
-  .metricRow { grid-template-columns: 1fr; }
+  .page {
+    padding: 1.15rem 1rem 3rem;
+    gap: 1.25rem;
+  }
+  .card,
+  .releaseCard {
+    padding: 1.1rem 1rem;
+  }
+  .manifestBox {
+    padding: 0.95rem;
+  }
+  .metricRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .metricTile {
+    padding: 0.75rem 0.5rem;
+    text-align: center;
+  }
+  .draftLabel {
+    flex: 1 1 100%;
+  }
+  .publishActionBar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .button,
+  .secondary,
+  .secondaryButton,
+  .dangerOutline {
+    white-space: normal;
+    text-align: center;
+    width: 100%;
+  }
+  .heading .secondary {
+    width: auto;
+  }
+  .historyTop {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .historyRight {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .historyRight .secondary {
+    width: auto;
+  }
 }
