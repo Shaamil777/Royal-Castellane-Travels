@@ -3,7 +3,6 @@ import Link from 'next/link';
 import type { homeContent } from '@/content/home';
 import MediaImg from '@/components/MediaImg';
 import SectionHeading from '@/components/SectionHeading';
-import EditorialOrnament from '@/components/EditorialOrnament';
 
 type DestinationsContent = typeof homeContent.destinations;
 
@@ -13,7 +12,6 @@ const CARD_SIZES = '(min-width: 1400px) 24vw, (min-width: 1200px) 25vw, (min-wid
 export default function HomeDestinations({ content, children }: { content: DestinationsContent; children?: ReactNode }) {
   return (
     <div className="destination-section" id="destinations">
-      <EditorialOrnament variant="compass" position="top-right" speed={1.1} />
       <div className="auto-container">
         {children}
         <div className="row align-items-center">

@@ -646,32 +646,6 @@ export function initSiteScrollAnimations(
         const widgets = Array.from(footer.querySelectorAll<HTMLElement>(".footer-widget-content"));
         revealOnScroll(widgets, footer, { y: 26, stagger: 0.1, duration: 0.82, start: "top 92%" });
       }
-
-      // Q. Editorial White/Ivory Travel Ornaments — gentle scroll parallax drift + slow compass turn
-      const ornaments = Array.from(document.querySelectorAll<HTMLElement>("[data-rc-ornament]"));
-      ornaments.forEach((ornament) => {
-        const speed = Number(ornament.dataset.ornamentSpeed) || 1;
-        const kind = ornament.dataset.rcOrnament;
-        const drift = Math.round(42 * speed);
-        const triggerEl = ornament.parentElement || ornament;
-        const fromVars: Record<string, unknown> = { y: -drift };
-        const toVars: Record<string, unknown> = {
-          y: drift,
-          ease: "none",
-          scrollTrigger: {
-            trigger: triggerEl,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: cfg.scrub + 0.15,
-            invalidateOnRefresh: true,
-          },
-        };
-        if (kind === "compass") {
-          fromVars.rotation = -18;
-          toVars.rotation = 22;
-        }
-        gsap.fromTo(ornament, fromVars, toVars);
-      });
     });
   };
 

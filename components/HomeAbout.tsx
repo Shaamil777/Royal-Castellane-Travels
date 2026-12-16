@@ -3,7 +3,6 @@ import type { homeContent } from '@/content/home';
 import ArrowIcon from '@/components/ArrowIcon';
 import MediaImg from '@/components/MediaImg';
 import SectionHeading from '@/components/SectionHeading';
-import EditorialOrnament from '@/components/EditorialOrnament';
 
 type AboutContent = typeof homeContent.about;
 
@@ -11,7 +10,6 @@ type AboutContent = typeof homeContent.about;
 export default function HomeAbout({ content }: { content: AboutContent }) {
   return (
     <div className="about-section-one">
-      <EditorialOrnament variant="routes" position="bottom-right" speed={0.9} />
       <div className="auto-container">
         <div className="row">
           <div className="col-xl-6">
