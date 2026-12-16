@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import MediaImg from '@/components/MediaImg';
+import EditorialOrnament from '@/components/EditorialOrnament';
 import type { LeadershipContent } from '@/content/leadership';
 type Variant = 'home' | 'about';
 /** Reveal order: each item's `--rv-i` becomes a transition delay in the stylesheet. */
@@ -44,6 +45,7 @@ export default function Leadership({ content, variant }: { content: LeadershipCo
   const id = `rc-leaders-${variant}-heading`;
   return (
     <section ref={ref} className={`rc-leaders rc-leaders--${variant}`} aria-labelledby={id}>
+      <EditorialOrnament variant="contours" position="top-right" speed={0.85} />
       <div className="rc-leaders__inner">
         <header className="rc-leaders__head">
           <p className="rc-leaders__eyebrow" data-rv style={step(0)}>{content.eyebrow}</p>

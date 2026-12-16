@@ -35,11 +35,11 @@ export type DestinationItem = Readonly<{
 }>;
 
 const destinationImages: readonly MediaImage[] = [
-  photo("kerala-backwaters.webp", { width: 342, height: 320, width2x: 700 }, sampleHomeDestinations[0].alt),
-  photo("goa-beach.webp", { width: 342, height: 320, width2x: 700 }, sampleHomeDestinations[1].alt),
-  photo("bali-temple.webp", { width: 342, height: 320, width2x: 700 }, sampleHomeDestinations[2].alt),
-  photo("swiss-alps.webp", { width: 342, height: 320, width2x: 700 }, sampleHomeDestinations[3].alt, { x: 50, y: 40 }),
-  photo("singapore-bay.webp", { width: 346, height: 361, width2x: 700 }, sampleHomeDestinations[4].alt),
+  photo("kerala-backwaters.webp", { width: 960, height: 900, width2x: 1600 }, sampleHomeDestinations[0].alt),
+  photo("goa-beach.webp", { width: 960, height: 900, width2x: 1600 }, sampleHomeDestinations[1].alt),
+  photo("bali-temple.webp", { width: 960, height: 900, width2x: 1600 }, sampleHomeDestinations[2].alt),
+  photo("swiss-alps.webp", { width: 960, height: 900, width2x: 1600 }, sampleHomeDestinations[3].alt, { x: 50, y: 40 }),
+  photo("singapore-bay.webp", { width: 960, height: 900, width2x: 1600 }, sampleHomeDestinations[4].alt),
 ];
 
 const galleryFiles = [
@@ -98,13 +98,13 @@ export const homeContent = {
     images: {
       back: photo(
         "about-road-expedition.webp",
-        { width: 460, height: 575, width2x: 920 },
+        { width: 960, height: 1200, width2x: 1600 },
         "Travellers beside a jeep on a Himalayan mountain road",
         { x: 50, y: 55 },
       ),
       front: photo(
         "about-mountain-viewpoint.webp",
-        { width: 453, height: 575, width2x: 906 },
+        { width: 960, height: 1200, width2x: 1600 },
         "A traveller breathing in the view above the clouds",
         { x: 50, y: 30 },
       ),
@@ -113,7 +113,7 @@ export const homeContent = {
 
   gallery: {
     heading: { eyebrow: "Gallery", lines: ["see our travel", "photography"] } as SectionHeadingContent,
-    items: galleryFiles.map((file, index) => photo(file, { width: 384, height: 500, width2x: 768 }, homepageGalleryDescriptions[index])),
+    items: galleryFiles.map((file, index) => photo(file, { width: 960, height: 1250, width2x: 1536 }, homepageGalleryDescriptions[index])),
   },
 
   rating: {

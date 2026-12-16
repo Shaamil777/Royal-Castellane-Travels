@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { initStaggeredParallax } from '@/lib/staggered-parallax';
+import { initSiteScrollAnimations } from '@/lib/scroll-animations';
 
 const scripts = [
   '/assets/js/jquery.js',
@@ -34,6 +35,7 @@ export default function ScriptLoader() {
     let isCancelled = false;
     let cleanupTestimonialScroll: (() => void) | undefined;
     let cleanupParallax: (() => void) | undefined;
+    let cleanupScrollAnimations: (() => void) | undefined;
 
     const loadSequential = async () => {
       for (const src of scripts) {
@@ -162,6 +164,7 @@ export default function ScriptLoader() {
           try {
             w.gsap.registerPlugin(w.ScrollTrigger);
             cleanupParallax = initStaggeredParallax(w.gsap, w.ScrollTrigger, swiperRef.current);
+            cleanupScrollAnimations = initSiteScrollAnimations(w.gsap, w.ScrollTrigger);
           } catch {
             // ignore
           }
@@ -189,6 +192,7 @@ export default function ScriptLoader() {
 
     return () => {
       isCancelled = true;
+      cleanupScrollAnimations?.();
       cleanupParallax?.();
       cleanupTestimonialScroll?.();
       if (swiperRef.current && !swiperRef.current.destroyed) {

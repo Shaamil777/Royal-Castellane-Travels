@@ -1,6 +1,7 @@
 import type { homeContent } from '@/content/home';
 import MediaImg from '@/components/MediaImg';
 import SectionHeading from '@/components/SectionHeading';
+import EditorialOrnament from '@/components/EditorialOrnament';
 
 type GalleryContent = typeof homeContent.gallery;
 
@@ -11,6 +12,7 @@ type GalleryContent = typeof homeContent.gallery;
 export default function HomeGallery({ content }: { content: GalleryContent }) {
   return (
     <div className="photography-sectoin">
+      <EditorialOrnament variant="routes" position="top-right" speed={1} />
       <div className="auto-container">
         <div className="row align-items-center pb-50">
           <div className="col-lg-9">

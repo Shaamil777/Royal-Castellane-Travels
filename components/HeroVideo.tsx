@@ -103,9 +103,13 @@ export default function HeroVideo({
   return (
     <section
       className="rc-hero agency-home-hero"
-      style={{ backgroundImage: `url(${poster})` }}
       data-hero-video={showVideo ? (videoReady ? 'playing' : 'loading') : 'poster'}
     >
+      <div
+        className="rc-hero__poster"
+        style={{ backgroundImage: `url(${poster})` }}
+        aria-hidden="true"
+      />
       {showVideo && (
         <video
           ref={videoRef}
@@ -130,16 +134,18 @@ export default function HeroVideo({
           ))}
         </video>
       )}
-      <div className="rc-hero__shade" aria-hidden="true" />
       <div className="auto-container rc-hero__inner">
-        <p className="rc-hero__eyebrow">{eyebrow}</p>
+        <p className="rc-hero__eyebrow" data-hero-anim="eyebrow">{eyebrow}</p>
         <h1 className="rc-hero__title">
-          <span className="rc-hero__title-line1">Where Every Journey</span>
-          <br className="rc-hero__title-br" />
-          <span className="rc-hero__title-line2">Becomes Royal</span>
+          <span className="rc-hero__title-mask">
+            <span className="rc-hero__title-line1" data-hero-anim="line1">Where Every Journey</span>
+          </span>
+          <span className="rc-hero__title-mask">
+            <span className="rc-hero__title-line2" data-hero-anim="line2">Becomes Royal</span>
+          </span>
         </h1>
-        <p className="rc-hero__lead">{lead}</p>
-        <div className="rc-hero__actions header-btn">
+        <p className="rc-hero__lead" data-hero-anim="lead">{lead}</p>
+        <div className="rc-hero__actions header-btn" data-hero-anim="cta">
           <Link href={ctaHref}>
             {ctaLabel}
             <svg width="16" height="12" viewBox="0 0 16 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -147,10 +153,24 @@ export default function HeroVideo({
             </svg>
           </Link>
         </div>
-        <p className="rc-hero__proof">
-          Rated {rating.toFixed(1)} on Google · Your Journey, Our Priority
-        </p>
+        <div className="rc-hero__proof-pill" data-hero-anim="proof">
+          <span className="rc-hero__proof-star" aria-hidden="true">★</span>
+          <p className="rc-hero__proof">
+            Rated {rating.toFixed(1)} on Google · Your Journey, Our Priority
+          </p>
+        </div>
       </div>
+      <a
+        href="#destinations"
+        className="rc-hero__scroll-cue"
+        aria-label="Scroll to explore destinations"
+        data-hero-anim="cue"
+      >
+        <span className="rc-hero__scroll-label">Explore</span>
+        <span className="rc-hero__scroll-line" aria-hidden="true">
+          <span className="rc-hero__scroll-dot" />
+        </span>
+      </a>
       {showVideo && (
         <button
           type="button"

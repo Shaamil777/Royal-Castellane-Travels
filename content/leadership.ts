@@ -26,10 +26,10 @@ export type LeadershipMember = Readonly<{
  */
 const portrait = (slug: string, alt: string): MediaImage => ({
   src: asset(`${slug}.webp`),
-  width: 640,
-  height: 800,
+  width: 800,
+  height: 1000,
   src2x: asset(`${slug}@2x.webp`),
-  width2x: 1280,
+  width2x: 1600,
   alt,
   focal: { x: 50, y: 25 },
 });

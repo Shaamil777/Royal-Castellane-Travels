@@ -28,10 +28,10 @@ const asset = (file: string) => `/assets/images/royal-castellane/${file}`;
  */
 export const defaultHeroImage: MediaImage = {
   src: asset("bg-coast-1280.webp"),
-  width: 1280,
-  height: 427,
+  width: 1920,
+  height: 640,
   src2x: asset("inner-page-coast.webp"),
-  width2x: 1920,
+  width2x: 2560,
   alt: "",
   focal: { x: 50, y: 45 },
 };

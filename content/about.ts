@@ -38,10 +38,10 @@ export const aboutContent = {
      */
     image: {
       src: asset("about-road-expedition.webp"),
-      width: 460,
-      height: 575,
+      width: 960,
+      height: 1200,
       src2x: asset("about-road-expedition@2x.webp"),
-      width2x: 920,
+      width2x: 1600,
       alt: "A white jeep parked on a mountain road while two travellers look out over snow-capped peaks",
       focal: { x: 50, y: 45 },
     } as MediaImage,

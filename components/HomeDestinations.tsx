@@ -3,15 +3,17 @@ import Link from 'next/link';
 import type { homeContent } from '@/content/home';
 import MediaImg from '@/components/MediaImg';
 import SectionHeading from '@/components/SectionHeading';
+import EditorialOrnament from '@/components/EditorialOrnament';
 
 type DestinationsContent = typeof homeContent.destinations;
 
-const CARD_SIZES = '(min-width: 1200px) 302px, (min-width: 768px) 354px, calc(100vw - 40px)';
+const CARD_SIZES = '(min-width: 1400px) 24vw, (min-width: 1200px) 25vw, (min-width: 768px) 46vw, calc(100vw - 32px)';
 
 /** Destination carousel. `children` (the enquiry card) is rendered above the heading. */
 export default function HomeDestinations({ content, children }: { content: DestinationsContent; children?: ReactNode }) {
   return (
     <div className="destination-section" id="destinations">
+      <EditorialOrnament variant="compass" position="top-right" speed={1.1} />
       <div className="auto-container">
         {children}
         <div className="row align-items-center">
@@ -19,8 +21,10 @@ export default function HomeDestinations({ content, children }: { content: Desti
             <SectionHeading heading={content.heading} />
           </div>
         </div>
+      </div>
+      <div className="container-fluid rc-destinations-fluid">
         <div className="row">
-          <div className="col-lg-12">
+          <div className="col-lg-12 px-0">
             <div className="custom-swiper-slider">
               <div className="swiper destination__swiper">
                 <div className="swiper-wrapper">

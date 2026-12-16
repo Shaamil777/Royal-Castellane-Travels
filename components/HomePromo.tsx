@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { homeContent } from '@/content/home';
 import ArrowIcon from '@/components/ArrowIcon';
+import EditorialOrnament from '@/components/EditorialOrnament';
 
 type PromoContent = typeof homeContent.promo;
 
@@ -8,6 +9,7 @@ type PromoContent = typeof homeContent.promo;
 export default function HomePromo({ content }: { content: PromoContent }) {
   return (
     <div className="travelling-offer-section">
+      <EditorialOrnament variant="compass" position="bottom-right" speed={0.95} />
       <div className="auto-container">
         <div className="row align-items-center">
           <div className="col-lg-9 col-md-8">

@@ -5,16 +5,17 @@ type AgencyLogoProps = Readonly<{
 }>;
 
 export default function AgencyLogo({ role }: AgencyLogoProps) {
-  const { src, width, height, srcSmall, widthSmall } = agencyAssets.logos[role];
+  const { src, width, height } = agencyAssets.logos[role];
+  const isTopBar = role === "header" || role === "mobile" || role === "sticky";
   return (
     <img
       className="agency-logo"
       src={src}
-      srcSet={srcSmall && widthSmall ? `${srcSmall} ${widthSmall}w, ${src} ${width}w` : undefined}
-      sizes="160px"
       alt={agency.name}
       width={width}
       height={height}
+      decoding="async"
+      fetchPriority={isTopBar ? "high" : undefined}
     />
   );
 }

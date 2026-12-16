@@ -60,7 +60,7 @@ type RatingContent = GoogleRatingContent;function GoogleSummary() {
 export default function HomeTestimonials({ testimonials, rating }: { testimonials: readonly Testimonial[]; rating: RatingContent }) {
   if (testimonials.length === 0) {
     return (
-      <div className="testimonial-sectoin testimonial-sectoin--summary">
+      <div className="testimonial-sectoin testimonial-sectoin--summary rc-rating-band">
         <div className="auto-container">
           <div className="row">
             <div className="col-12">

@@ -12,7 +12,8 @@ body {
 }
 
 .travelik-header-area:not(.sticky) {
-    background: color-mix(in srgb, var(--color-primary) 25%, transparent);
+    background: transparent;
+    border-bottom-color: transparent;
 }
 
 .header-call-info a,
@@ -510,12 +511,8 @@ body:has(> .agency-home-hero) .testimonial-sectoin .client-text a:hover h2 {
 }
 
 .rc-hero__shade {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background:
-        linear-gradient(90deg, rgb(37 43 35 / 82%) 0%, rgb(37 43 35 / 52%) 42%, rgb(37 43 35 / 8%) 78%),
-        linear-gradient(180deg, rgb(37 43 35 / 55%) 0%, transparent 24%, transparent 62%, #30362B 100%);
+    display: none;
+    background: none;
 }
 
 .rc-hero__inner {
@@ -592,7 +589,8 @@ body:has(> .agency-home-hero) .testimonial-sectoin .client-text a:hover h2 {
     }
 
     .rc-hero__shade {
-        background: linear-gradient(180deg, rgb(37 43 35 / 55%) 0%, rgb(37 43 35 / 35%) 35%, rgb(37 43 35 / 82%) 80%, #30362B 100%);
+        display: none;
+        background: none;
     }
 
     .rc-hero__eyebrow {
@@ -1517,7 +1515,8 @@ body {
 }
 
 .travelik-header-area:not(.sticky) {
-    background: color-mix(in srgb, var(--color-primary) 25%, transparent);
+    background: transparent;
+    border-bottom-color: transparent;
 }
 
 .header-call-info a,
@@ -2015,12 +2014,8 @@ body:has(> .agency-home-hero) .testimonial-sectoin .client-text a:hover h2 {
 }
 
 .rc-hero__shade {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background:
-        linear-gradient(90deg, rgb(37 43 35 / 82%) 0%, rgb(37 43 35 / 52%) 42%, rgb(37 43 35 / 8%) 78%),
-        linear-gradient(180deg, rgb(37 43 35 / 55%) 0%, transparent 24%, transparent 62%, #30362B 100%);
+    display: none;
+    background: none;
 }
 
 .rc-hero__inner {
@@ -2097,7 +2092,8 @@ body:has(> .agency-home-hero) .testimonial-sectoin .client-text a:hover h2 {
     }
 
     .rc-hero__shade {
-        background: linear-gradient(180deg, rgb(37 43 35 / 55%) 0%, rgb(37 43 35 / 35%) 35%, rgb(37 43 35 / 82%) 80%, #30362B 100%);
+        display: none;
+        background: none;
     }
 
     .rc-hero__eyebrow {
@@ -3161,13 +3157,18 @@ body:has(> .agency-home-hero) .about-section-one .row {
     position: sticky;
     top: 0;
     z-index: 999;
-    background-color: color-mix(in srgb, var(--color-primary) 25%, transparent);
-    transition: background-color 240ms ease, box-shadow 240ms ease;
+    background: transparent;
+    background-color: transparent;
+    border-bottom-color: transparent;
+    transition: background-color 240ms ease, border-color 240ms ease, box-shadow 240ms ease, backdrop-filter 240ms ease;
 }
 
 #sticky-header[data-scrolled] {
-    background-color: var(--theme-bg-color);
-    box-shadow: 0 2px 5px -2px rgb(0 0 0 / 10%);
+    background-color: rgb(37 43 35 / 72%);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-bottom-color: rgb(255 255 255 / 12%);
+    box-shadow: 0 2px 12px -2px rgb(0 0 0 / 18%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -6660,4 +6661,483 @@ body:has(.mobile-menu a.meanmenu-reveal.meanclose) .rc-wa-btn {
         transition: opacity 200ms linear, visibility 200ms linear;
         transform: none !important;
     }
+}
+
+/* ==========================================================================
+   Public Website Scroll Progress & Multi-Layer Parallax (Public Site Only)
+   ========================================================================== */
+
+.rc-scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 9999;
+    pointer-events: none;
+    transform-origin: left center;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, var(--color-gold, #FFD69F) 0%, #fff0d6 60%, var(--color-gold, #FFD69F) 100%);
+    box-shadow: 0 0 8px rgb(255 214 159 / 45%);
+    will-change: transform;
+}
+
+.rc-hero__video[data-rc-hero-parallax="true"],
+.rc-hero__poster[data-rc-hero-parallax="true"] {
+    transform: translate3d(var(--rc-hero-mx, 0px), calc(var(--rc-hero-py, 0%) + var(--rc-hero-my, 0px)), 0) scale(var(--rc-hero-s, 1.16));
+    will-change: transform;
+}
+
+.rc-hero__poster {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-position: 62% center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    pointer-events: none;
+}
+
+.rc-hero__title-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+}
+
+.rc-hero__title-mask > span {
+    display: inline-block;
+}
+
+.rc-hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    text-shadow: 0 2px 16px rgb(18 25 19 / 55%);
+}
+
+.rc-hero__eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 2.2rem;
+    height: 1px;
+    background: var(--color-gold, #FFD69F);
+    opacity: 0.85;
+}
+
+.rc-hero__lead {
+    text-shadow: 0 2px 18px rgb(18 25 19 / 52%);
+}
+
+.rc-hero__proof-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 1.65rem;
+    padding: 0.5rem 1.05rem;
+    border-radius: 999px;
+    background: rgb(26 32 24 / 42%);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgb(255 214 159 / 28%);
+}
+
+.rc-hero__proof-pill .rc-hero__proof {
+    margin: 0;
+    color: rgb(255 255 255 / 92%);
+}
+
+.rc-hero__proof-star {
+    color: var(--color-gold, #FFD69F);
+    font-size: 0.95rem;
+    line-height: 1;
+}
+
+.rc-hero__scroll-cue {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgb(255 255 255 / 86%);
+    text-decoration: none;
+    transition: color 0.25s ease;
+}
+
+.rc-hero__scroll-cue:hover,
+.rc-hero__scroll-cue:focus-visible {
+    color: var(--color-gold, #FFD69F);
+}
+
+.rc-hero__scroll-label {
+    font-family: var(--text-font);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 10px rgb(18 25 19 / 60%);
+}
+
+.rc-hero__scroll-line {
+    position: relative;
+    display: block;
+    width: 1px;
+    height: 44px;
+    background: linear-gradient(180deg, rgb(255 214 159 / 80%) 0%, rgb(255 214 159 / 12%) 100%);
+    overflow: hidden;
+}
+
+.rc-hero__scroll-dot {
+    position: absolute;
+    top: -10px;
+    left: -1px;
+    width: 3px;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--color-gold, #FFD69F);
+    box-shadow: 0 0 8px var(--color-gold, #FFD69F);
+    animation: rc-scroll-drop 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes rc-scroll-drop {
+    0% {
+        transform: translateY(0);
+        opacity: 0;
+    }
+    25% {
+        opacity: 1;
+    }
+    80% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(56px);
+        opacity: 0;
+    }
+}
+
+@media (max-width: 767px) {
+    .rc-hero__poster {
+        background-position: 68% center;
+    }
+
+    .rc-hero__scroll-cue {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rc-hero__poster[data-rc-hero-parallax="true"] {
+        transform: none !important;
+        will-change: auto;
+    }
+
+    .rc-hero__scroll-dot {
+        animation: none;
+    }
+}
+
+.rc-about-intro__figure,
+.rc-blog-featured__media,
+.rc-blog-card__media,
+.rc-article__hero {
+    overflow: hidden;
+}
+
+[data-rc-parallax-img="true"] {
+    transform: translate3d(0, var(--rc-img-py, 0%), 0) scale(var(--rc-img-ps, 1.16));
+    will-change: transform;
+}
+
+@media (hover: hover) {
+    .rc-leaders__item:hover .rc-leaders__photo img[data-rc-parallax-img="true"] {
+        transform: translate3d(0, var(--rc-img-py, 0%), 0) scale(calc(var(--rc-img-ps, 1.16) + 0.03));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rc-scroll-progress {
+        display: none;
+    }
+
+    .rc-hero__video[data-rc-hero-parallax="true"],
+    [data-rc-parallax-img="true"] {
+        transform: none !important;
+        will-change: auto;
+    }
+}
+
+/* ==========================================================================
+   Editorial White/Ivory Ornaments & Warm Ivory Contrast Band (Public Site)
+   ========================================================================== */
+
+.destination-section,
+.about-section-one,
+.photography-sectoin,
+.rc-leaders,
+.testimonial-sectoin--summary,
+.travelling-offer-section {
+    position: relative;
+    overflow-x: clip;
+}
+
+.destination-section > .auto-container,
+.about-section-one > .auto-container,
+.photography-sectoin > .auto-container,
+.photography-sectoin > .container-fluid,
+.rc-leaders > .rc-leaders__inner,
+.testimonial-sectoin--summary > .auto-container,
+.travelling-offer-section > .auto-container {
+    position: relative;
+    z-index: 1;
+}
+
+.rc-ornament {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+    will-change: transform;
+}
+
+.rc-ornament svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.rc-ornament--light {
+    color: rgb(255 253 248 / 15%);
+    --rc-ornament-accent: rgb(255 214 159 / 55%);
+    filter: drop-shadow(0 0 24px rgb(255 250 240 / 6%));
+}
+
+.rc-ornament--dark {
+    color: rgb(37 43 35 / 11%);
+    --rc-ornament-accent: rgb(154 116 52 / 55%);
+}
+
+.rc-ornament--compass {
+    width: clamp(220px, 24vw, 340px);
+}
+
+.rc-ornament--routes {
+    width: clamp(280px, 34vw, 480px);
+}
+
+.rc-ornament--contours {
+    width: clamp(260px, 32vw, 440px);
+}
+
+.rc-ornament--top-right {
+    top: clamp(18px, 3vw, 44px);
+    right: clamp(-36px, 2vw, 36px);
+}
+
+.rc-ornament--top-left {
+    top: clamp(18px, 3vw, 44px);
+    left: clamp(-36px, 2vw, 36px);
+}
+
+.rc-ornament--bottom-right {
+    bottom: clamp(-24px, 1.5vw, 24px);
+    right: clamp(-32px, 2vw, 32px);
+}
+
+.rc-ornament--bottom-left {
+    bottom: clamp(-24px, 1.5vw, 24px);
+    left: clamp(-32px, 2vw, 32px);
+}
+
+@media (max-width: 767px) {
+    .rc-ornament--light {
+        color: rgb(255 253 248 / 10%);
+    }
+
+    .rc-ornament--dark {
+        color: rgb(37 43 35 / 8%);
+    }
+
+    .rc-ornament--compass {
+        width: 180px;
+    }
+
+    .rc-ornament--routes,
+    .rc-ornament--contours {
+        width: 240px;
+    }
+}
+
+/* Deep Olive + Champagne-Gold Framed Luxury Band (Google Rating Section) */
+body:has(> .agency-home-hero) .testimonial-sectoin--summary.rc-rating-band {
+    background:
+        radial-gradient(640px 260px at 82% 20%, rgb(255 214 159 / 8%) 0%, transparent 72%),
+        radial-gradient(520px 240px at 14% 85%, rgb(255 255 255 / 4%) 0%, transparent 70%),
+        linear-gradient(180deg, #2C3227 0%, #242A20 100%);
+    border-top: 1px solid rgb(255 214 159 / 16%);
+    border-bottom: 1px solid rgb(255 214 159 / 16%);
+}
+
+.rc-rating-band .rc-rating {
+    position: relative;
+    padding: clamp(2.25rem, 4.5vw, 3.75rem);
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgb(255 255 255 / 5%) 0%, rgb(255 214 159 / 3%) 100%);
+    border: 1px solid rgb(255 214 159 / 22%);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 8%),
+        0 24px 60px -28px rgb(0 0 0 / 45%);
+}
+
+.rc-rating-band .rc-rating::before,
+.rc-rating-band .rc-rating::after {
+    content: "";
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    pointer-events: none;
+}
+
+.rc-rating-band .rc-rating::before {
+    top: -1px;
+    left: -1px;
+    border-top: 2px solid var(--color-gold, #FFD69F);
+    border-left: 2px solid var(--color-gold, #FFD69F);
+    border-top-left-radius: 18px;
+}
+
+.rc-rating-band .rc-rating::after {
+    right: -1px;
+    bottom: -1px;
+    border-right: 2px solid var(--color-gold, #FFD69F);
+    border-bottom: 2px solid var(--color-gold, #FFD69F);
+    border-bottom-right-radius: 18px;
+}
+
+/* Luxury Button Design — Refined Champagne-Gold Metallic Pill with Silk Sheen */
+.header-btn :is(a, button),
+.about-section-one .about-btn a,
+.travelling-offer-section .bokking-btn a,
+.defult-btn a,
+.travel-boking .booking-button button {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    font-family: var(--text-font) !important;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #1D231A !important;
+    padding: 0.98rem 2.05rem;
+    border-radius: 999px !important;
+    border: 1px solid rgb(255 235 200 / 55%);
+    background: linear-gradient(135deg, #F5D8A8 0%, #E3BA7A 52%, #F1CF98 100%) !important;
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 50%),
+        0 10px 26px -12px rgb(0 0 0 / 50%);
+    white-space: nowrap;
+    transition:
+        transform 0.3s cubic-bezier(0.22, 0.8, 0.3, 1),
+        box-shadow 0.3s ease,
+        filter 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.header-btn :is(a, button)::before,
+.about-section-one .about-btn a::before,
+.travelling-offer-section .bokking-btn a::before,
+.defult-btn a::before,
+.travel-boking .booking-button button::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    background: linear-gradient(110deg, transparent 22%, rgb(255 255 255 / 42%) 50%, transparent 78%) !important;
+    transform: translateX(-125%) !important;
+    transition: transform 0.65s cubic-bezier(0.22, 0.8, 0.3, 1) !important;
+    border-radius: inherit !important;
+    pointer-events: none;
+    z-index: 0 !important;
+}
+
+.header-btn :is(a, button):hover,
+.about-section-one .about-btn a:hover,
+.travelling-offer-section .bokking-btn a:hover,
+.defult-btn a:hover,
+.travel-boking .booking-button button:hover {
+    color: #1D231A !important;
+    transform: translateY(-2px);
+    border-color: rgb(255 244 222 / 85%);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 65%),
+        0 14px 32px -10px rgb(245 216 168 / 42%),
+        0 8px 18px -8px rgb(0 0 0 / 45%);
+    filter: brightness(1.03);
+}
+
+.header-btn :is(a, button):hover::before,
+.about-section-one .about-btn a:hover::before,
+.travelling-offer-section .bokking-btn a:hover::before,
+.defult-btn a:hover::before,
+.travel-boking .booking-button button:hover::before {
+    transform: translateX(125%) !important;
+}
+
+.header-btn :is(a, button):active,
+.about-section-one .about-btn a:active,
+.travelling-offer-section .bokking-btn a:active,
+.defult-btn a:active,
+.travel-boking .booking-button button:active {
+    transform: translateY(0);
+}
+
+.header-btn :is(a, button) svg,
+.about-section-one .about-btn a svg,
+.travelling-offer-section .bokking-btn a svg,
+.defult-btn a svg {
+    position: relative;
+    z-index: 1;
+    margin: 0 !important;
+    flex-shrink: 0;
+    transition: transform 0.3s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.header-btn :is(a, button):hover svg,
+.about-section-one .about-btn a:hover svg,
+.travelling-offer-section .bokking-btn a:hover svg,
+.defult-btn a:hover svg {
+    transform: translateX(5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rc-ornament {
+        transform: none !important;
+        will-change: auto;
+    }
+}
+
+/* Full-width Destination Carousel Band (fills horizontal viewport cleanly) */
+body:has(> .agency-home-hero) .rc-destinations-fluid {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 100%;
+    padding-inline: clamp(16px, 2.5vw, 44px);
+}
+
+body:has(> .agency-home-hero) .rc-destinations-fluid .row {
+    margin-inline: 0;
+}
+
+body:has(> .agency-home-hero) .rc-destinations-fluid .destination__arrow__bx {
+    right: 0;
 }
