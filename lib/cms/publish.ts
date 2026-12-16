@@ -275,6 +275,8 @@ export type PublishResult = {
   schemaVersion: number;
   cacheArtifactWritten: boolean;
   revalidated: boolean;
+  publishedAt: string;
+  promotedDrafts: DraftSelection[];
 };
 
 export type RollbackResult = {
@@ -285,6 +287,7 @@ export type RollbackResult = {
   schemaVersion: number;
   cacheArtifactWritten: boolean;
   revalidated: boolean;
+  activatedAt: string;
 };
 
 export type UnpublishResult = {
@@ -292,6 +295,7 @@ export type UnpublishResult = {
   snapshotKey: string;
   cacheCleared: boolean;
   revalidated: boolean;
+  deactivatedAt: string;
 };
 
 const PUBLISH_ALLOWED_ROLES: ReadonlySet<CmsRole> = new Set(["super_admin", "editor"]);
@@ -1203,12 +1207,28 @@ function draftLabelFor(resource: ContentResource, row: Record<string, unknown>):
 export async function listPublishableDrafts(
   repository: ContentRepository,
 ): Promise<{ drafts: DraftSummaryItem[]; publishedCounts: Record<ContentResource, number> }> {
-  const [pubEntries, draftEntries] = await Promise.all([
-    Promise.all(SNAPSHOT_RESOURCES.map(async (r) => [r, await listAllByState(repository, r, "published")] as const)),
-    Promise.all(SNAPSHOT_RESOURCES.map(async (r) => [r, await listAllByState(repository, r, "draft")] as const)),
-  ]);
-  const pubByRes = Object.fromEntries(pubEntries) as { [K in ContentResource]: ContentRow<K>[] };
+  // 1. Fetch only draft lists first (12 lightweight queries).
+  const draftEntries = await Promise.all(
+    SNAPSHOT_RESOURCES.map(async (r) => [r, await listAllByState(repository, r, "draft")] as const),
+  );
   const draftByRes = Object.fromEntries(draftEntries) as { [K in ContentResource]: ContentRow<K>[] };
+
+  // 2. Only fetch published counterparts for resources that actually have drafts
+  // (plus parent pages/sections if sections or section_items have drafts so natural keys match 100%).
+  const neededPub = new Set<ContentResource>();
+  for (const res of SNAPSHOT_RESOURCES) {
+    if (draftByRes[res].length > 0) neededPub.add(res);
+  }
+  if (neededPub.has("sections") || neededPub.has("section_items")) neededPub.add("pages");
+  if (neededPub.has("section_items")) neededPub.add("sections");
+
+  const pubEntries = await Promise.all(
+    SNAPSHOT_RESOURCES.map(async (r) => [
+      r,
+      neededPub.has(r) ? await listAllByState(repository, r, "published") : [],
+    ] as const),
+  );
+  const pubByRes = Object.fromEntries(pubEntries) as { [K in ContentResource]: ContentRow<K>[] };
 
   const pageKeysById = new Map<string, string>();
   for (const p of [...pubByRes.pages, ...draftByRes.pages]) pageKeysById.set(p.id, String(p.page_key));
@@ -1489,7 +1509,7 @@ export async function assemblePublishedSnapshot(
 }
 
 export type PublishDependencies = {
-  auth: (Pick<AuthProvider, "identify" | "findProfile"> & { content: ContentRepository }) | null;
+  auth: (Pick<AuthProvider, "identify" | "findProfile" | "clearAuthCache"> & { content: ContentRepository }) | null;
   server: PublishServer | null;
   storage: SnapshotStorage | null;
   revalidate?: () => Promise<void> | void;
@@ -1499,8 +1519,11 @@ export type PublishDependencies = {
 export async function getActiveSnapshotStatus(
   auth: Pick<AuthProvider, "identify" | "findProfile"> | null,
   server: PublishServer | null,
+  options: { preAuthorized?: boolean } = {},
 ): Promise<PublicSnapshotSummary | null> {
-  await authorizePublishActor(auth, "cms:read");
+  if (!options.preAuthorized) {
+    await authorizePublishActor(auth, "cms:read");
+  }
   if (!server) throw new PublishError("unavailable", "Publishing service is not configured.");
   const active = await server.getActiveSnapshot();
   return active ? toPublicSnapshotSummary(active) : null;
@@ -1509,9 +1532,11 @@ export async function getActiveSnapshotStatus(
 export async function listSnapshotHistory(
   auth: Pick<AuthProvider, "identify" | "findProfile"> | null,
   server: PublishServer | null,
-  options: { limit?: number; offset?: number } = {},
+  options: { limit?: number; offset?: number; preAuthorized?: boolean } = {},
 ): Promise<PublicSnapshotSummary[]> {
-  await authorizePublishActor(auth, "content:write");
+  if (!options.preAuthorized) {
+    await authorizePublishActor(auth, "content:write");
+  }
   if (!server) throw new PublishError("unavailable", "Publishing service is not configured.");
   const rows = await server.listSnapshots(options);
   return rows.map(toPublicSnapshotSummary);
@@ -1533,23 +1558,24 @@ async function finalizeCacheSideEffects(
     }
   }
 
-  if (server.markCacheArtifactWritten) {
-    try {
-      await server.markCacheArtifactWritten(pointer.snapshotId, cacheArtifactWritten);
-    } catch {
-      console.warn(`[cms:publish] Failed to record cache_artifact_written=${cacheArtifactWritten} for snapshot ${pointer.snapshotId}.`);
-    }
-  }
-
   let revalidated = false;
-  if (revalidate) {
-    try {
-      await revalidate();
-      revalidated = true;
-    } catch {
-      console.warn(`[cms:publish] Cache revalidation failed for snapshot ${pointer.snapshotId}; bounded TTL remains active.`);
-    }
-  }
+  await Promise.all([
+    server.markCacheArtifactWritten
+      ? server.markCacheArtifactWritten(pointer.snapshotId, cacheArtifactWritten).catch(() => {
+          console.warn(`[cms:publish] Failed to record cache_artifact_written=${cacheArtifactWritten} for snapshot ${pointer.snapshotId}.`);
+        })
+      : Promise.resolve(),
+    revalidate
+      ? Promise.resolve()
+          .then(() => revalidate())
+          .then(() => {
+            revalidated = true;
+          })
+          .catch(() => {
+            console.warn(`[cms:publish] Cache revalidation failed for snapshot ${pointer.snapshotId}; bounded TTL remains active.`);
+          })
+      : Promise.resolve(),
+  ]);
 
   return { cacheArtifactWritten, revalidated };
 }
@@ -1607,9 +1633,12 @@ export async function publishSnapshot(
     expectedRevisions?: unknown;
     selectedDrafts?: DraftSelection[];
     publishAllDrafts?: boolean;
+    preAuthorizedActorId?: string;
   } = {},
 ): Promise<PublishResult> {
-  const actor = await authorizePublishActor(deps.auth, "content:write");
+  const actor = input.preAuthorizedActorId
+    ? { id: input.preAuthorizedActorId }
+    : await authorizePublishActor(deps.auth, "content:write");
   if (!deps.auth) throw new PublishError("unavailable");
   if (!deps.server) throw new PublishError("unavailable", "Publishing service is not configured.");
   if (!deps.storage) throw new PublishError("unavailable", "Snapshot storage is not configured.");
@@ -1623,13 +1652,12 @@ export async function publishSnapshot(
     expectedRevisions = parsed;
   }
 
-  const currentActive = await validateExpectedActiveSnapshot(deps.server, input.expectedActiveSnapshotId);
-
   const now = deps.now ? deps.now() : new Date();
   let promotedDrafts: PromotedDraftRef[] = [];
-  const assembled =
+  const [currentActive, assembled] = await Promise.all([
+    validateExpectedActiveSnapshot(deps.server, input.expectedActiveSnapshotId),
     input.selectedDrafts !== undefined || input.publishAllDrafts
-      ? await (async () => {
+      ? (async () => {
           const candidate = await assembleCandidateSnapshot(deps.auth!.content, {
             now,
             expectedRevisions,
@@ -1639,10 +1667,11 @@ export async function publishSnapshot(
           promotedDrafts = candidate.promotedDrafts;
           return candidate;
         })()
-      : await assemblePublishedSnapshot(deps.auth.content, {
+      : assemblePublishedSnapshot(deps.auth.content, {
           now,
           expectedRevisions,
-        });
+        }),
+  ]);
 
   const snapshotKey = buildSnapshotKey(now, assembled.hash);
 
@@ -1675,9 +1704,10 @@ export async function publishSnapshot(
     throw new PublishError("unavailable", "Uploaded snapshot failed integrity verification.");
   }
 
-  // Re-verify active session and role immediately prior to the privileged DB RPC.
+  // Re-verify active session and role LIVE immediately prior to the privileged DB RPC.
   let confirmedActor;
   try {
+    deps.auth.clearAuthCache?.();
     confirmedActor = await authorizePublishActor(deps.auth, "content:write");
     if (confirmedActor.id !== actor.id) throw new PublishError("forbidden");
   } catch (error) {
@@ -1741,6 +1771,8 @@ export async function publishSnapshot(
     schemaVersion: CURRENT_SCHEMA_VERSION,
     cacheArtifactWritten,
     revalidated,
+    publishedAt: now.toISOString(),
+    promotedDrafts: promotedDrafts.map(({ resource, id }) => ({ resource, id })),
   };
 }
 
@@ -1753,9 +1785,12 @@ export async function rollbackSnapshot(
     targetSnapshotId: unknown;
     changeSummary?: unknown;
     expectedActiveSnapshotId?: string | null;
+    preAuthorizedActorId?: string;
   },
 ): Promise<RollbackResult> {
-  const actor = await authorizePublishActor(deps.auth, "content:write");
+  const actor = input.preAuthorizedActorId
+    ? { id: input.preAuthorizedActorId }
+    : await authorizePublishActor(deps.auth, "content:write");
   if (!deps.server) throw new PublishError("unavailable", "Publishing service is not configured.");
   if (!deps.storage) throw new PublishError("unavailable", "Snapshot storage is not configured.");
 
@@ -1765,9 +1800,10 @@ export async function rollbackSnapshot(
   const targetId = input.targetSnapshotId.toLowerCase();
   const changeSummary = validateChangeSummaryOrThrow(input.changeSummary, "rollback summary");
 
-  const currentActive = await validateExpectedActiveSnapshot(deps.server, input.expectedActiveSnapshotId);
-
-  const target = await deps.server.getSnapshotById(targetId);
+  const [currentActive, target] = await Promise.all([
+    validateExpectedActiveSnapshot(deps.server, input.expectedActiveSnapshotId),
+    deps.server.getSnapshotById(targetId),
+  ]);
   if (!target) {
     throw new PublishError("missing", "The selected snapshot does not exist.");
   }
@@ -1804,7 +1840,8 @@ export async function rollbackSnapshot(
     throw new PublishError("invalid", "The selected snapshot payload is corrupted and cannot be restored.");
   }
 
-  // Re-verify active session and role immediately prior to the privileged DB RPC.
+  // Re-verify active session and role LIVE immediately prior to the privileged DB RPC.
+  deps.auth?.clearAuthCache?.();
   const confirmedActor = await authorizePublishActor(deps.auth, "content:write");
   if (confirmedActor.id !== actor.id) {
     throw new PublishError("forbidden");
@@ -1848,6 +1885,7 @@ export async function rollbackSnapshot(
     schemaVersion: target.schema_version,
     cacheArtifactWritten,
     revalidated,
+    activatedAt: now.toISOString(),
   };
 }
 
@@ -1856,13 +1894,14 @@ export async function rollbackSnapshot(
  * Public pages immediately fall back to the static baseline until a new publish or rollback occurs.
  */
 export async function unpublishSnapshot(
-  deps: Pick<PublishDependencies, "auth" | "server" | "storage" | "revalidate">,
+  deps: Pick<PublishDependencies, "auth" | "server" | "storage" | "revalidate" | "now">,
   input: {
     changeSummary?: unknown;
     expectedActiveSnapshotId?: string | null;
+    preAuthorizedActorId?: string;
   } = {},
 ): Promise<UnpublishResult> {
-  const actor = await authorizePublishActor(deps.auth, "content:write");
+  const actorId = input.preAuthorizedActorId ?? (await authorizePublishActor(deps.auth, "content:write")).id;
   if (!deps.server || !deps.server.unpublishSnapshot) {
     throw new PublishError("unavailable", "Unpublish operation is not configured.");
   }
@@ -1870,8 +1909,9 @@ export async function unpublishSnapshot(
   const changeSummary = validateChangeSummaryOrThrow(input.changeSummary, "unpublish reason");
   const currentActive = await validateExpectedActiveSnapshot(deps.server, input.expectedActiveSnapshotId);
 
+  deps.auth?.clearAuthCache?.();
   const confirmedActor = await authorizePublishActor(deps.auth, "content:write");
-  if (confirmedActor.id !== actor.id) {
+  if (confirmedActor.id !== actorId) {
     throw new PublishError("forbidden");
   }
 
@@ -1881,25 +1921,26 @@ export async function unpublishSnapshot(
     changeSummary,
   });
 
-  let cacheCleared = false;
-  if (deps.storage?.removeActivePointer) {
-    try {
-      await deps.storage.removeActivePointer();
-      cacheCleared = true;
-    } catch {
-      console.warn(`[cms:publish] Failed to clear advisory pointer on unpublish for snapshot ${rpcResult.unpublishedSnapshotId}.`);
-    }
-  }
-
-  let revalidated = false;
-  if (deps.revalidate) {
-    try {
-      await deps.revalidate();
-      revalidated = true;
-    } catch {
-      console.warn(`[cms:publish] Cache revalidation failed after unpublish of snapshot ${rpcResult.unpublishedSnapshotId}.`);
-    }
-  }
+  const [cacheCleared, revalidated] = await Promise.all([
+    deps.storage?.removeActivePointer
+      ? deps.storage
+          .removeActivePointer()
+          .then(() => true)
+          .catch(() => {
+            console.warn(`[cms:publish] Failed to clear advisory pointer on unpublish for snapshot ${rpcResult.unpublishedSnapshotId}.`);
+            return false;
+          })
+      : Promise.resolve(false),
+    deps.revalidate
+      ? Promise.resolve()
+          .then(() => deps.revalidate!())
+          .then(() => true)
+          .catch(() => {
+            console.warn(`[cms:publish] Cache revalidation failed after unpublish of snapshot ${rpcResult.unpublishedSnapshotId}.`);
+            return false;
+          })
+      : Promise.resolve(false),
+  ]);
 
   void recordStructuredSecurityAudit({
     eventType: "snapshot_unpublished",
@@ -1910,10 +1951,13 @@ export async function unpublishSnapshot(
     sourceContext: "admin_publish",
   });
 
+  const deactivatedAt = (deps.now ? deps.now() : new Date()).toISOString();
+
   return {
     unpublishedSnapshotId: rpcResult.unpublishedSnapshotId,
     snapshotKey: rpcResult.snapshotKey,
     cacheCleared,
     revalidated,
+    deactivatedAt,
   };
 }

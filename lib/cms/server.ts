@@ -9,6 +9,7 @@ import type { Permission } from "./permissions";
 import {
   createPublishServer,
   createSnapshotStorage,
+  listPublishableDrafts,
   SNAPSHOT_CACHE_TAG,
   SNAPSHOT_REVALIDATE_PATHS,
 } from "./publish";
@@ -62,3 +63,19 @@ export async function requireAdminPage(permission: Permission = "cms:read", path
   // A successful access check implies the request provider is configured.
   return { admin: access.admin, directory: (await pageProvider())! };
 }
+
+/**
+ * Request-scoped deduplicated helpers so ProtectedLayout and child Server Component pages
+ * never fire duplicate Supabase RPCs within the same navigation or router.refresh().
+ */
+export const getCachedUnreadCount = cache(async () => {
+  const provider = await pageProvider();
+  if (!provider?.enquiries.unreadCount) return null;
+  return provider.enquiries.unreadCount().catch(() => null);
+});
+
+export const getCachedPublishableDrafts = cache(async () => {
+  const provider = await pageProvider();
+  if (!provider) return null;
+  return listPublishableDrafts(provider.content).catch(() => null);
+});

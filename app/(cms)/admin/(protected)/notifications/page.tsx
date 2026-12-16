@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireAdminPage } from "@/lib/cms/server";
+import { getCachedUnreadCount, requireAdminPage } from "@/lib/cms/server";
 import { enquirySourceLabels, enquiryStatusLabels, type EnquirySource } from "@/lib/enquiry";
 import { NotificationActionButton } from "./NotificationActionButton";
 import styles from "../workspace.module.css";
@@ -43,13 +43,11 @@ export default async function NotificationsPage({
   const saved = typeof params.saved === "string" ? params.saved : "";
   const error = typeof params.error === "string" ? params.error : "";
 
-  const [notifications, unread] = await Promise.all([
+  const [notifications, unreadRaw] = await Promise.all([
     directory.enquiries.listNotifications?.({ limit: 50, offset: 0 }).catch(() => []) ?? [],
-    directory.enquiries.unreadCount?.().catch(() => ({ unreadEnquiries: 0, unreadNotifications: 0 })) ?? {
-      unreadEnquiries: 0,
-      unreadNotifications: 0,
-    },
+    getCachedUnreadCount(),
   ]);
+  const unread = unreadRaw ?? { unreadEnquiries: 0, unreadNotifications: 0 };
 
   return (
     <main className={`${styles.overview} ${styles.pageStack}`}>

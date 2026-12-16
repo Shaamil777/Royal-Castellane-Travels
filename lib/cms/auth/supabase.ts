@@ -113,6 +113,15 @@ export function createSupabaseProvider(cookies: CookiePort): (AuthProvider & Adm
   const { origin, url, key } = settings;
   let signingIn = false;
   let signedInUserId: string | undefined;
+  // Request-scoped memoization: each HTTP request/RSC render constructs a fresh provider instance.
+  // Eliminates redundant /auth/v1/user + admin_profiles fan-out across repository calls in the same request,
+  // while clearAuthCache() forces a fresh live check before privileged publish/rollback/unpublish RPCs.
+  let identifyMemo: Promise<import("./provider").AuthIdentity | null> | null = null;
+  const profileMemo = new Map<string, Promise<import("./provider").AdminProfile | null>>();
+  function clearAuthCache() {
+    identifyMemo = null;
+    profileMemo.clear();
+  }
   const options = { path: "/", httpOnly: true, sameSite: "lax" as const, secure: origin.startsWith("https:") };
   const client = createServerClient(url, key, {
     cookieOptions: { ...options, name: sessionCookie },
@@ -140,39 +149,58 @@ export function createSupabaseProvider(cookies: CookiePort): (AuthProvider & Adm
 
   const provider: AuthProvider & AdminDirectory & { clearCookies(): Promise<void> } = {
     clearCookies,
+    clearAuthCache,
     async identify() {
-      const current = await client.auth.getSession();
-      if (current.error && !invalidSession(current.error)) throw current.error;
-      const accessToken = current.data.session?.access_token;
-      if (!accessToken) {
-        if (signedInUserId) logCmsLoginDiagnostic("session_identity_unavailable", current.error?.code);
-        return null;
-      }
+      if (identifyMemo) return identifyMemo;
+      const promise = (async () => {
+        const current = await client.auth.getSession();
+        if (current.error && !invalidSession(current.error)) throw current.error;
+        const accessToken = current.data.session?.access_token;
+        if (!accessToken) {
+          if (signedInUserId) logCmsLoginDiagnostic("session_identity_unavailable", current.error?.code);
+          return null;
+        }
 
-      // Ask Supabase to verify this exact JWT before trusting its authentication method.
-      const { data, error } = await client.auth.getUser(accessToken);
-      if (signedInUserId) {
-        if (error || !data.user) logCmsLoginDiagnostic("session_identity_unavailable", error?.code);
-        else if (data.user.id !== signedInUserId) logCmsLoginDiagnostic("authenticated_uuid_mismatch");
-      }
-      if (error && !invalidSession(error)) throw error;
-      if (error || !data.user || !hasPasswordAuthentication(accessToken)) return null;
-      return {
-        id: data.user.id,
-        email: typeof data.user.email === "string" ? data.user.email : undefined,
-        userMetadata:
-          data.user.user_metadata && typeof data.user.user_metadata === "object"
-            ? (data.user.user_metadata as Record<string, unknown>)
-            : undefined,
-      };
+        // Ask Supabase to verify this exact JWT before trusting its authentication method.
+        const { data, error } = await client.auth.getUser(accessToken);
+        if (signedInUserId) {
+          if (error || !data.user) logCmsLoginDiagnostic("session_identity_unavailable", error?.code);
+          else if (data.user.id !== signedInUserId) logCmsLoginDiagnostic("authenticated_uuid_mismatch");
+        }
+        if (error && !invalidSession(error)) throw error;
+        if (error || !data.user || !hasPasswordAuthentication(accessToken)) return null;
+        return {
+          id: data.user.id,
+          email: typeof data.user.email === "string" ? data.user.email : undefined,
+          userMetadata:
+            data.user.user_metadata && typeof data.user.user_metadata === "object"
+              ? (data.user.user_metadata as Record<string, unknown>)
+              : undefined,
+        };
+      })();
+      identifyMemo = promise;
+      promise.catch(() => {
+        if (identifyMemo === promise) identifyMemo = null;
+      });
+      return promise;
     },
     async findProfile(id) {
-      const { data, error } = await client.from("admin_profiles")
-        .select("id,display_name,role,is_active").eq("id", id).maybeSingle();
-      if (error) throw error;
-      return data;
+      const existing = profileMemo.get(id);
+      if (existing) return existing;
+      const promise = (async () => {
+        const { data, error } = await client.from("admin_profiles")
+          .select("id,display_name,role,is_active").eq("id", id).maybeSingle();
+        if (error) throw error;
+        return data;
+      })();
+      profileMemo.set(id, promise);
+      promise.catch(() => {
+        if (profileMemo.get(id) === promise) profileMemo.delete(id);
+      });
+      return promise;
     },
     async signIn(email, password) {
+      clearAuthCache();
       signingIn = true;
       signedInUserId = undefined;
       try {
@@ -194,6 +222,7 @@ export function createSupabaseProvider(cookies: CookiePort): (AuthProvider & Adm
       }
     },
     async signOut(scope: "local" | "global" = "global") {
+      clearAuthCache();
       signedInUserId = undefined;
       try {
         const { error } = await client.auth.signOut({ scope });
@@ -203,6 +232,7 @@ export function createSupabaseProvider(cookies: CookiePort): (AuthProvider & Adm
       }
     },
     async updateSelfProfile(input) {
+      clearAuthCache();
       const { error } = await client.auth.updateUser({
         data: {
           cms_display_name: input.displayName,
@@ -223,6 +253,7 @@ export function createSupabaseProvider(cookies: CookiePort): (AuthProvider & Adm
       return data;
     },
     async changeProfile(change) {
+      clearAuthCache();
       const { error } = await client.rpc("cms_update_admin_profile", {
         p_target_id: change.id,
         p_role: change.role,

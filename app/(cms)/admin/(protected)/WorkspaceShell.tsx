@@ -6,9 +6,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { WorkspaceIcon, type WorkspaceIconName } from "./workspace-icons";
 import { buildWorkspaceNavigation } from "@/lib/cms/navigation";
 import {
-  CMS_DRAFTS_CHANGED_EVENT,
   computePendingSummary,
   formatPendingBreakdown,
+  subscribeDraftsChanged,
   type PendingDraftLike,
   type PendingSummary,
 } from "@/lib/cms/publish-awareness";
@@ -58,6 +58,8 @@ export function WorkspaceShell({
   );
   const toggle = useRef<HTMLButtonElement>(null);
   const sidebar = useRef<HTMLElement>(null);
+  const prevPathnameRef = useRef<string | null>(null);
+  const lastBadgeSyncAtRef = useRef<number>(0);
 
   useEffect(() => {
     setLiveDisplayName(displayName);
@@ -84,13 +86,17 @@ export function WorkspaceShell({
   useEffect(() => {
     if (!canWriteContent) return;
     let active = true;
+    let controller: AbortController | null = null;
     const refreshPending = async () => {
+      controller?.abort();
+      controller = new AbortController();
       try {
-        const res = await fetch("/api/admin/publish", {
+        const res = await fetch("/api/admin/publish?scope=drafts", {
           method: "GET",
           credentials: "same-origin",
           cache: "no-store",
           headers: { Accept: "application/json" },
+          signal: controller.signal,
         });
         if (!active || !res.ok) return;
         const data = (await res.json()) as { drafts?: PendingDraftLike[] };
@@ -98,16 +104,22 @@ export function WorkspaceShell({
           setLivePending(computePendingSummary(data.drafts));
         }
       } catch {
-        // Ignore transient network errors.
+        // Ignore transient network errors or aborted requests.
       }
     };
-    const onChanged = () => {
-      void refreshPending();
-    };
-    window.addEventListener(CMS_DRAFTS_CHANGED_EVENT, onChanged);
+    const unsubscribeDrafts = subscribeDraftsChanged((drafts) => {
+      if (!active) return;
+      if (drafts) {
+        controller?.abort();
+        setLivePending(computePendingSummary(drafts));
+      } else {
+        void refreshPending();
+      }
+    });
     return () => {
       active = false;
-      window.removeEventListener(CMS_DRAFTS_CHANGED_EVENT, onChanged);
+      controller?.abort();
+      unsubscribeDrafts();
     };
   }, [canWriteContent]);
 
@@ -155,6 +167,7 @@ export function WorkspaceShell({
     const unsubscribeCounts = subscribeBadgeCountsChanged((counts) => {
       if (!active) return;
       if (counts) {
+        lastBadgeSyncAtRef.current = Date.now();
         setLiveUnreadEnquiries(counts.unreadEnquiries);
         setLiveUnreadNotifications(counts.unreadNotifications);
       } else {
@@ -162,10 +175,20 @@ export function WorkspaceShell({
       }
     });
 
-    // Immediately sync authoritative server counts on route transitions
-    // (e.g. opening /admin/enquiries/[id] auto-marks an enquiry as read on the server,
-    // or returning from a mutation/back-forward navigation).
-    void refreshCounts();
+    // Only re-fetch counts on route transitions when entering or leaving Enquiries/Notifications
+    // and we didn't just receive authoritative counts from an inline mutation (< 5s ago).
+    const prevPath = prevPathnameRef.current;
+    prevPathnameRef.current = pathname;
+    const isEnquiryRoute = (p: string | null) =>
+      Boolean(p && (p === "/admin/enquiries" || p.startsWith("/admin/enquiries/") || p === "/admin/notifications"));
+    if (
+      prevPath !== null &&
+      prevPath !== pathname &&
+      (isEnquiryRoute(prevPath) || isEnquiryRoute(pathname)) &&
+      Date.now() - lastBadgeSyncAtRef.current > 5_000
+    ) {
+      void refreshCounts();
+    }
 
     return () => {
       active = false;

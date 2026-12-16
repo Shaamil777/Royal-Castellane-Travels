@@ -32,6 +32,19 @@ export async function searchEnquiries(request: Request, deps: Dependencies) {
   }
 }
 
+async function readBadgeCounts(enquiries: EnquiryRepository) {
+  if (typeof enquiries.unreadCount !== "function") return null;
+  try {
+    const counts = await enquiries.unreadCount();
+    return {
+      unreadEnquiries: counts.unreadEnquiries,
+      unreadNotifications: counts.unreadNotifications,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function manageEnquiry(request: Request, id: string, deps: Dependencies) {
   const rejected = reject(request, deps);
   if (rejected) return rejected;
@@ -61,7 +74,14 @@ export async function manageEnquiry(request: Request, id: string, deps: Dependen
       if (!/^\d{1,10}$/.test(revision) || !isEnquiryStatus(status)) throw new EnquiryError("invalid");
       await deps.enquiries!.setStatus(id, Number(revision), status);
       if (wantsJson) {
-        return privateJson({ ok: true, operation: "status", status, revision: Number(revision) + 1 });
+        const counts = await readBadgeCounts(deps.enquiries!);
+        return privateJson({
+          ok: true,
+          operation: "status",
+          status,
+          revision: Number(revision) + 1,
+          ...(counts ?? {}),
+        });
       }
     } else if (operation === "note") {
       await deps.enquiries!.addNote(id, form.get("body") ?? "", form.get("requestId") ?? "");
@@ -71,7 +91,13 @@ export async function manageEnquiry(request: Request, id: string, deps: Dependen
     } else {
       await deps.enquiries!.markRead?.(id, operation === "read");
       if (wantsJson) {
-        return privateJson({ ok: true, operation, isRead: operation === "read" });
+        const counts = await readBadgeCounts(deps.enquiries!);
+        return privateJson({
+          ok: true,
+          operation,
+          isRead: operation === "read",
+          ...(counts ?? {}),
+        });
       }
     }
     return adminRedirect(path + "?saved=" + operation);
@@ -103,7 +129,8 @@ export async function deleteEnquiryHttp(request: Request, id: string, deps: Depe
   }
   try {
     await deps.enquiries.deleteEnquiry(id);
-    return privateJson({ ok: true, deleted: true, id: id.toLowerCase() });
+    const counts = await readBadgeCounts(deps.enquiries);
+    return privateJson({ ok: true, deleted: true, id: id.toLowerCase(), ...(counts ?? {}) });
   } catch (error) {
     const code = failure(error);
     return privateJson(

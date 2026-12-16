@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import { mediaServer } from "@/lib/cms/media-server";
 import { cloudinaryStorage } from "@/lib/cms/media-storage";
-import { listPublishableDrafts } from "@/lib/cms/publish";
 import { computePendingSummary } from "@/lib/cms/publish-awareness";
-import { requireAdminPage } from "@/lib/cms/server";
+import { getCachedPublishableDrafts, getCachedUnreadCount, requireAdminPage } from "@/lib/cms/server";
 import { WorkspaceShell } from "./WorkspaceShell";
 
 export default async function ProtectedLayout({ children }: { children: ReactNode }) {
@@ -12,12 +11,8 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
   const canWriteContent = admin.permissions.includes("content:write");
   const canUploadMedia = canWriteContent && !!cloudinaryStorage() && !!mediaServer();
   const [counts, draftSummary] = await Promise.all([
-    canReadEnquiries
-      ? directory.enquiries.unreadCount?.().catch(() => ({ unreadEnquiries: 0, unreadNotifications: 0 }))
-      : Promise.resolve(undefined),
-    canWriteContent
-      ? listPublishableDrafts(directory.content).catch(() => null)
-      : Promise.resolve(null),
+    canReadEnquiries ? getCachedUnreadCount() : Promise.resolve(null),
+    canWriteContent ? getCachedPublishableDrafts() : Promise.resolve(null),
   ]);
   const pendingSummary = draftSummary ? computePendingSummary(draftSummary.drafts) : undefined;
 

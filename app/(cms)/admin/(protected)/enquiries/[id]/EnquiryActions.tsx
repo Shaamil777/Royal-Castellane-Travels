@@ -43,6 +43,23 @@ export function EnquiryActions({
   const endpoint = "/api/admin/enquiries/" + id;
   const busy = pending !== null;
 
+  function extractBadgeCounts(data: unknown) {
+    if (!data || typeof data !== "object") return undefined;
+    const record = data as { unreadEnquiries?: unknown; unreadNotifications?: unknown };
+    if (
+      typeof record.unreadEnquiries === "number" &&
+      Number.isFinite(record.unreadEnquiries) &&
+      typeof record.unreadNotifications === "number" &&
+      Number.isFinite(record.unreadNotifications)
+    ) {
+      return {
+        unreadEnquiries: record.unreadEnquiries,
+        unreadNotifications: record.unreadNotifications,
+      };
+    }
+    return undefined;
+  }
+
   async function toggleRead() {
     if (inFlight.current || busy) return;
     inFlight.current = true;
@@ -64,8 +81,7 @@ export function EnquiryActions({
       }
       setIsRead(nextOp === "read");
       setFeedback({ tone: "success", text: nextOp === "read" ? "Marked as read." : "Marked as unread." });
-      notifyBadgeCountsChanged();
-      router.refresh();
+      notifyBadgeCountsChanged(extractBadgeCounts(data));
     } catch {
       setFeedback({ tone: "error", text: "Could not update read state. Check your connection and try again." });
     } finally {
@@ -115,7 +131,7 @@ export function EnquiryActions({
               ? "Enquiry restored to the active inbox."
               : `Status updated to ${enquiryStatusLabels[nextStatus]}.`,
       });
-      notifyBadgeCountsChanged();
+      notifyBadgeCountsChanged(extractBadgeCounts(data));
       router.refresh();
     } catch {
       setFeedback({ tone: "error", text: "Could not save status. Check your connection and try again." });
@@ -148,9 +164,8 @@ export function EnquiryActions({
         return;
       }
       setConfirmMode(null);
-      notifyBadgeCountsChanged();
+      notifyBadgeCountsChanged(extractBadgeCounts(data));
       router.replace("/admin/enquiries?deleted=1");
-      router.refresh();
     } catch {
       setConfirmMode(null);
       setFeedback({ tone: "error", text: "Could not delete enquiry. Check your connection and try again." });

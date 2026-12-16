@@ -1,13 +1,12 @@
 import {
   createPublishServer,
   getActiveSnapshotStatus,
-  listPublishableDrafts,
   listSnapshotHistory,
   PublishError,
   type DraftSummaryItem,
   type PublicSnapshotSummary,
 } from "@/lib/cms/publish";
-import { requireAdminPage } from "@/lib/cms/server";
+import { getCachedPublishableDrafts, requireAdminPage } from "@/lib/cms/server";
 import { PublishWorkspace } from "./PublishWorkspace";
 
 export default async function PublishPage() {
@@ -21,14 +20,17 @@ export default async function PublishPage() {
   let initialError: string | null = null;
 
   try {
-    initialActive = await getActiveSnapshotStatus(directory, server);
     if (canPublish) {
-      const [history, draftSummary] = await Promise.all([
+      const [active, history, draftSummary] = await Promise.all([
+        getActiveSnapshotStatus(directory, server),
         listSnapshotHistory(directory, server),
-        listPublishableDrafts(directory.content),
+        getCachedPublishableDrafts(),
       ]);
+      initialActive = active;
       initialHistory = history;
-      initialDrafts = draftSummary.drafts;
+      initialDrafts = draftSummary?.drafts ?? [];
+    } else {
+      initialActive = await getActiveSnapshotStatus(directory, server);
     }
   } catch (error) {
     if (error instanceof PublishError && error.code === "unavailable") {

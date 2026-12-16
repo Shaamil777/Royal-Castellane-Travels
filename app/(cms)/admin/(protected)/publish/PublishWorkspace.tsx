@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { DraftSummaryItem, PublicSnapshotSummary, SnapshotStatus } from "@/lib/cms/publish";
 import { computePendingSummary, notifyDraftsChanged } from "@/lib/cms/publish-awareness";
@@ -69,7 +68,6 @@ export function PublishWorkspace({
   initialError: string | null;
   canPublish: boolean;
 }) {
-  const router = useRouter();
   const [activeSnapshot, setActiveSnapshot] = useState<PublicSnapshotSummary | null>(initialActive);
   const [history, setHistory] = useState<PublicSnapshotSummary[]>(initialHistory);
   const [drafts, setDrafts] = useState<DraftSummaryItem[]>(initialDrafts);
@@ -81,6 +79,7 @@ export function PublishWorkspace({
   const [confirmingUnpublish, setConfirmingUnpublish] = useState(false);
   const [unpublishSummary, setUnpublishSummary] = useState("");
   const [pendingAction, setPendingAction] = useState<"publish" | "rollback" | "unpublish" | "refresh" | "preview" | null>(null);
+  const [actionStage, setActionStage] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ tone: "success" | "error" | "info"; text: string } | null>(
     initialError ? { tone: "error", text: initialError } : null,
   );
@@ -89,7 +88,7 @@ export function PublishWorkspace({
   const selectedDraftList = drafts.filter((d) => selectedDraftIds.has(`${d.resource}:${d.id}`));
   const pendingBreakdown = computePendingSummary(drafts);
 
-  async function refreshState() {
+  async function refreshState(): Promise<DraftSummaryItem[] | null> {
     const res = await fetch("/api/admin/publish", {
       method: "GET",
       cache: "no-store",
@@ -111,7 +110,9 @@ export function PublishWorkspace({
         const validKeys = new Set(nextDrafts.map((d) => `${d.resource}:${d.id}`));
         return new Set([...prev].filter((k) => validKeys.has(k)));
       });
+      return nextDrafts;
     }
+    return null;
   }
 
   async function handleManualRefresh() {
@@ -120,9 +121,9 @@ export function PublishWorkspace({
     setPendingAction("refresh");
     setFeedback(null);
     try {
-      await refreshState();
+      const nextDrafts = await refreshState();
+      if (nextDrafts) notifyDraftsChanged(nextDrafts);
       setFeedback({ tone: "info", text: "Publishing status and draft queue refreshed." });
-      router.refresh();
     } catch (err) {
       setFeedback({
         tone: "error",
@@ -138,6 +139,7 @@ export function PublishWorkspace({
     if (inFlight.current || !canPublish) return;
     inFlight.current = true;
     setPendingAction("publish");
+    setActionStage("Validating & publishing snapshot…");
     setFeedback(null);
     try {
       const res = await fetch("/api/admin/publish", {
@@ -167,10 +169,56 @@ export function PublishWorkspace({
         return;
       }
 
+      const submittedSummary = changeSummary.trim();
+      const publishedAt =
+        typeof outcome?.publishedAt === "string" ? outcome.publishedAt : new Date().toISOString();
+      const confirmedSnapshot: PublicSnapshotSummary | null =
+        typeof outcome?.snapshotId === "string" && typeof outcome?.snapshotKey === "string"
+          ? {
+              id: outcome.snapshotId,
+              snapshotKey: outcome.snapshotKey,
+              snapshotHash: typeof outcome.snapshotHash === "string" ? outcome.snapshotHash : "",
+              schemaVersion: typeof outcome.schemaVersion === "number" ? outcome.schemaVersion : 1,
+              status: "active",
+              changeSummary: submittedSummary,
+              publishedAt,
+              activatedAt: publishedAt,
+              deactivatedAt: null,
+              cacheArtifactWritten: Boolean(outcome.cacheArtifactWritten),
+            }
+          : null;
+
+      if (confirmedSnapshot) {
+        setActiveSnapshot(confirmedSnapshot);
+        setHistory((prev) => [
+          confirmedSnapshot,
+          ...prev
+            .filter((item) => item.id !== confirmedSnapshot.id)
+            .map((item) =>
+              item.status === "active"
+                ? { ...item, status: "superseded" as const, deactivatedAt: publishedAt }
+                : item,
+            ),
+        ]);
+      }
+
+      const promotedKeys = new Set<string>(
+        Array.isArray(outcome?.promotedDrafts)
+          ? (outcome.promotedDrafts as Array<{ resource?: string; id?: string }>)
+              .filter((p) => typeof p?.resource === "string" && typeof p?.id === "string")
+              .map((p) => `${p.resource}:${p.id!.toLowerCase()}`)
+          : selectedDraftList.map((d) => `${d.resource}:${d.id.toLowerCase()}`),
+      );
+      const remainingDrafts =
+        promotedKeys.size > 0
+          ? drafts.filter((d) => !promotedKeys.has(`${d.resource}:${d.id.toLowerCase()}`))
+          : drafts;
+
+      setDrafts(remainingDrafts);
+      setSelectedDraftIds(new Set());
       setConfirmingPublish(false);
       setChangeSummary("");
-      await refreshState().catch(() => {});
-      notifyDraftsChanged();
+      notifyDraftsChanged(remainingDrafts);
       setFeedback({
         tone: "success",
         text:
@@ -178,12 +226,12 @@ export function PublishWorkspace({
             ? "Snapshot published to the database. Public website cache refresh will complete within 60 seconds."
             : "Your changes are now live on the public website.",
       });
-      router.refresh();
     } catch {
       setFeedback({ tone: "error", text: ERROR_MESSAGES.unavailable });
     } finally {
       inFlight.current = false;
       setPendingAction(null);
+      setActionStage(null);
     }
   }
 
@@ -191,6 +239,7 @@ export function PublishWorkspace({
     if (inFlight.current || !canPublish) return;
     inFlight.current = true;
     setPendingAction("rollback");
+    setActionStage("Restoring snapshot…");
     setFeedback(null);
     try {
       const res = await fetch("/api/admin/publish/rollback", {
@@ -214,10 +263,43 @@ export function PublishWorkspace({
         return;
       }
 
+      const activatedAt =
+        typeof outcome?.activatedAt === "string" ? outcome.activatedAt : new Date().toISOString();
+      const restoredId = typeof outcome?.restoredSnapshotId === "string" ? outcome.restoredSnapshotId : targetId;
+      const existingTarget = history.find((item) => item.id === restoredId);
+      const restoredSummary: PublicSnapshotSummary = existingTarget
+        ? {
+            ...existingTarget,
+            status: "active",
+            activatedAt,
+            deactivatedAt: null,
+            cacheArtifactWritten: Boolean(outcome?.cacheArtifactWritten ?? existingTarget.cacheArtifactWritten),
+          }
+        : {
+            id: restoredId,
+            snapshotKey: typeof outcome?.snapshotKey === "string" ? outcome.snapshotKey : "",
+            snapshotHash: typeof outcome?.snapshotHash === "string" ? outcome.snapshotHash : "",
+            schemaVersion: typeof outcome?.schemaVersion === "number" ? outcome.schemaVersion : 1,
+            status: "active",
+            changeSummary: rollbackSummary.trim(),
+            publishedAt: activatedAt,
+            activatedAt,
+            deactivatedAt: null,
+            cacheArtifactWritten: Boolean(outcome?.cacheArtifactWritten),
+          };
+
+      setActiveSnapshot(restoredSummary);
+      setHistory((prev) =>
+        prev.map((item) => {
+          if (item.id === restoredSummary.id) return restoredSummary;
+          if (item.status === "active") {
+            return { ...item, status: "rolled_back" as const, deactivatedAt: activatedAt };
+          }
+          return item;
+        }),
+      );
       setRollbackTargetId(null);
       setRollbackSummary("");
-      await refreshState().catch(() => {});
-      notifyDraftsChanged();
       setFeedback({
         tone: "success",
         text:
@@ -225,12 +307,12 @@ export function PublishWorkspace({
             ? "Previous snapshot restored. Public website cache will refresh within 60 seconds."
             : "Previous website version restored and live now.",
       });
-      router.refresh();
     } catch {
       setFeedback({ tone: "error", text: ERROR_MESSAGES.unavailable });
     } finally {
       inFlight.current = false;
       setPendingAction(null);
+      setActionStage(null);
     }
   }
 
@@ -238,6 +320,7 @@ export function PublishWorkspace({
     if (inFlight.current || !canPublish || !activeSnapshot) return;
     inFlight.current = true;
     setPendingAction("unpublish");
+    setActionStage("Unpublishing live content…");
     setFeedback(null);
     try {
       const res = await fetch("/api/admin/publish/unpublish", {
@@ -260,10 +343,20 @@ export function PublishWorkspace({
         return;
       }
 
+      const deactivatedAt =
+        typeof outcome?.deactivatedAt === "string" ? outcome.deactivatedAt : new Date().toISOString();
+      const unpublishedId =
+        typeof outcome?.unpublishedSnapshotId === "string" ? outcome.unpublishedSnapshotId : activeSnapshot.id;
+      setActiveSnapshot(null);
+      setHistory((prev) =>
+        prev.map((item) =>
+          item.id === unpublishedId || item.status === "active"
+            ? { ...item, status: "unpublished" as const, deactivatedAt }
+            : item,
+        ),
+      );
       setConfirmingUnpublish(false);
       setUnpublishSummary("");
-      await refreshState().catch(() => {});
-      notifyDraftsChanged();
       setFeedback({
         tone: "success",
         text:
@@ -271,12 +364,12 @@ export function PublishWorkspace({
             ? "Live snapshot unpublished (drafts preserved). Public cache refresh will complete within 60 seconds."
             : "Live snapshot unpublished. Public website now serves the static baseline while all drafts remain intact.",
       });
-      router.refresh();
     } catch {
       setFeedback({ tone: "error", text: ERROR_MESSAGES.unavailable });
     } finally {
       inFlight.current = false;
       setPendingAction(null);
+      setActionStage(null);
     }
   }
 
@@ -342,7 +435,7 @@ export function PublishWorkspace({
               }
             >
               {pendingAction === "publish"
-                ? "Publishing…"
+                ? (actionStage ?? "Publishing…")
                 : selectedDraftList.length > 0
                   ? `${selectedDraftList.length} selected for release`
                   : drafts.length > 0
@@ -523,7 +616,7 @@ export function PublishWorkspace({
                 ? `${selectedDraftList.length} selected draft${selectedDraftList.length === 1 ? "" : "s"} will be merged with existing live content and become visible to website visitors immediately.${drafts.length > selectedDraftList.length ? ` The remaining ${drafts.length - selectedDraftList.length} unselected draft(s) will stay private.` : ""}`
                 : "No private drafts are selected. Publishing now will create a fresh live snapshot from the currently published records."
             }
-            confirmLabel={pendingAction === "publish" ? "Publishing snapshot…" : "Confirm & Publish Live"}
+            confirmLabel={pendingAction === "publish" ? (actionStage ?? "Publishing snapshot…") : "Confirm & Publish Live"}
             tone="primary"
             busy={busy}
             onConfirm={confirmPublish}
@@ -626,7 +719,7 @@ export function PublishWorkspace({
               open={canPublish && confirmingUnpublish}
               title="Unpublish live website content?"
               description="The public website will immediately revert to the static baseline while all CMS drafts and revision history remain safely preserved."
-              confirmLabel={pendingAction === "unpublish" ? "Unpublishing…" : "Confirm Unpublish"}
+              confirmLabel={pendingAction === "unpublish" ? (actionStage ?? "Unpublishing…") : "Confirm Unpublish"}
               tone="danger"
               busy={busy}
               onConfirm={confirmUnpublish}
@@ -725,7 +818,7 @@ export function PublishWorkspace({
                       open={canRestore && isConfirming}
                       title="Restore this previous version?"
                       description={`Restore the snapshot published on ${formatTimestamp(item.publishedAt)} as the active live website version? Your current CMS drafts will remain untouched.`}
-                      confirmLabel={pendingAction === "rollback" ? "Restoring snapshot…" : "Confirm Restore"}
+                      confirmLabel={pendingAction === "rollback" ? (actionStage ?? "Restoring snapshot…") : "Confirm Restore"}
                       tone="primary"
                       busy={busy}
                       onConfirm={() => confirmRollback(item.id)}

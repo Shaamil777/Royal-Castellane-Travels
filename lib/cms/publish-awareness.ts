@@ -32,11 +32,56 @@ const RESOURCE_TO_SECTION: Record<string, string> = {
 };
 
 export const CMS_DRAFTS_CHANGED_EVENT = "rc:cms-drafts-changed";
+const CMS_DRAFTS_CHANNEL = "rc-cms-drafts-changed";
 
-export function notifyDraftsChanged(): void {
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent(CMS_DRAFTS_CHANGED_EVENT));
+export function notifyDraftsChanged(drafts?: readonly PendingDraftLike[] | null): void {
+  if (typeof window === "undefined") return;
+  const detail = Array.isArray(drafts) ? drafts : null;
+  window.dispatchEvent(new CustomEvent<readonly PendingDraftLike[] | null>(CMS_DRAFTS_CHANGED_EVENT, { detail }));
+  try {
+    if (typeof BroadcastChannel !== "undefined") {
+      const channel = new BroadcastChannel(CMS_DRAFTS_CHANNEL);
+      channel.postMessage({ type: "drafts-changed", drafts: detail });
+      channel.close();
+    }
+  } catch {
+    // Ignore BroadcastChannel errors in restricted contexts.
   }
+}
+
+export function subscribeDraftsChanged(
+  listener: (drafts: readonly PendingDraftLike[] | null) => void,
+): () => void {
+  if (typeof window === "undefined") return () => {};
+  const onEvent = (event: Event) => {
+    const detail = (event as CustomEvent<unknown>).detail;
+    listener(Array.isArray(detail) ? (detail as PendingDraftLike[]) : null);
+  };
+  window.addEventListener(CMS_DRAFTS_CHANGED_EVENT, onEvent);
+
+  let channel: BroadcastChannel | null = null;
+  try {
+    if (typeof BroadcastChannel !== "undefined") {
+      channel = new BroadcastChannel(CMS_DRAFTS_CHANNEL);
+      channel.onmessage = (event: MessageEvent) => {
+        const data = event.data as { type?: unknown; drafts?: unknown } | null;
+        if (data?.type === "drafts-changed") {
+          listener(Array.isArray(data.drafts) ? (data.drafts as PendingDraftLike[]) : null);
+        }
+      };
+    }
+  } catch {
+    channel = null;
+  }
+
+  return () => {
+    window.removeEventListener(CMS_DRAFTS_CHANGED_EVENT, onEvent);
+    try {
+      channel?.close();
+    } catch {
+      // Ignore close errors.
+    }
+  };
 }
 
 /**

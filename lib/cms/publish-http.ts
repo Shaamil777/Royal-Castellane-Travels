@@ -153,21 +153,33 @@ function mapErrorResponse(error: unknown): Response {
  */
 export async function readPublishState(
   deps: Pick<PublishDependencies, "auth" | "server">,
+  options: { scope?: "full" | "drafts" } = {},
 ): Promise<Response> {
   const access = await checkCmsAccess(deps.auth, "cms:read");
   if (access.status === 401) return privateJson({ code: "unauthenticated" }, 401);
   if (access.status === 403) return privateJson({ code: "forbidden" }, 403);
   if (access.status !== 200 || !deps.auth) return privateJson({ code: "unavailable" }, 503);
 
+  const canWrite = access.admin.permissions.includes("content:write");
   try {
-    const activeSnapshot = await getActiveSnapshotStatus(deps.auth, deps.server);
-    if (!access.admin.permissions.includes("content:write")) {
+    if (options.scope === "drafts") {
+      if (!canWrite || !deps.auth.content) return privateJson({ drafts: [] });
+      const draftData = await listPublishableDrafts(deps.auth.content).catch(() => ({ drafts: [] }));
+      return privateJson({ drafts: draftData.drafts });
+    }
+
+    if (!canWrite) {
+      const activeSnapshot = await getActiveSnapshotStatus(deps.auth, deps.server, { preAuthorized: true });
       return privateJson({ activeSnapshot });
     }
-    const history = await listSnapshotHistory(deps.auth, deps.server);
-    const draftData = deps.auth.content
-      ? await listPublishableDrafts(deps.auth.content).catch(() => ({ drafts: [] }))
-      : { drafts: [] };
+
+    const [activeSnapshot, history, draftData] = await Promise.all([
+      getActiveSnapshotStatus(deps.auth, deps.server, { preAuthorized: true }),
+      listSnapshotHistory(deps.auth, deps.server, { preAuthorized: true }),
+      deps.auth.content
+        ? listPublishableDrafts(deps.auth.content).catch(() => ({ drafts: [] }))
+        : Promise.resolve({ drafts: [] }),
+    ]);
     return privateJson({ activeSnapshot, history, drafts: draftData.drafts });
   } catch (error) {
     return mapErrorResponse(error);
@@ -216,6 +228,7 @@ async function executePublishMutation(
         expectedRevisions: parseExpectedRevisionsInput(body.expectedRevisions),
         selectedDrafts: parseSelectedDrafts(body.selectedDrafts),
         publishAllDrafts: body.publishAllDrafts === true || body.publishAllDrafts === "true",
+        preAuthorizedActorId: access.admin.id,
       });
       return privateJson(result, 200);
     }
@@ -224,6 +237,7 @@ async function executePublishMutation(
       const result = await unpublishSnapshot(deps, {
         changeSummary: body.changeSummary,
         expectedActiveSnapshotId,
+        preAuthorizedActorId: access.admin.id,
       });
       return privateJson(result, 200);
     }
@@ -232,6 +246,7 @@ async function executePublishMutation(
       targetSnapshotId: body.targetSnapshotId,
       changeSummary: body.changeSummary,
       expectedActiveSnapshotId,
+      preAuthorizedActorId: access.admin.id,
     });
     return privateJson(result, 200);
   } catch (error) {

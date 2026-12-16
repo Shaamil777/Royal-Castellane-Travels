@@ -2,9 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { deriveFirstName } from "@/lib/cms/profile";
-import { createPublishServer, getActiveSnapshotStatus, listPublishableDrafts } from "@/lib/cms/publish";
+import { createPublishServer, getActiveSnapshotStatus } from "@/lib/cms/publish";
 import { computePendingSummary, formatPendingBreakdown } from "@/lib/cms/publish-awareness";
-import { requireAdminPage } from "@/lib/cms/server";
+import { getCachedPublishableDrafts, getCachedUnreadCount, requireAdminPage } from "@/lib/cms/server";
 import { enquiryStatusLabels } from "@/lib/enquiry";
 import { ContentCardsSkeleton, OverviewStatsSkeleton, RecentEnquiriesSkeleton } from "./Skeletons";
 import { WorkspaceIcon } from "./workspace-icons";
@@ -62,11 +62,9 @@ async function OperationsSummary({
 }) {
   const publishServer = createPublishServer();
   const [unread, activeSnapshot, draftSummary] = await Promise.all([
-    canReadEnquiries
-      ? directory.enquiries.unreadCount?.().catch(() => null) ?? Promise.resolve(null)
-      : Promise.resolve(null),
+    canReadEnquiries ? getCachedUnreadCount() : Promise.resolve(null),
     getActiveSnapshotStatus(directory, publishServer).catch(() => null),
-    canWriteContent ? listPublishableDrafts(directory.content).catch(() => null) : Promise.resolve(null),
+    canWriteContent ? getCachedPublishableDrafts() : Promise.resolve(null),
   ]);
 
   const pending = draftSummary
@@ -235,7 +233,7 @@ async function RecentEnquiries({ enquiries }: Pick<Directory, "enquiries">) {
   try {
     const [result, unread] = await Promise.all([
       enquiries.list({ status: null, from: null, to: null, search: null, page: 1 }),
-      enquiries.unreadCount?.().catch(() => ({ unreadEnquiries: 0, unreadNotifications: 0 })),
+      getCachedUnreadCount(),
     ]);
     if (!result.entries.length) {
       return (

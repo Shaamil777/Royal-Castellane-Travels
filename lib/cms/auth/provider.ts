@@ -36,6 +36,8 @@ export interface AuthProvider {
   signIn(email: string, password: string): Promise<boolean>;
   signOut(scope?: "local" | "global"): Promise<void>;
   updateSelfProfile?(input: SelfProfileUpdate): Promise<boolean>;
+  /** Clears any request-scoped identity/profile memoization so the next check hits live upstream state. */
+  clearAuthCache?(): void;
 }
 
 export interface AdminDirectory {
