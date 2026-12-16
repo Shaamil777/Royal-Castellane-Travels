@@ -427,24 +427,7 @@ export function initSiteScrollAnimations(
         }
       }
 
-      // E. Leadership Portraits (Home & About) — cinematic curtain reveal + opposing inner parallax
-      const leaderItems = Array.from(document.querySelectorAll<HTMLElement>(".rc-leaders__item"));
-      leaderItems.forEach((item, index) => {
-        const frame = item.querySelector<HTMLElement>(".rc-leaders__photo");
-        const img = item.querySelector<HTMLElement>(".rc-leaders__photo img");
-        if (frame) curtainReveal(frame, index * 0.12);
-        if (!img) return;
-        const dir = index % 2 === 0 ? 1 : -1;
-        bindInnerImageParallax(
-          img,
-          item,
-          -cfg.portraitAmp * dir,
-          cfg.portraitAmp * dir,
-          1.22,
-          1.14,
-          cfg.scrub + (index % 2) * 0.06,
-        );
-      });
+      // E. Leadership Portraits — kept static (no parallax) to preserve exact director portrait framing
 
       // F. About Page Intro Photograph — curtain reveal + deep vertical parallax
       const aboutFigure = document.querySelector<HTMLElement>(".rc-about-intro__figure");

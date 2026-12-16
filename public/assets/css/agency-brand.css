@@ -6850,12 +6850,6 @@ body:has(.mobile-menu a.meanmenu-reveal.meanclose) .rc-wa-btn {
     will-change: transform;
 }
 
-@media (hover: hover) {
-    .rc-leaders__item:hover .rc-leaders__photo img[data-rc-parallax-img="true"] {
-        transform: translate3d(0, var(--rc-img-py, 0%), 0) scale(calc(var(--rc-img-ps, 1.16) + 0.03));
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .rc-scroll-progress {
         display: none;
