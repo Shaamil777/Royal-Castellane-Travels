@@ -7143,15 +7143,15 @@ body:has(> .agency-home-hero) {
     overflow-x: clip;
 }
 
-/* Normal-flow hero with extra bottom breathing room so CTA, Google rating & Explore stay clear above the white clouds */
+/* Normal-flow hero with bottom breathing room so CTA, Google rating & Explore stay clear above the clouds */
 .rc-hero.agency-home-hero {
     position: relative;
     z-index: 1;
-    padding-bottom: clamp(190px, 23vh, 260px);
+    padding-bottom: clamp(185px, 22vh, 240px);
 }
 
 .rc-hero.agency-home-hero .rc-hero__scroll-cue {
-    bottom: clamp(148px, 17vh, 205px);
+    bottom: clamp(142px, 16vh, 192px);
     z-index: 4;
 }
 
@@ -7165,18 +7165,18 @@ body:has(> .agency-home-hero) .destination-section {
     position: relative;
     z-index: 3;
     margin-top: -88px;
-    padding-top: clamp(104px, 10vw, 150px);
+    padding-top: clamp(84px, 8vw, 120px);
     padding-bottom: clamp(84px, 10vw, 136px);
     background: linear-gradient(180deg,
             rgb(237 226 206 / 0%) 0%,
-            rgb(237 226 206 / 72%) 36px,
-            #EDE2CE 96px,
-            #EDE2CE 270px,
-            #DED3BC 305px,
-            #B6B09A 355px,
-            #727564 415px,
-            #464C3F 470px,
-            var(--home-deep-olive, #30362B) 525px,
+            rgb(237 226 206 / 72%) 32px,
+            #EDE2CE 82px,
+            #EDE2CE 232px,
+            #DED3BC 265px,
+            #B6B09A 315px,
+            #727564 370px,
+            #464C3F 425px,
+            var(--home-deep-olive, #30362B) 475px,
             var(--home-shaded-olive, #252B23) 100%) !important;
 }
 
@@ -7196,36 +7196,18 @@ body:has(> .agency-home-hero) .destination-section.rc-bg::before {
     display: none;
 }
 
-/* Cloud curtain: full lush white clouds extending cleanly down to the start of the enquiry card */
+/* Cloud curtain: balanced champagne-mist clouds extending cleanly down to the start of the enquiry card */
 .rc-cloud-curtain {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: calc(100% - clamp(115px, 12vw, 165px));
-    height: clamp(200px, 24vw, 340px);
+    bottom: calc(100% - clamp(86px, 9vw, 128px));
+    height: clamp(145px, 18vw, 250px);
     overflow: visible;
     pointer-events: none;
     z-index: 6;
     user-select: none;
     transform: translateZ(0);
-}
-
-/* Soft warm champagne-mist pillow behind the cloud layers so dark pockets never show through valleys */
-.rc-cloud-curtain::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 14%;
-    height: 58%;
-    z-index: 1;
-    background: linear-gradient(180deg,
-            rgb(237 226 206 / 0%) 0%,
-            rgb(237 226 206 / 54%) 38%,
-            rgb(237 226 206 / 86%) 68%,
-            rgb(237 226 206 / 0%) 100%);
-    filter: blur(18px);
-    pointer-events: none;
 }
 
 .rc-cloud-curtain__layer {
@@ -7240,23 +7222,23 @@ body:has(> .agency-home-hero) .destination-section.rc-bg::before {
 }
 
 .rc-cloud-curtain__layer--back {
-    bottom: 12%;
-    opacity: 0.9;
-    filter: blur(0.6px) sepia(0.34) saturate(0.95) hue-rotate(-4deg) brightness(1.02) contrast(1.14);
+    bottom: 10%;
+    opacity: 0.42;
+    filter: blur(1px) sepia(0.32) saturate(0.92) hue-rotate(-4deg) brightness(1.02) contrast(1.08);
     z-index: 2;
 }
 
 .rc-cloud-curtain__layer--mid {
-    bottom: 5%;
-    opacity: 0.96;
-    filter: sepia(0.32) saturate(0.95) hue-rotate(-4deg) brightness(1.04) contrast(1.16);
+    bottom: 4%;
+    opacity: 0.58;
+    filter: sepia(0.3) saturate(0.92) hue-rotate(-4deg) brightness(1.03) contrast(1.1);
     z-index: 2;
 }
 
 .rc-cloud-curtain__layer--front {
     bottom: 0;
-    opacity: 1;
-    filter: sepia(0.3) saturate(0.95) hue-rotate(-4deg) brightness(1.06) contrast(1.18);
+    opacity: 0.88;
+    filter: sepia(0.28) saturate(0.92) hue-rotate(-4deg) brightness(1.04) contrast(1.12);
     z-index: 3;
 }
 
@@ -7282,10 +7264,10 @@ body:has(> .agency-home-hero) .destination-section.rc-bg::before {
 .rc-cloud-curtain__track img {
     display: block;
     flex: 0 0 auto;
-    width: clamp(720px, 60vw, 1320px);
+    width: clamp(580px, 48vw, 1020px);
     height: auto;
     max-width: none;
-    margin-right: -22vw;
+    margin-right: -6vw;
     pointer-events: none;
 }
 
