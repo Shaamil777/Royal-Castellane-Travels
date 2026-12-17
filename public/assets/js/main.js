@@ -744,7 +744,7 @@
                 });
             }, { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
             document.querySelectorAll('.text-effect, .rc-observe, .rc-footer-brand').forEach(function (heading) {
-                if (heading.closest('.testimonial-sectoin.tp-panel-pin-area')) return;
+                if (heading.closest('.testimonial-sectoin.tp-panel-pin-area, #destinations .rc-destinations-stage, .photography-sectoin, .rc-rating')) return;
                 var box = heading.getBoundingClientRect();
                 if (box.top < window.innerHeight * 0.94 && box.bottom > 0) return;
                 heading.classList.add('rc-reveal');

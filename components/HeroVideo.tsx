@@ -43,7 +43,6 @@ export default function HeroVideo({
   const [playVideo, setPlayVideo] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
-  const [paused, setPaused] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -56,11 +55,7 @@ export default function HeroVideo({
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
     const update = () => {
-      const shouldPlay = !reduce.matches && !saveData;
-      setPlayVideo(shouldPlay);
-      if (!shouldPlay) {
-        setPaused(false);
-      }
+      setPlayVideo(!reduce.matches && !saveData);
     };
     update();
     reduce.addEventListener('change', update);
@@ -79,24 +74,9 @@ export default function HeroVideo({
     if (attempt && typeof attempt.catch === 'function') {
       attempt.catch(() => {
         // Keep poster visible if browser blocks autoplay
-        setPaused(true);
       });
     }
   }, [playVideo, videoFailed, sources]);
-
-  const togglePlayback = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) {
-      void video.play().then(
-        () => setPaused(false),
-        () => setPaused(true),
-      );
-    } else {
-      video.pause();
-      setPaused(true);
-    }
-  };
 
   const showVideo = playVideo && !videoFailed && sources.length > 0;
 
@@ -171,16 +151,6 @@ export default function HeroVideo({
           <span className="rc-hero__scroll-dot" />
         </span>
       </a>
-      {showVideo && (
-        <button
-          type="button"
-          className="rc-hero__pause"
-          onClick={togglePlayback}
-          aria-label={paused ? 'Play background video' : 'Pause background video'}
-        >
-          <i className={paused ? 'fa-solid fa-play' : 'fa-solid fa-pause'} aria-hidden="true" />
-        </button>
-      )}
     </section>
   );
 }

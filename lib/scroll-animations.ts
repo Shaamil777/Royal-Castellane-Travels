@@ -38,23 +38,34 @@ type GsapLike = {
   set: (target: Element | Element[], vars: Record<string, unknown>) => unknown;
 };
 
-const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
-
 function isBelowInitialFold(el: Element): boolean {
   const rect = el.getBoundingClientRect();
   return rect.top > window.innerHeight * 0.9;
 }
 
+type DestinationSwiperLike = {
+  destroyed?: boolean;
+  touchEventsData?: { isTouched?: boolean };
+  update?: () => void;
+  minTranslate?: () => number;
+  maxTranslate?: () => number;
+  setTransition?: (duration: number) => void;
+  setTranslate?: (translate: number) => void;
+  updateProgress?: (translate?: number) => void;
+  updateSlidesClasses?: () => void;
+};
+
 export function initSiteScrollAnimations(
   gsap: GsapLike | undefined,
   ScrollTrigger: unknown,
+  destinationSwiper?: DestinationSwiperLike | null,
 ): () => void {
   if (typeof window === "undefined" || !gsap || !ScrollTrigger) {
-    return () => {};
+    return () => { };
   }
 
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-    return () => {};
+    return () => { };
   }
 
   const cleanups: Array<() => void> = [];
@@ -209,62 +220,9 @@ export function initSiteScrollAnimations(
     cleanups.push(() => tl.kill());
   }
 
-  // 3. Subtle Hero Pointer Micro-Parallax (desktop fine-pointer only)
-  const hasFineHover = window.matchMedia?.("(hover: hover) and (pointer: fine)").matches;
-  if (homeHeroEl && hasFineHover) {
-    let tx = 0;
-    let ty = 0;
-    let cx = 0;
-    let cy = 0;
-    let rafId: number | null = null;
-
-    const step = () => {
-      rafId = null;
-      cx += (tx - cx) * 0.08;
-      cy += (ty - cy) * 0.08;
-      homeHeroEl.style.setProperty("--rc-hero-mx", `${cx.toFixed(2)}px`);
-      homeHeroEl.style.setProperty("--rc-hero-my", `${cy.toFixed(2)}px`);
-      if (Math.abs(tx - cx) > 0.06 || Math.abs(ty - cy) > 0.06) {
-        rafId = window.requestAnimationFrame(step);
-      }
-    };
-
-    const schedule = () => {
-      if (rafId === null) rafId = window.requestAnimationFrame(step);
-    };
-
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType === "touch") return;
-      const rect = homeHeroEl.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const nx = clamp(((event.clientX - rect.left) / rect.width) * 2 - 1, -1, 1);
-      const ny = clamp(((event.clientY - rect.top) / rect.height) * 2 - 1, -1, 1);
-      tx = -nx * 11;
-      ty = -ny * 8;
-      schedule();
-    };
-
-    const onLeave = () => {
-      tx = 0;
-      ty = 0;
-      schedule();
-    };
-
-    homeHeroEl.addEventListener("pointermove", onMove, { passive: true });
-    homeHeroEl.addEventListener("pointerleave", onLeave, { passive: true });
-    cleanups.push(() => {
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
-      homeHeroEl.removeEventListener("pointermove", onMove);
-      homeHeroEl.removeEventListener("pointerleave", onLeave);
-      homeHeroEl.style.removeProperty("--rc-hero-mx");
-      homeHeroEl.style.removeProperty("--rc-hero-my");
-    });
-  }
-
   const registerAnimations = (
     query: string,
     cfg: {
-      heroMediaShift: number;
       heroInnerShift: number;
       innerHeroShift: number;
       portraitAmp: number;
@@ -292,53 +250,11 @@ export function initSiteScrollAnimations(
         },
       );
 
-      // B. Homepage Hero — multi-layer cinema depth parallax + zoom-out on scroll
+      // B. Homepage Hero — fade scroll cue once the user begins scrolling
       const homeHero = document.querySelector<HTMLElement>(".rc-hero.agency-home-hero");
+      const destForCloud = document.getElementById("destinations");
       if (homeHero) {
-        const heroMedia = Array.from(
-          homeHero.querySelectorAll<HTMLElement>(".rc-hero__poster, .rc-hero__video"),
-        );
-        const heroInner = homeHero.querySelector<HTMLElement>(".rc-hero__inner");
         const scrollCue = homeHero.querySelector<HTMLElement>(".rc-hero__scroll-cue");
-
-        heroMedia.forEach((media) => {
-          media.dataset.rcHeroParallax = "true";
-          gsap.fromTo(
-            media,
-            { "--rc-hero-py": "0%", "--rc-hero-s": 1.16 },
-            {
-              "--rc-hero-py": `${cfg.heroMediaShift}%`,
-              "--rc-hero-s": 1.04,
-              ease: "none",
-              scrollTrigger: {
-                trigger: homeHero,
-                start: "top top",
-                end: "bottom top",
-                scrub: cfg.scrub,
-                invalidateOnRefresh: true,
-              },
-            },
-          );
-        });
-
-        if (heroInner) {
-          gsap.fromTo(
-            heroInner,
-            { y: 0, opacity: 1 },
-            {
-              y: -cfg.heroInnerShift,
-              opacity: 0.25,
-              ease: "none",
-              scrollTrigger: {
-                trigger: homeHero,
-                start: "top top",
-                end: "bottom top",
-                scrub: cfg.scrub,
-                invalidateOnRefresh: true,
-              },
-            },
-          );
-        }
 
         if (scrollCue) {
           gsap.fromTo(
@@ -353,6 +269,49 @@ export function initSiteScrollAnimations(
                 start: "top top",
                 end: "25% top",
                 scrub: true,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+        }
+      }
+
+      // B2. Rising Cloud Curtain between Hero and Destinations
+      const cloudCurtain = document.querySelector<HTMLElement>(".rc-cloud-curtain");
+      if (cloudCurtain && destForCloud) {
+        const backCloud = cloudCurtain.querySelector<HTMLElement>(".rc-cloud-curtain__layer--back");
+        const frontCloud = cloudCurtain.querySelector<HTMLElement>(".rc-cloud-curtain__layer--front");
+        if (backCloud) {
+          gsap.fromTo(
+            backCloud,
+            { yPercent: 10, scale: 1.06 },
+            {
+              yPercent: -4,
+              scale: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: destForCloud,
+                start: "top bottom",
+                end: "top 12%",
+                scrub: cfg.scrub + 0.06,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+        }
+        if (frontCloud) {
+          gsap.fromTo(
+            frontCloud,
+            { yPercent: 6, scale: 1.03 },
+            {
+              yPercent: -2,
+              scale: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: destForCloud,
+                start: "top bottom",
+                end: "top 12%",
+                scrub: cfg.scrub,
                 invalidateOnRefresh: true,
               },
             },
@@ -427,7 +386,66 @@ export function initSiteScrollAnimations(
         }
       }
 
-      // E. Leadership Portraits — kept static (no parallax) to preserve exact director portrait framing
+      // E. Leadership Heading, Copy & Director Portraits — unified scroll-scrubbed entrance
+      const leadersSections = Array.from(document.querySelectorAll<HTMLElement>(".rc-leaders"));
+      leadersSections.forEach((section) => {
+        const eyebrow = section.querySelector<HTMLElement>(".rc-leaders__eyebrow");
+        const heading = section.querySelector<HTMLElement>(".rc-leaders__heading");
+        const intro = section.querySelector<HTMLElement>(".rc-leaders__intro");
+        const storyLink = section.querySelector<HTMLElement>(".rc-leaders__story-link");
+        const items = Array.from(section.querySelectorAll<HTMLElement>(".rc-leaders__item"));
+
+        const leadersTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: "top 92%",
+            end: "top 34%",
+            scrub: 0.45,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        if (eyebrow) {
+          leadersTl.fromTo(
+            eyebrow,
+            { opacity: 0, x: -36 },
+            { opacity: 1, x: 0, ease: "none", duration: 0.55 },
+            0,
+          );
+        }
+        if (heading) {
+          leadersTl.fromTo(
+            heading,
+            { opacity: 0.1, y: 42 },
+            { opacity: 1, y: 0, ease: "none", duration: 0.7 },
+            0.06,
+          );
+        }
+        if (intro) {
+          leadersTl.fromTo(
+            intro,
+            { opacity: 0, y: 28 },
+            { opacity: 1, y: 0, ease: "none", duration: 0.65 },
+            0.14,
+          );
+        }
+        if (storyLink) {
+          leadersTl.fromTo(
+            storyLink,
+            { opacity: 0, y: 20 },
+            { opacity: 1, y: 0, ease: "none", duration: 0.55 },
+            0.22,
+          );
+        }
+        if (items.length > 0) {
+          leadersTl.fromTo(
+            items,
+            { opacity: 0, y: 54, scale: 0.96 },
+            { opacity: 1, y: 0, scale: 1, ease: "none", duration: 0.85, stagger: 0.14 },
+            0.16,
+          );
+        }
+      });
 
       // F. About Page Intro Photograph — curtain reveal + deep vertical parallax
       const aboutFigure = document.querySelector<HTMLElement>(".rc-about-intro__figure");
@@ -435,11 +453,11 @@ export function initSiteScrollAnimations(
         curtainReveal(aboutFigure);
         const img = aboutFigure.querySelector<HTMLElement>("img");
         if (img) {
-          bindInnerImageParallax(img, aboutFigure, -cfg.portraitAmp, cfg.portraitAmp, 1.24, 1.14, cfg.scrub);
+          bindInnerImageParallax(img, aboutFigure, -cfg.portraitAmp, cfg.portraitAmp, 1.3, 1.2, cfg.scrub);
         }
       }
 
-      // G. Blog Featured, Grid Cards, and Article Hero Images — curtain reveal + alternating parallax
+      // G. Blog Featured, Grid Cards, and Article Hero Images — curtain reveal + unified smooth parallax
       const blogMediaFrames = Array.from(
         document.querySelectorAll<HTMLElement>(
           ".rc-blog-featured__media, .rc-blog-card__media, .rc-article__hero",
@@ -449,43 +467,182 @@ export function initSiteScrollAnimations(
         curtainReveal(frame, (index % 3) * 0.08);
         const img = frame.querySelector<HTMLElement>("img");
         if (!img) return;
-        const dir = index % 2 === 0 ? 1 : -1;
         bindInnerImageParallax(
           img,
           frame,
-          -cfg.cardImgAmp * dir,
-          cfg.cardImgAmp * dir,
-          1.2,
-          1.12,
-          cfg.scrub + (index % 3) * 0.04,
+          -cfg.cardImgAmp,
+          cfg.cardImgAmp,
+          1.28,
+          1.18,
+          cfg.scrub,
         );
       });
 
-      // H. Homepage Booking Bar — elevated entrance + inner card cascade
+      // H. Homepage Booking Bar — scroll-scrubbed entrance (animates in scrolling down, reverses scrolling up)
       const bookingBar = document.querySelector<HTMLElement>(".travel-boking");
       if (bookingBar) {
-        revealOnScroll([bookingBar], bookingBar, { y: 36, duration: 0.9, start: "top 92%" });
-        const bookingCards = Array.from(
-          bookingBar.querySelectorAll<HTMLElement>(".bokking-main-card, .booking-button"),
+        const bookingParts = Array.from(
+          bookingBar.querySelectorAll<HTMLElement>(".bokking-main-card, .booking-button, .rc-booking-note"),
         );
-        revealOnScroll(bookingCards, bookingBar, { y: 18, stagger: 0.07, delay: 0.14, duration: 0.7, start: "top 92%" });
+        const bookingTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: bookingBar,
+            start: "top 98%",
+            end: "top 52%",
+            scrub: 0.45,
+            invalidateOnRefresh: true,
+          },
+        });
+        bookingTl.fromTo(
+          bookingBar,
+          { opacity: 0.08, y: 56, scale: 0.96 },
+          { opacity: 1, y: 0, scale: 1, ease: "none", duration: 0.85 },
+          0,
+        );
+        if (bookingParts.length > 0) {
+          bookingTl.fromTo(
+            bookingParts,
+            { opacity: 0, y: 22 },
+            { opacity: 1, y: 0, ease: "none", duration: 0.65, stagger: 0.08 },
+            0.12,
+          );
+        }
       }
 
-      // I. Homepage Destinations Heading & Staggered Card Wave Reveal
+      // I. Homepage Destinations Heading Intro + Staggered Card Arrival + Pinned Horizontal Scroll
+      const destStage = document.querySelector<HTMLElement>("#destinations .rc-destinations-stage");
       const destHeader = document.querySelector<HTMLElement>("#destinations .section-main-title");
       const destDesc = document.querySelector<HTMLElement>("#destinations .section-desc");
+      const destCarousel = document.querySelector<HTMLElement>("#destinations .destination__swiper");
+
       if (destHeader) {
-        revealOnScroll(
-          [destHeader, ...(destDesc ? [destDesc] : [])],
-          destHeader,
-          { y: 28, stagger: 0.12, duration: 0.85 },
-        );
+        const destEyebrow = destHeader.querySelector<HTMLElement>(".section-title h1 span:not(.section__style)");
+        const destHeadings = Array.from(destHeader.querySelectorAll<HTMLElement>(".section-title h1"));
+
+        // Clear main.js's CSS-transition .rc-reveal class so GSAP owns the heading animation cleanly.
+        destHeadings.forEach((h) => {
+          h.classList.remove("rc-reveal");
+          h.classList.add("rc-in");
+        });
+
+        const headingTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: destHeader,
+            start: "top 98%",
+            end: "top 42%",
+            scrub: 0.45,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        if (destEyebrow) {
+          headingTl.fromTo(
+            destEyebrow,
+            { opacity: 0, x: -36 },
+            { opacity: 1, x: 0, ease: "none", duration: 0.65 },
+            0,
+          );
+        }
+        if (destHeadings[0]) {
+          headingTl.fromTo(
+            destHeadings[0],
+            { opacity: 0.1, y: 44, x: -24 },
+            { opacity: 1, y: 0, x: 0, ease: "none", duration: 0.85 },
+            0.05,
+          );
+        }
+        if (destHeadings[1]) {
+          headingTl.fromTo(
+            destHeadings[1],
+            { opacity: 0.1, y: 60, x: 28 },
+            { opacity: 1, y: 0, x: 0, ease: "none", duration: 0.9 },
+            0.12,
+          );
+        }
+        if (destHeadings.length > 2) {
+          headingTl.fromTo(
+            destHeadings.slice(2),
+            { opacity: 0.1, y: 50 },
+            { opacity: 1, y: 0, ease: "none", duration: 0.85, stagger: 0.08 },
+            0.16,
+          );
+        }
+        if (destDesc) {
+          headingTl.fromTo(
+            destDesc,
+            { opacity: 0, y: 24 },
+            { opacity: 1, y: 0, ease: "none", duration: 0.7 },
+            0.2,
+          );
+        }
       }
 
-      const destCarousel = document.querySelector<HTMLElement>("#destinations .destination__swiper");
       if (destCarousel) {
-        const destBoxes = Array.from(destCarousel.querySelectorAll<HTMLElement>(".destination-single-box")).slice(0, 6);
-        revealOnScroll(destBoxes, destCarousel, { y: 36, scale: 0.96, stagger: 0.08, duration: 0.85, start: "top 90%" });
+        const destBoxes = Array.from(destCarousel.querySelectorAll<HTMLElement>(".destination-single-box"));
+        if (destBoxes.length > 0) {
+          gsap.fromTo(
+            destBoxes,
+            { opacity: 0, y: 48, scale: 0.96 },
+            {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.7,
+              stagger: 0.08,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: destCarousel,
+                start: "top 92%",
+                toggleActions: "play none none reverse",
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+        }
+        // Pinned horizontal scroll: hold the Destinations stage in view while scrolling down
+        // glides through every destination card, then release to the next section.
+        if (destStage && destinationSwiper && !destinationSwiper.destroyed) {
+          const getTravel = () => {
+            if (destinationSwiper.destroyed) return 0;
+            const minT = typeof destinationSwiper.minTranslate === "function" ? destinationSwiper.minTranslate() : 0;
+            const maxT = typeof destinationSwiper.maxTranslate === "function" ? destinationSwiper.maxTranslate() : 0;
+            return Math.abs(maxT - minT);
+          };
+
+          const track = { progress: 0 };
+          gsap.to(track, {
+            progress: 1,
+            ease: "none",
+            onUpdate: () => {
+              if (destinationSwiper.destroyed) return;
+              if (destinationSwiper.touchEventsData?.isTouched) return;
+              const startT = typeof destinationSwiper.minTranslate === "function" ? destinationSwiper.minTranslate() : 0;
+              const endT = typeof destinationSwiper.maxTranslate === "function" ? destinationSwiper.maxTranslate() : 0;
+              if (startT === endT) return;
+              const target = startT + (endT - startT) * track.progress;
+              destinationSwiper.setTransition?.(0);
+              destinationSwiper.setTranslate?.(target);
+              destinationSwiper.updateProgress?.(target);
+              destinationSwiper.updateSlidesClasses?.();
+            },
+            scrollTrigger: {
+              trigger: destStage,
+              start: () => (destStage.offsetHeight > window.innerHeight - 110 ? "top 88px" : "center center"),
+              end: () => `+=${Math.round(Math.max(getTravel() * 1.15, 420))}`,
+              pin: true,
+              pinSpacing: true,
+              anticipatePin: 1,
+              scrub: 0.65,
+              refreshPriority: 1,
+              invalidateOnRefresh: true,
+              onRefreshInit: () => {
+                if (!destinationSwiper.destroyed) {
+                  destinationSwiper.update?.();
+                }
+              },
+            },
+          });
+        }
       }
 
       // J. Homepage About Content & Gallery Heading
@@ -499,48 +656,113 @@ export function initSiteScrollAnimations(
 
       const galleryHeader = document.querySelector<HTMLElement>(".photography-sectoin .section-main-title");
       if (galleryHeader) {
-        revealOnScroll([galleryHeader], galleryHeader, { y: 28, duration: 0.85 });
+        const galleryEyebrow = galleryHeader.querySelector<HTMLElement>(".section-title h1 span:not(.section__style)");
+        const galleryHeadings = Array.from(galleryHeader.querySelectorAll<HTMLElement>(".section-title h1"));
+        galleryHeadings.forEach((h) => {
+          h.classList.remove("rc-reveal");
+          h.classList.add("rc-in");
+        });
+
+        const galleryTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: galleryHeader,
+            start: "top 98%",
+            end: "top 44%",
+            scrub: 0.45,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        if (galleryEyebrow) {
+          galleryTl.fromTo(
+            galleryEyebrow,
+            { opacity: 0, x: -32 },
+            { opacity: 1, x: 0, ease: "none", duration: 0.65 },
+            0,
+          );
+        }
+        if (galleryHeadings.length > 0) {
+          galleryTl.fromTo(
+            galleryHeadings,
+            { opacity: 0.1, y: 42 },
+            { opacity: 1, y: 0, ease: "none", duration: 0.85, stagger: 0.1 },
+            0.05,
+          );
+        }
       }
 
-      // K. Google Rating Panel (Home & About) — glide + count-up score + staggered 5-star gold wave
+      // K. Google Rating Panel (Home & About) — scroll-scrubbed entrance + count-up score + staggered 5-star gold wave
       const ratingPanels = Array.from(document.querySelectorAll<HTMLElement>(".rc-rating"));
       ratingPanels.forEach((panel) => {
+        panel.classList.remove("rc-reveal");
+        panel.classList.add("rc-in");
         const intro = panel.querySelector<HTMLElement>(".rc-rating__intro");
         const scoreWrap = panel.querySelector<HTMLElement>(".rc-rating__score");
         const scoreNum = panel.querySelector<HTMLElement>(".rc-rating__number");
         const stars = Array.from(panel.querySelectorAll<HTMLElement>(".rc-star"));
-        const parts = [intro, scoreWrap].filter((el): el is HTMLElement => Boolean(el));
-        revealOnScroll(parts, panel, { y: 28, stagger: 0.12, duration: 0.85 });
 
-        if (scoreNum && isBelowInitialFold(panel)) {
+        const ratingTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: panel,
+            start: "top 95%",
+            end: "top 44%",
+            scrub: 0.45,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        ratingTl.fromTo(
+          panel,
+          { opacity: 0.1, y: 44, scale: 0.96 },
+          { opacity: 1, y: 0, scale: 1, ease: "none", duration: 0.75 },
+          0,
+        );
+
+        if (intro) {
+          ratingTl.fromTo(
+            intro,
+            { opacity: 0, x: -24 },
+            { opacity: 1, x: 0, ease: "none", duration: 0.65 },
+            0.1,
+          );
+        }
+
+        if (scoreWrap) {
+          ratingTl.fromTo(
+            scoreWrap,
+            { opacity: 0, y: 26 },
+            { opacity: 1, y: 0, ease: "none", duration: 0.65 },
+            0.14,
+          );
+        }
+
+        if (scoreNum) {
           const targetVal = parseFloat(scoreNum.textContent || "");
           if (Number.isFinite(targetVal) && targetVal > 0) {
             const counter = { val: 0 };
-            gsap.to(counter, {
-              val: targetVal,
-              duration: 1.25,
-              ease: "power2.out",
-              onUpdate: () => {
-                scoreNum.textContent = counter.val.toFixed(1);
+            ratingTl.fromTo(
+              counter as unknown as Element,
+              { val: 0 },
+              {
+                val: targetVal,
+                ease: "none",
+                duration: 0.75,
+                onUpdate: () => {
+                  scoreNum.textContent = counter.val.toFixed(1);
+                },
               },
-              scrollTrigger: {
-                trigger: panel,
-                start: "top 86%",
-                once: true,
-              },
-            });
+              0.12,
+            );
           }
         }
 
         if (stars.length > 0) {
-          revealOnScroll(stars, panel, {
-            y: 14,
-            scale: 0.45,
-            stagger: 0.08,
-            delay: 0.2,
-            duration: 0.68,
-            ease: "back.out(1.9)",
-          });
+          ratingTl.fromTo(
+            stars,
+            { opacity: 0, y: 12, scale: 0.45 },
+            { opacity: 1, y: 0, scale: 1, ease: "none", duration: 0.55, stagger: 0.06 },
+            0.22,
+          );
         }
       });
 
@@ -633,36 +855,33 @@ export function initSiteScrollAnimations(
   };
 
   registerAnimations("(min-width: 1200px) and (prefers-reduced-motion: no-preference)", {
-    heroMediaShift: 18,
-    heroInnerShift: 56,
-    innerHeroShift: 14,
-    portraitAmp: 10,
-    cardImgAmp: 9,
-    aboutFloat: 26,
+    heroInnerShift: 68,
+    innerHeroShift: 18,
+    portraitAmp: 14,
+    cardImgAmp: 13,
+    aboutFloat: 36,
     isDesktop: true,
-    scrub: 0.28,
+    scrub: 0.12,
   });
 
   registerAnimations("(min-width: 768px) and (max-width: 1199px) and (prefers-reduced-motion: no-preference)", {
-    heroMediaShift: 13,
-    heroInnerShift: 36,
-    innerHeroShift: 10,
-    portraitAmp: 7.5,
-    cardImgAmp: 7,
-    aboutFloat: 16,
+    heroInnerShift: 44,
+    innerHeroShift: 13,
+    portraitAmp: 11,
+    cardImgAmp: 10,
+    aboutFloat: 22,
     isDesktop: false,
-    scrub: 0.24,
+    scrub: 0.1,
   });
 
   registerAnimations("(max-width: 767px) and (prefers-reduced-motion: no-preference)", {
-    heroMediaShift: 9,
-    heroInnerShift: 22,
-    innerHeroShift: 8,
-    portraitAmp: 5.5,
-    cardImgAmp: 5,
+    heroInnerShift: 28,
+    innerHeroShift: 10,
+    portraitAmp: 8,
+    cardImgAmp: 8,
     aboutFloat: 0,
     isDesktop: false,
-    scrub: 0.2,
+    scrub: 0.08,
   });
 
   cleanups.push(() => {
@@ -671,11 +890,6 @@ export function initSiteScrollAnimations(
       delete el.dataset.rcParallaxImg;
       el.style.removeProperty("--rc-img-py");
       el.style.removeProperty("--rc-img-ps");
-    });
-    document.querySelectorAll<HTMLElement>("[data-rc-hero-parallax]").forEach((el) => {
-      delete el.dataset.rcHeroParallax;
-      el.style.removeProperty("--rc-hero-py");
-      el.style.removeProperty("--rc-hero-s");
     });
   });
 

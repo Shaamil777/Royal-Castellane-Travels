@@ -82,34 +82,41 @@ export default function ScriptLoader() {
           }
           swiperRef.current = null;
 
-          const isHome = document.querySelector('.agency-home-hero');
-          const arrowNav = isHome
-            ? { nextEl: '.slider-next', prevEl: '.slider-prev' }
-            : { nextEl: '.slider-prev', prevEl: '.slider-next' };
-          const breakpoints = {
-            1920: { slidesPerView: 4, spaceBetween: 30 },
-            1400: { slidesPerView: 4, spaceBetween: 30 },
-            1200: { slidesPerView: 4, spaceBetween: 30 },
-            992:  { slidesPerView: 3, spaceBetween: 24 },
-            768:  { slidesPerView: 2, spaceBetween: 20 },
-            576:  { slidesPerView: 1, spaceBetween: 16 },
-            0:    { slidesPerView: 1, spaceBetween: 16 },
-          };
+          const isHome = Boolean(document.querySelector('.agency-home-hero'));
+          const breakpoints = isHome
+            ? {
+                1920: { slidesPerView: 3.35, spaceBetween: 28 },
+                1400: { slidesPerView: 3.35, spaceBetween: 28 },
+                1200: { slidesPerView: 3.2, spaceBetween: 24 },
+                992:  { slidesPerView: 2.5, spaceBetween: 22 },
+                768:  { slidesPerView: 2.1, spaceBetween: 18 },
+                576:  { slidesPerView: 1.25, spaceBetween: 16 },
+                0:    { slidesPerView: 1.2, spaceBetween: 14 },
+              }
+            : {
+                1920: { slidesPerView: 4, spaceBetween: 30 },
+                1400: { slidesPerView: 4, spaceBetween: 30 },
+                1200: { slidesPerView: 4, spaceBetween: 30 },
+                992:  { slidesPerView: 3, spaceBetween: 24 },
+                768:  { slidesPerView: 2, spaceBetween: 20 },
+                576:  { slidesPerView: 1, spaceBetween: 16 },
+                0:    { slidesPerView: 1, spaceBetween: 16 },
+              };
           const slidesPerGroup = 1;
           const maxSlidesPerView = Math.max(
             3,
             ...Object.values(breakpoints).map((bp) => bp.slidesPerView),
           );
           const slideCount = swiperEl.querySelectorAll('.swiper-wrapper > .swiper-slide').length;
-          // Swiper 11.0.5 loop mode requires slideCount >= slidesPerView + slidesPerGroup
-          // across all active breakpoints; otherwise loopFix() warns and destabilizes slides.
-          const canLoop = slideCount >= maxSlidesPerView + slidesPerGroup;
+          // On the homepage, horizontal motion is scrubbed by GSAP ScrollTrigger (loop: false
+          // keeps minTranslate/maxTranslate stable without loopFix jumps).
+          const canLoop = !isHome && slideCount >= maxSlidesPerView + slidesPerGroup;
 
           swiperRef.current = new w.Swiper(swiperEl, {
             speed: 750,
-            slidesPerView: 3,
+            slidesPerView: isHome ? 3.2 : 3,
             slidesPerGroup,
-            spaceBetween: 30,
+            spaceBetween: 28,
             loop: canLoop,
             watchOverflow: true,
             watchSlidesProgress: true,
@@ -123,16 +130,20 @@ export default function ScriptLoader() {
             longSwipesRatio: 0.25,
             preventClicks: true,
             preventClicksPropagation: true,
-            mousewheel: {
-              forceToAxis: true,
-              releaseOnEdges: true,
-              sensitivity: 1,
-            },
+            mousewheel: isHome
+              ? false
+              : {
+                  forceToAxis: true,
+                  releaseOnEdges: true,
+                  sensitivity: 1,
+                },
             // Do not enable MutationObserver (observer / observeParents / observeSlideChildren):
             // GSAP .reveal and WOW fadeInUp animate inline styles inside slides during scroll,
             // which would otherwise trigger repeated swiper.update() / loopFix() calls.
             breakpoints,
-            navigation: arrowNav,
+            ...(isHome
+              ? {}
+              : { navigation: { nextEl: '.slider-prev', prevEl: '.slider-next' } }),
           });
           // Force a remeasure after the browser has had a chance to complete layout.
           const sw = swiperRef.current;
@@ -164,7 +175,7 @@ export default function ScriptLoader() {
           try {
             w.gsap.registerPlugin(w.ScrollTrigger);
             cleanupParallax = initStaggeredParallax(w.gsap, w.ScrollTrigger, swiperRef.current);
-            cleanupScrollAnimations = initSiteScrollAnimations(w.gsap, w.ScrollTrigger);
+            cleanupScrollAnimations = initSiteScrollAnimations(w.gsap, w.ScrollTrigger, swiperRef.current);
           } catch {
             // ignore
           }

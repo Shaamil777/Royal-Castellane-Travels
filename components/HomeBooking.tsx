@@ -10,7 +10,7 @@ export default function HomeBooking({ content }: { content: BookingContent }) {
   return (
     <div className="row">
       <div className="col-lg-12">
-        <div className="travel-boking wow fadeInUp">
+        <div className="travel-boking">
         <EnquiryForm id="dreamit-form">
         <div className="add-bg active" id="travel">
         <div className="booking-box ">

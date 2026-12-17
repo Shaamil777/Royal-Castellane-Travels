@@ -559,28 +559,6 @@ body:has(> .agency-home-hero) .testimonial-sectoin .client-text a:hover h2 {
     color: rgb(255 255 255 / 70%);
 }
 
-.rc-hero__pause {
-    position: absolute;
-    right: var(--page-gutter, 24px);
-    bottom: 28px;
-    z-index: 3;
-    display: grid;
-    width: 40px;
-    height: 40px;
-    place-items: center;
-    color: #fff;
-    background: rgb(37 43 35 / 55%);
-    border: 1px solid rgb(255 255 255 / 35%);
-    border-radius: 50%;
-    cursor: pointer;
-    transition: background-color 0.25s ease;
-}
-
-.rc-hero__pause:hover,
-.rc-hero__pause:focus-visible {
-    background: rgb(37 43 35 / 85%);
-}
-
 @media (max-width: 767px) {
     .rc-hero {
         min-height: min(76svh, 640px);
@@ -1208,6 +1186,7 @@ body:has(> .agency-home-hero) .latest-blog-section .blog-thumb img {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     body:has(> .agency-home-hero) .destination-thumb img,
     body:has(> .agency-home-hero) .galary-thumb img,
     body:has(> .agency-home-hero) .latest-blog-section .blog-thumb img {
@@ -2062,28 +2041,6 @@ body:has(> .agency-home-hero) .testimonial-sectoin .client-text a:hover h2 {
     color: rgb(255 255 255 / 70%);
 }
 
-.rc-hero__pause {
-    position: absolute;
-    right: var(--page-gutter, 24px);
-    bottom: 28px;
-    z-index: 3;
-    display: grid;
-    width: 40px;
-    height: 40px;
-    place-items: center;
-    color: #fff;
-    background: rgb(37 43 35 / 55%);
-    border: 1px solid rgb(255 255 255 / 35%);
-    border-radius: 50%;
-    cursor: pointer;
-    transition: background-color 0.25s ease;
-}
-
-.rc-hero__pause:hover,
-.rc-hero__pause:focus-visible {
-    background: rgb(37 43 35 / 85%);
-}
-
 @media (max-width: 767px) {
     .rc-hero {
         min-height: min(76svh, 640px);
@@ -2711,6 +2668,7 @@ body:has(> .agency-home-hero) .latest-blog-section .blog-thumb img {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     body:has(> .agency-home-hero) .destination-thumb img,
     body:has(> .agency-home-hero) .galary-thumb img,
     body:has(> .agency-home-hero) .latest-blog-section .blog-thumb img {
@@ -3041,6 +2999,12 @@ body:has(.mobile-menu a.meanmenu-reveal.meanclose) .prgoress_indicator {
     filter: saturate(0.85);
 }
 
+body:has(> .agency-home-hero) .destination-section>.auto-container,
+body:has(> .agency-home-hero) .destination-section>.container-fluid {
+    position: relative;
+    z-index: 5;
+}
+
 body:has(> .agency-home-hero) .destination-section.rc-bg::before {
     transform: scaleX(-1);
     -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 55%) 38%, transparent 84%);
@@ -3186,7 +3150,7 @@ body:has(> .agency-home-hero) .about-section-one .row {
     padding-inline: 0;
 }
 
-#sticky-header .header-wrap > * {
+#sticky-header .header-wrap>* {
     width: auto;
     min-width: 0;
 }
@@ -3206,13 +3170,13 @@ body:has(> .agency-home-hero) .about-section-one .row {
 }
 
 #sticky-header .header-menu,
-#sticky-header .header-menu > .nav_scroll {
+#sticky-header .header-menu>.nav_scroll {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
 }
 
-#sticky-header .header-menu > .nav_scroll {
+#sticky-header .header-menu>.nav_scroll {
     column-gap: clamp(0.375rem, 0.625vw, 0.75rem);
     white-space: nowrap;
 }
@@ -3222,7 +3186,7 @@ body:has(> .agency-home-hero) .about-section-one .row {
     flex: none;
 }
 
-#sticky-header .nav_scroll > li > a {
+#sticky-header .nav_scroll>li>a {
     padding-inline: 0.375rem;
     font-size: clamp(0.84375rem, 1.09vw, 0.875rem);
     transition-property: color;
@@ -3266,12 +3230,12 @@ body:has(> .agency-home-hero) .about-section-one .row {
 }
 
 /* Keep the desktop grid and move the links into its drawer below 1240px. */
-@media (992px <= width < 1240px) {
+@media (992px <=width < 1240px) {
     #sticky-header .header-menu {
         min-block-size: 6.125rem;
     }
 
-    #sticky-header .header-menu > .nav_scroll {
+    #sticky-header .header-menu>.nav_scroll {
         display: none;
     }
 }
@@ -3441,7 +3405,7 @@ html.rc-menu-open body {
     display: none;
 }
 
-@media (992px <= width < 1240px) {
+@media (992px <=width < 1240px) {
     .rc-drawer__navigation {
         display: block;
         margin-block-end: 1.5rem;
@@ -6027,6 +5991,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
         white-space: normal;
     }
 }
+
 /* ==========================================================================
    Leadership section (homepage and About page) - rc-leaders-* namespace.
    Variants: --home (compact, split layout), --about (larger, centred).
@@ -6040,9 +6005,11 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     background: var(--theme-bg-color2);
     overflow-x: clip;
 }
+
 .rc-leaders--about {
     padding-block: clamp(56px, 8vw, 120px);
 }
+
 .rc-leaders__inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -6050,10 +6017,12 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     max-width: 1296px;
     margin-inline: auto;
 }
+
 .rc-leaders--about .rc-leaders__inner {
     max-width: 1440px;
     gap: clamp(32px, 5vw, 56px);
 }
+
 @media (min-width: 992px) {
     .rc-leaders--about .rc-leaders__inner {
         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -6061,6 +6030,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
         gap: clamp(48px, 7vw, 112px);
     }
 }
+
 .rc-leaders__eyebrow {
     display: flex;
     align-items: center;
@@ -6073,6 +6043,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     text-transform: uppercase;
     color: var(--color-gold);
 }
+
 .rc-leaders__eyebrow::before {
     content: "";
     flex: 0 0 2rem;
@@ -6080,6 +6051,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     background: var(--color-gold);
     opacity: 0.7;
 }
+
 .rc-leaders__heading {
     margin: 0 0 1.1rem;
     font-family: var(--title-font);
@@ -6091,6 +6063,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     text-wrap: balance;
     color: #fff;
 }
+
 .rc-leaders__intro {
     max-width: 24ch;
     margin: 0;
@@ -6100,9 +6073,11 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     line-height: 1.35;
     color: rgb(255 255 255 / 78%);
 }
+
 .rc-leaders--about .rc-leaders__intro {
     max-width: 26ch;
 }
+
 .rc-leaders__list {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -6112,52 +6087,63 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     padding: 0;
     list-style: none;
 }
+
 .rc-leaders--about .rc-leaders__list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(16px, 3.5vw, 48px);
     justify-items: stretch;
 }
+
 .rc-leaders__item {
     width: min(100%, 340px);
     margin: 0;
 }
+
 .rc-leaders--about .rc-leaders__item {
     width: 100%;
     max-width: 440px;
 }
+
 @media (min-width: 640px) {
     .rc-leaders__list {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: clamp(24px, 4vw, 56px);
     }
+
     .rc-leaders__item,
     .rc-leaders--about .rc-leaders__item {
         width: 100%;
     }
+
     .rc-leaders__item {
         max-width: 300px;
     }
 }
+
 @media (min-width: 640px) and (max-width: 991px) {
     .rc-leaders--home .rc-leaders__item {
         max-width: none;
     }
 }
+
 @media (min-width: 992px) {
     .rc-leaders--home .rc-leaders__inner {
         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
         align-items: center;
         gap: clamp(40px, 6vw, 96px);
     }
+
     .rc-leaders--home .rc-leaders__item {
         max-width: 280px;
     }
 }
+
 @media (max-width: 440px) {
     .rc-leaders--about .rc-leaders__eyebrow {
         letter-spacing: 0.2em;
     }
 }
+
 /* Shared matted frame: the same olive mat, hairline and tonal wash on both portraits. */
 .rc-leaders__figure {
     margin: 0 0 1.4rem;
@@ -6166,6 +6152,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     border-radius: 6px;
     background: var(--home-shaded-olive, #252B23);
 }
+
 /* About: no mat or border. The portrait sits directly on the olive page. */
 .rc-leaders--about .rc-leaders__figure {
     margin-bottom: 1.1rem;
@@ -6174,6 +6161,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     border-radius: 0;
     background: none;
 }
+
 .rc-leaders__photo {
     position: relative;
     display: block;
@@ -6182,12 +6170,14 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     border-radius: 2px;
     background: var(--home-deep-olive, #30362B);
 }
+
 .rc-leaders__photo img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
+
 /* Light olive wash plus a soft base fade: tones the white backdrop down, leaves faces untouched. */
 .rc-leaders__photo::after {
     content: "";
@@ -6198,13 +6188,16 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
         linear-gradient(to top, rgb(37 43 35 / 55%), rgb(37 43 35 / 0%) 38%),
         rgb(48 54 43 / 14%);
 }
+
 .rc-leaders--about .rc-leaders__photo::after {
     display: none;
 }
+
 .rc-leaders__caption {
     position: relative;
     padding-top: 1.1rem;
 }
+
 .rc-leaders__caption::before {
     content: "";
     position: absolute;
@@ -6216,9 +6209,11 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     opacity: 0.8;
     transition: width 0.5s cubic-bezier(0.22, 0.8, 0.3, 1);
 }
+
 .rc-leaders__item:hover .rc-leaders__caption::before {
     width: 3.5rem;
 }
+
 .rc-leaders__name {
     margin: 0 0 0.45rem;
     font-family: var(--title-font);
@@ -6229,10 +6224,12 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     text-transform: uppercase;
     color: #fff;
 }
+
 /* About uses the same name typography as the homepage; only the line-breaking is balanced. */
 .rc-leaders--about .rc-leaders__name {
     text-wrap: balance;
 }
+
 .rc-leaders__role {
     margin: 0;
     font-family: var(--text-font);
@@ -6242,28 +6239,35 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     text-transform: uppercase;
     color: var(--color-gold);
 }
+
 .rc-leaders__text {
     margin: 1rem 0 0;
     font-size: 1rem;
     line-height: 1.7;
     color: var(--text-color);
 }
+
 @media (prefers-reduced-motion: no-preference) {
     .rc-leaders__photo img {
         transition: transform 0.8s cubic-bezier(0.22, 0.8, 0.3, 1);
     }
+
     .rc-leaders__item:hover .rc-leaders__photo img {
         transform: scale(1.025);
     }
+
     .rc-leaders[data-reveal="armed"] [data-rv] {
         opacity: 0;
     }
+
     .rc-leaders[data-reveal="armed"] [data-rv="up"] {
         transform: translateY(26px);
     }
+
     .rc-leaders[data-reveal="armed"] [data-rv="soft"] {
         transform: translateY(10px);
     }
+
     .rc-leaders[data-reveal="in"] [data-rv] {
         opacity: 1;
         transform: none;
@@ -6272,6 +6276,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
             transform 0.9s cubic-bezier(0.22, 0.8, 0.3, 1) calc(var(--rv-i, 0) * 130ms);
     }
 }
+
 /* ==========================================================================
    Section eyebrows: editorial label replaces the template outlined capsule.
    Covers SectionHeading / hard-coded `.section-title h1 span`, About and
@@ -6304,6 +6309,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     text-transform: uppercase;
     color: var(--color-gold);
 }
+
 .section-title h1 span:not(.section__style)::before,
 .rc-about-eyebrow::before,
 .rc-contact-eyebrow::before {
@@ -6313,7 +6319,9 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     background: var(--color-gold);
     opacity: 0.7;
 }
+
 @media (max-width: 767px) {
+
     .section-title h1 span:not(.section__style),
     .section-title.classic__title h1 span:not(.section__style),
     .rc-about-eyebrow,
@@ -6339,19 +6347,24 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     -webkit-appearance: none;
     appearance: none;
 }
+
 .header-btn button:disabled {
     opacity: 0.6;
     cursor: progress;
 }
+
 :where(.rc-hero, .rc-contact-form, .rc-contact-location, .rc-about-cta, .rc-blog-featured) .header-btn :is(a, button):focus-visible {
     outline: 2px solid #fff;
     outline-offset: 3px;
 }
+
 @media (max-width: 575px) {
+
     .rc-contact-form__actions.header-btn,
     .rc-about-cta__actions .header-btn {
         display: block;
     }
+
     .rc-contact-form__actions.header-btn button,
     .rc-about-cta__actions .header-btn a {
         display: block;
@@ -6359,6 +6372,7 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
         text-align: center;
     }
 }
+
 /* ==========================================================================
    Royal Castellane date picker (components/DatePicker.tsx)
    Replaces the native <input type="date"> popup on the homepage enquiry card and the
@@ -6370,11 +6384,13 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     display: block;
     width: 100%;
 }
+
 .rc-datepicker__field {
     cursor: pointer;
     text-overflow: ellipsis;
     padding-right: 3rem !important;
 }
+
 .rc-datepicker__trigger {
     position: absolute;
     top: 0;
@@ -6392,19 +6408,23 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
     cursor: pointer;
     transition: color 0.2s ease;
 }
+
 .rc-datepicker__trigger:hover {
     color: #fff;
 }
+
 /* The homepage input box overflow rule is kept for safety but is no longer needed
    because the popup is now portalled to <body> and uses position:fixed. */
 body:has(> .agency-home-hero) .travel-boking .booking-input-box:has(.rc-datepicker) {
     overflow: visible;
 }
+
 body:has(> .agency-home-hero) .travel-boking .booking-input-box .rc-datepicker__field {
     border: 0;
     background: transparent;
     outline-offset: -2px;
 }
+
 .rc-datepicker__popup {
     --rc-dp-bg: #30362B;
     --rc-dp-line: rgb(255 214 159 / 34%);
@@ -6425,26 +6445,46 @@ body:has(> .agency-home-hero) .travel-boking .booking-input-box .rc-datepicker__
     text-align: center;
     transform-origin: top center;
 }
+
 @media (prefers-reduced-motion: no-preference) {
     .rc-datepicker__popup[data-state="open"] {
         animation: rc-dp-in 0.2s cubic-bezier(0.22, 0.8, 0.3, 1) both;
     }
+
     .rc-datepicker__popup[data-state="closed"] {
         animation: rc-dp-out 0.18s ease-in both;
         pointer-events: none;
     }
 }
+
 .rc-datepicker__popup[data-placement="top"] {
     transform-origin: bottom center;
 }
+
 @keyframes rc-dp-in {
-    from { opacity: 0; transform: translateY(-6px) scale(0.98); }
-    to { opacity: 1; transform: none; }
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
 }
+
 @keyframes rc-dp-out {
-    from { opacity: 1; transform: none; }
-    to { opacity: 0; transform: translateY(-6px) scale(0.98); }
+    from {
+        opacity: 1;
+        transform: none;
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+    }
 }
+
 .rc-datepicker__header {
     display: flex;
     align-items: center;
@@ -6452,19 +6492,22 @@ body:has(> .agency-home-hero) .travel-boking .booking-input-box .rc-datepicker__
     gap: 0.5rem;
     margin-bottom: 0.75rem;
 }
+
 .rc-datepicker__title {
     font-family: var(--heading-font);
     /* The shipped Cormorant Garamond woff2 file contains the Light (300) instance only.
        Setting 300 here ensures the browser uses that instance directly rather than
        synthesising or falling back to a system font. The size is nudged up 1px to
        maintain visual weight compared with a true medium-weight rendering. */
-    font-size: 1.5625rem;   /* 25px — slightly larger to compensate for the light weight */
+    font-size: 1.5625rem;
+    /* 25px — slightly larger to compensate for the light weight */
     font-weight: 300;
     font-style: normal;
     letter-spacing: 0.04em;
     line-height: 1.1;
     color: var(--color-gold);
 }
+
 .rc-datepicker__nav {
     display: flex;
     align-items: center;
@@ -6480,14 +6523,17 @@ body:has(> .agency-home-hero) .travel-boking .booking-input-box .rc-datepicker__
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
+
 .rc-datepicker__nav:hover:not([aria-disabled="true"]) {
     background: rgb(255 214 159 / 12%);
     border-color: var(--rc-dp-line);
 }
+
 .rc-datepicker__nav[aria-disabled="true"] {
     color: rgb(255 255 255 / 25%);
     cursor: not-allowed;
 }
+
 .rc-datepicker__grid {
     width: 100%;
     margin: 0;
@@ -6495,6 +6541,7 @@ body:has(> .agency-home-hero) .travel-boking .booking-input-box .rc-datepicker__
     border-spacing: 2px;
     table-layout: fixed;
 }
+
 .rc-datepicker__grid th {
     padding: 0.25rem 0 0.5rem;
     border: 0;
@@ -6507,11 +6554,13 @@ body:has(> .agency-home-hero) .travel-boking .booking-input-box .rc-datepicker__
     text-transform: uppercase;
     color: rgb(255 255 255 / 55%);
 }
+
 .rc-datepicker__grid td {
     padding: 0;
     border: 0;
     text-align: center;
 }
+
 .rc-datepicker__day {
     display: flex;
     align-items: center;
@@ -6529,31 +6578,37 @@ body:has(> .agency-home-hero) .travel-boking .booking-input-box .rc-datepicker__
     cursor: pointer;
     transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
+
 .rc-datepicker__day:hover:not([aria-disabled="true"]):not([data-selected]) {
     background: rgb(255 214 159 / 14%);
     border-color: var(--rc-dp-line);
 }
+
 .rc-datepicker__day[data-today]:not([data-selected]) {
     border-color: rgb(255 214 159 / 60%);
     color: var(--color-gold);
 }
+
 .rc-datepicker__day[data-selected] {
     background: var(--color-gold);
     border-color: var(--color-gold);
     color: var(--home-deep-olive, #30362B);
     font-weight: 600;
 }
+
 .rc-datepicker__day[aria-disabled="true"] {
     color: rgb(255 255 255 / 28%);
     text-decoration: line-through;
     text-decoration-color: rgb(255 255 255 / 18%);
     cursor: not-allowed;
 }
+
 .rc-datepicker :is(.rc-datepicker__trigger):focus-visible,
 .rc-datepicker__popup :is(.rc-datepicker__day, .rc-datepicker__nav, .rc-datepicker__footer button):focus-visible {
     outline: 2px solid #fff;
     outline-offset: 2px;
 }
+
 .rc-datepicker__footer {
     display: flex;
     justify-content: space-between;
@@ -6561,6 +6616,7 @@ body:has(> .agency-home-hero) .travel-boking .booking-input-box .rc-datepicker__
     padding-top: 0.6rem;
     border-top: 1px solid var(--rc-dp-line);
 }
+
 .rc-datepicker__footer button {
     margin: 0;
     padding: 0.4rem 0.75rem;
@@ -6574,29 +6630,37 @@ body:has(> .agency-home-hero) .travel-boking .booking-input-box .rc-datepicker__
     cursor: pointer;
     transition: background-color 0.2s ease;
 }
+
 .rc-datepicker__footer button:hover:not(:disabled) {
     background: rgb(255 214 159 / 12%);
 }
+
 .rc-datepicker__footer button:disabled {
     color: rgb(255 255 255 / 28%);
     cursor: not-allowed;
 }
+
 @media (max-width: 575px) {
     .rc-datepicker__popup {
         padding: 0.75rem;
     }
+
     .rc-datepicker__title {
-        font-size: 1.375rem;  /* 22px at narrow */
+        font-size: 1.375rem;
+        /* 22px at narrow */
     }
+
     .rc-datepicker__grid th {
         font-size: 0.65rem;
         letter-spacing: 0.03em;
     }
+
     .rc-datepicker__day {
         min-height: 2.5rem;
         font-size: 1rem;
     }
 }
+
 /* ==========================================================================
    Floating WhatsApp contact button — bottom-right corner.
    Shown after scrolling past 250 px (body[data-scrolled="true"] set by WhatsAppButton.tsx).
@@ -6682,12 +6746,6 @@ body:has(.mobile-menu a.meanmenu-reveal.meanclose) .rc-wa-btn {
     will-change: transform;
 }
 
-.rc-hero__video[data-rc-hero-parallax="true"],
-.rc-hero__poster[data-rc-hero-parallax="true"] {
-    transform: translate3d(var(--rc-hero-mx, 0px), calc(var(--rc-hero-py, 0%) + var(--rc-hero-my, 0px)), 0) scale(var(--rc-hero-s, 1.16));
-    will-change: transform;
-}
-
 .rc-hero__poster {
     position: absolute;
     inset: 0;
@@ -6704,7 +6762,7 @@ body:has(.mobile-menu a.meanmenu-reveal.meanclose) .rc-wa-btn {
     padding-bottom: 0.06em;
 }
 
-.rc-hero__title-mask > span {
+.rc-hero__title-mask>span {
     display: inline-block;
 }
 
@@ -6805,12 +6863,15 @@ body:has(.mobile-menu a.meanmenu-reveal.meanclose) .rc-wa-btn {
         transform: translateY(0);
         opacity: 0;
     }
+
     25% {
         opacity: 1;
     }
+
     80% {
         opacity: 1;
     }
+
     100% {
         transform: translateY(56px);
         opacity: 0;
@@ -6828,11 +6889,6 @@ body:has(.mobile-menu a.meanmenu-reveal.meanclose) .rc-wa-btn {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .rc-hero__poster[data-rc-hero-parallax="true"] {
-        transform: none !important;
-        will-change: auto;
-    }
-
     .rc-hero__scroll-dot {
         animation: none;
     }
@@ -6855,7 +6911,6 @@ body:has(.mobile-menu a.meanmenu-reveal.meanclose) .rc-wa-btn {
         display: none;
     }
 
-    .rc-hero__video[data-rc-hero-parallax="true"],
     [data-rc-parallax-img="true"] {
         transform: none !important;
         will-change: auto;
@@ -6885,6 +6940,10 @@ body:has(> .agency-home-hero) .testimonial-sectoin--summary.rc-rating-band {
     box-shadow:
         inset 0 1px 0 rgb(255 255 255 / 8%),
         0 24px 60px -28px rgb(0 0 0 / 45%);
+    transition:
+        border-color 0.35s ease,
+        box-shadow 0.4s ease,
+        background 0.4s ease;
 }
 
 .rc-rating-band .rc-rating::before,
@@ -6894,6 +6953,7 @@ body:has(> .agency-home-hero) .testimonial-sectoin--summary.rc-rating-band {
     width: 28px;
     height: 28px;
     pointer-events: none;
+    transition: width 0.4s cubic-bezier(0.22, 0.8, 0.3, 1), height 0.4s cubic-bezier(0.22, 0.8, 0.3, 1), opacity 0.35s ease;
 }
 
 .rc-rating-band .rc-rating::before {
@@ -6910,6 +6970,44 @@ body:has(> .agency-home-hero) .testimonial-sectoin--summary.rc-rating-band {
     border-right: 2px solid var(--color-gold, #FFD69F);
     border-bottom: 2px solid var(--color-gold, #FFD69F);
     border-bottom-right-radius: 18px;
+}
+
+/* 2. Metallic champagne-gold finish on 5.0 + soft star glow */
+.rc-rating-band .rc-rating__number {
+    background: linear-gradient(180deg, #FFF3DA 0%, #F4D094 52%, #D4A45C 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 8px 26px rgb(255 214 159 / 26%));
+    transition: filter 0.35s ease;
+}
+
+.rc-rating-band .rc-star {
+    filter: drop-shadow(0 0 8px rgb(255 214 159 / 32%));
+    transition: filter 0.35s ease;
+}
+
+/* 3. Subtle card hover polish */
+.rc-rating-band .rc-rating:hover {
+    border-color: rgb(255 214 159 / 48%);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 14%),
+        0 28px 68px -24px rgb(0 0 0 / 62%),
+        0 0 36px -14px rgb(255 214 159 / 22%);
+}
+
+.rc-rating-band .rc-rating:hover::before,
+.rc-rating-band .rc-rating:hover::after {
+    width: 40px;
+    height: 40px;
+}
+
+.rc-rating-band .rc-rating:hover .rc-rating__number {
+    filter: drop-shadow(0 8px 32px rgb(255 214 159 / 42%));
+}
+
+.rc-rating-band .rc-rating:hover .rc-star {
+    filter: drop-shadow(0 0 12px rgb(255 214 159 / 62%));
 }
 
 /* Luxury Button Design — Refined Champagne-Gold Metallic Pill with Silk Sheen */
@@ -7035,4 +7133,619 @@ body:has(> .agency-home-hero) .rc-destinations-fluid .row {
 
 body:has(> .agency-home-hero) .rc-destinations-fluid .destination__arrow__bx {
     right: 0;
+}
+
+/* ==========================================================================
+   Hero -> Destinations Rising Cloud Curtain Transition (Homepage Only)
+   ========================================================================== */
+
+body:has(> .agency-home-hero) {
+    overflow-x: clip;
+}
+
+/* Normal-flow hero with extra bottom breathing room so CTA, Google rating & Explore stay clear above the white clouds */
+.rc-hero.agency-home-hero {
+    position: relative;
+    z-index: 1;
+    padding-bottom: clamp(190px, 23vh, 260px);
+}
+
+.rc-hero.agency-home-hero .rc-hero__scroll-cue {
+    bottom: clamp(148px, 17vh, 205px);
+    z-index: 4;
+}
+
+.rc-hero.agency-home-hero .rc-hero__proof-pill .rc-hero__proof,
+.rc-hero.agency-home-hero .rc-hero__scroll-label {
+    text-shadow: 0 2px 14px rgb(10 16 12 / 85%), 0 1px 4px rgb(10 16 12 / 75%);
+}
+
+/* Below-hero Destinations section: warm champagne-mist cloud base (#EDE2CE) easing smoothly into deep olive (#30362B) */
+body:has(> .agency-home-hero) .destination-section {
+    position: relative;
+    z-index: 3;
+    margin-top: -88px;
+    padding-top: clamp(104px, 10vw, 150px);
+    padding-bottom: clamp(84px, 10vw, 136px);
+    background: linear-gradient(180deg,
+            rgb(237 226 206 / 0%) 0%,
+            rgb(237 226 206 / 72%) 36px,
+            #EDE2CE 96px,
+            #EDE2CE 270px,
+            #DED3BC 305px,
+            #B6B09A 355px,
+            #727564 415px,
+            #464C3F 470px,
+            var(--home-deep-olive, #30362B) 525px,
+            var(--home-shaded-olive, #252B23) 100%) !important;
+}
+
+body:has(> .agency-home-hero) .destination-section>.auto-container,
+body:has(> .agency-home-hero) .destination-section>.container-fluid,
+body:has(> .agency-home-hero) .destination-section>.rc-destinations-stage,
+body:has(> .agency-home-hero) .destination-section>.pin-spacer {
+    position: relative;
+    z-index: 7;
+}
+
+body:has(> .agency-home-hero) .rc-destinations-stage {
+    width: 100%;
+}
+
+body:has(> .agency-home-hero) .destination-section.rc-bg::before {
+    display: none;
+}
+
+/* Cloud curtain: full lush white clouds extending cleanly down to the start of the enquiry card */
+.rc-cloud-curtain {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% - clamp(115px, 12vw, 165px));
+    height: clamp(200px, 24vw, 340px);
+    overflow: visible;
+    pointer-events: none;
+    z-index: 6;
+    user-select: none;
+    transform: translateZ(0);
+}
+
+/* Soft warm champagne-mist pillow behind the cloud layers so dark pockets never show through valleys */
+.rc-cloud-curtain::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 14%;
+    height: 58%;
+    z-index: 1;
+    background: linear-gradient(180deg,
+            rgb(237 226 206 / 0%) 0%,
+            rgb(237 226 206 / 54%) 38%,
+            rgb(237 226 206 / 86%) 68%,
+            rgb(237 226 206 / 0%) 100%);
+    filter: blur(18px);
+    pointer-events: none;
+}
+
+.rc-cloud-curtain__layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    will-change: transform;
+}
+
+.rc-cloud-curtain__layer--back {
+    bottom: 12%;
+    opacity: 0.9;
+    filter: blur(0.6px) sepia(0.34) saturate(0.95) hue-rotate(-4deg) brightness(1.02) contrast(1.14);
+    z-index: 2;
+}
+
+.rc-cloud-curtain__layer--mid {
+    bottom: 5%;
+    opacity: 0.96;
+    filter: sepia(0.32) saturate(0.95) hue-rotate(-4deg) brightness(1.04) contrast(1.16);
+    z-index: 2;
+}
+
+.rc-cloud-curtain__layer--front {
+    bottom: 0;
+    opacity: 1;
+    filter: sepia(0.3) saturate(0.95) hue-rotate(-4deg) brightness(1.06) contrast(1.18);
+    z-index: 3;
+}
+
+.rc-cloud-curtain__track {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    width: max-content;
+    will-change: transform;
+    animation: rc-cloud-drift 44s linear infinite;
+}
+
+.rc-cloud-curtain__layer--back .rc-cloud-curtain__track {
+    animation-duration: 72s;
+    animation-delay: -18s;
+}
+
+.rc-cloud-curtain__layer--mid .rc-cloud-curtain__track {
+    animation-duration: 56s;
+    animation-delay: -29s;
+}
+
+.rc-cloud-curtain__track img {
+    display: block;
+    flex: 0 0 auto;
+    width: clamp(720px, 60vw, 1320px);
+    height: auto;
+    max-width: none;
+    margin-right: -22vw;
+    pointer-events: none;
+}
+
+.rc-cloud-curtain__track img:nth-child(even) {
+    transform: scaleX(-1);
+}
+
+/* Warm champagne-mist fade over the cloud base extending past any initial GSAP yPercent shift so zero line can ever peek out */
+.rc-cloud-curtain__fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -96px;
+    height: calc(52% + 96px);
+    z-index: 4;
+    background: linear-gradient(180deg,
+            rgb(237 226 206 / 0%) 0%,
+            rgb(237 226 206 / 42%) 24%,
+            rgb(237 226 206 / 90%) 44%,
+            #EDE2CE 56%,
+            #EDE2CE 100%);
+}
+
+@keyframes rc-cloud-drift {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+
+    100% {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+/* High-contrast typography & translucent dark-olive glass booking card inside Destinations */
+body:has(> .agency-home-hero) .destination-section .section-title h1,
+body:has(> .agency-home-hero) .destination-section .section-title h1.text-white {
+    color: #ffffff !important;
+}
+
+body:has(> .agency-home-hero) .destination-section .section-title h1 span:not(.section__style) {
+    color: var(--color-gold, #FFD69F) !important;
+    border-color: transparent !important;
+    background: transparent !important;
+}
+
+body:has(> .agency-home-hero) .destination-section .section-desc p {
+    color: rgb(255 255 255 / 78%);
+}
+
+body:has(> .agency-home-hero) .destination-section .travel-boking {
+    margin-bottom: clamp(44px, 5vw, 68px);
+    background: linear-gradient(180deg, rgb(48 54 43 / 56%) 0%, rgb(37 43 35 / 68%) 100%);
+    -webkit-backdrop-filter: blur(18px) saturate(125%);
+    backdrop-filter: blur(18px) saturate(125%);
+    border: 1px solid rgb(255 214 159 / 20%);
+    box-shadow:
+        0 24px 56px -28px rgb(0 0 0 / 48%),
+        inset 0 1px 0 rgb(255 255 255 / 8%);
+}
+
+body:has(> .agency-home-hero) .destination-section .travel-boking .bokking-title {
+    color: #ffffff;
+}
+
+body:has(> .agency-home-hero) .destination-section .travel-boking .bokking-title svg path {
+    fill: var(--color-gold, #FFD69F);
+}
+
+body:has(> .agency-home-hero) .destination-section .travel-boking .booking-input-box {
+    background: rgb(255 255 255 / 6%);
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 10px;
+    transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+body:has(> .agency-home-hero) .destination-section .travel-boking .booking-input-box:focus-within {
+    background: rgb(255 255 255 / 10%);
+    border-color: var(--color-gold, #FFD69F);
+    box-shadow: 0 0 0 3px rgb(255 214 159 / 18%);
+}
+
+body:has(> .agency-home-hero) .destination-section .travel-boking .booking-input-box input {
+    color: #ffffff;
+    color-scheme: dark;
+}
+
+body:has(> .agency-home-hero) .destination-section .travel-boking .booking-input-box input::placeholder {
+    color: rgb(255 255 255 / 58%);
+}
+
+body:has(> .agency-home-hero) .destination-section .travel-boking .rc-datepicker__trigger {
+    color: var(--color-gold, #FFD69F);
+}
+
+body:has(> .agency-home-hero) .destination-section .travel-boking .rc-datepicker__trigger:hover {
+    color: #ffffff;
+}
+
+body:has(> .agency-home-hero) .destination-section .travel-boking .booking-button button {
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 50%),
+        0 12px 28px -12px rgb(0 0 0 / 50%);
+}
+
+body:has(> .agency-home-hero) .destination-section .rc-booking-note {
+    color: rgb(255 255 255 / 72%);
+}
+
+body:has(> .agency-home-hero) .destination-section .rc-booking-note a {
+    color: var(--color-gold, #FFD69F);
+    font-weight: 500;
+}
+
+body:has(> .agency-home-hero) .destination-section .rc-booking-note a:hover {
+    color: #ffffff;
+}
+
+/* Keep subsequent sections stacking cleanly above the sticky hero */
+body:has(> .agency-home-hero) .about-section-one,
+body:has(> .agency-home-hero) .populer-section,
+body:has(> .agency-home-hero) .photography-sectoin,
+body:has(> .agency-home-hero) .rc-leaders,
+body:has(> .agency-home-hero) .team-sectoin,
+body:has(> .agency-home-hero) .testimonial-sectoin,
+body:has(> .agency-home-hero) .travelling-offer-section,
+body:has(> .agency-home-hero) .main-footer-one {
+    position: relative;
+    z-index: 3;
+}
+
+body:has(> .agency-home-hero) .travelling-offer-section {
+    z-index: 4;
+}
+
+body:has(> .agency-home-hero) .main-footer-one {
+    margin-top: 0;
+    padding-top: clamp(72px, 8vw, 116px);
+}
+
+@media (max-width: 767px) {
+    .rc-hero.agency-home-hero {
+        padding-bottom: 112px;
+    }
+
+    .rc-cloud-curtain {
+        height: clamp(110px, 28vw, 175px);
+    }
+
+    .rc-cloud-curtain__track img {
+        width: 560px;
+        margin-right: -24px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rc-cloud-curtain__track {
+        animation: none;
+    }
+}
+
+/* ==========================================================================
+   Homepage Travel Photography / Gallery — Editorial Upgrades (1 + 2 + 3 + 4)
+   ========================================================================== */
+
+/* 4. Aligned full-width header matching Destinations */
+body:has(> .agency-home-hero) .rc-gallery-head {
+    width: 100%;
+    max-width: 100%;
+    padding-inline: clamp(16px, 2.5vw, 44px);
+}
+
+body:has(> .agency-home-hero) .rc-gallery-head .row {
+    margin-inline: 0;
+}
+
+/* 1. Soft left & right edge fades on the marquee */
+body:has(> .agency-home-hero) .gallery-marquee {
+    position: relative;
+    padding-block: 14px 20px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+
+/* Even, aligned photo cards with smooth hover transitions */
+body:has(> .agency-home-hero) .galary-thumb {
+    position: relative;
+    cursor: pointer;
+    box-shadow: 0 18px 38px -24px rgb(0 0 0 / 55%), 0 0 0 1px rgb(255 255 255 / 7%);
+    transition:
+        transform 0.45s cubic-bezier(0.22, 0.8, 0.3, 1),
+        opacity 0.38s ease,
+        filter 0.38s ease,
+        box-shadow 0.4s ease;
+}
+
+/* 3. Hover focus: dim neighbors gently, lift & gold-frame the hovered card + reveal caption */
+body:has(> .agency-home-hero) .gallery-marquee:hover .galary-thumb:not(:hover) {
+    opacity: 0.66;
+    filter: saturate(0.82);
+}
+
+body:has(> .agency-home-hero) .galary-thumb:hover,
+body:has(> .agency-home-hero) .galary-thumb:focus-visible {
+    opacity: 1;
+    filter: none;
+    transform: translateY(-7px);
+    box-shadow:
+        0 26px 52px -22px rgb(0 0 0 / 72%),
+        0 0 0 1px rgb(255 214 159 / 52%);
+    outline: none;
+}
+
+body:has(> .agency-home-hero) .galary-thumb img {
+    transition: transform 0.65s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+body:has(> .agency-home-hero) .galary-thumb:hover img {
+    transform: translate3d(var(--rc-hx, 0px), var(--rc-hy, 0px), 0) scale(1.07);
+}
+
+.rc-gallery-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.9rem 0.95rem;
+    background: linear-gradient(180deg, rgb(24 30 22 / 0%) 48%, rgb(18 24 16 / 78%) 100%);
+    opacity: 0;
+    transition: opacity 0.32s ease;
+    pointer-events: none;
+    line-height: 1.35;
+}
+
+body:has(> .agency-home-hero) .galary-thumb:is(:hover, :focus-visible) .rc-gallery-overlay {
+    opacity: 1;
+}
+
+.rc-gallery-caption {
+    font-family: var(--text-font);
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: rgb(255 255 255 / 92%);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-shadow: 0 1px 6px rgb(0 0 0 / 55%);
+}
+
+.rc-gallery-zoom {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgb(37 43 35 / 72%);
+    border: 1px solid rgb(255 214 159 / 45%);
+    color: var(--color-gold, #FFD69F);
+    font-size: 0.72rem;
+}
+
+/* 3b. Full-screen Lightbox */
+.rc-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    display: grid;
+    place-items: center;
+    padding: clamp(16px, 4vw, 48px);
+    background: rgb(16 21 15 / 88%);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    animation: rc-fade-in 0.22s ease both;
+}
+
+@keyframes rc-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.rc-lightbox__dialog {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: min(92vw, 1080px);
+    max-height: 88vh;
+}
+
+.rc-lightbox__figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.rc-lightbox__img {
+    display: block;
+    max-width: min(82vw, 940px);
+    max-height: 76vh;
+    width: auto;
+    height: auto;
+    border-radius: 14px;
+    border: 1px solid rgb(255 214 159 / 28%);
+    box-shadow: 0 30px 70px -20px rgb(0 0 0 / 75%);
+    object-fit: contain;
+}
+
+.rc-lightbox__caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    width: 100%;
+    font-family: var(--text-font);
+    font-size: 0.92rem;
+    color: rgb(255 255 255 / 86%);
+}
+
+.rc-lightbox__count {
+    flex: 0 0 auto;
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    color: var(--color-gold, #FFD69F);
+}
+
+.rc-lightbox__close,
+.rc-lightbox__nav {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgb(255 214 159 / 36%);
+    background: rgb(37 43 35 / 78%);
+    color: #ffffff;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.rc-lightbox__close:hover,
+.rc-lightbox__nav:hover {
+    background: var(--color-gold, #FFD69F);
+    border-color: var(--color-gold, #FFD69F);
+    color: #1D231A;
+}
+
+.rc-lightbox__close {
+    position: fixed;
+    top: clamp(16px, 3vw, 28px);
+    right: clamp(16px, 3vw, 28px);
+}
+
+.rc-lightbox__nav {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.rc-lightbox__nav--prev {
+    left: clamp(12px, 3vw, 32px);
+}
+
+.rc-lightbox__nav--next {
+    right: clamp(12px, 3vw, 32px);
+}
+
+@media (max-width: 767px) {
+    body:has(> .agency-home-hero) .gallery-marquee {
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+        mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+    }
+}
+
+/* Footer brand wordmark: always one single responsive line across every viewport & aspect ratio */
+.footer-automation-title .rc-footer-brand {
+    white-space: nowrap;
+    font-size: clamp(1.1rem, 5.4vw, 96px);
+    letter-spacing: 0.08em;
+    padding-left: 0.08em;
+    line-height: 1.1;
+}
+
+@media (max-width: 576px) {
+    .footer-automation-title .rc-footer-brand {
+        font-size: clamp(1.05rem, 5.2vw, 28px);
+        letter-spacing: 0.055em;
+        padding-left: 0.055em;
+    }
+}
+
+/* ==========================================================================
+   Homepage Leadership Section — Luxury Frame, Hover Polish & Ambient Glow
+   ========================================================================== */
+
+.rc-leaders--home {
+    background:
+        radial-gradient(620px 380px at 72% 48%, rgb(255 214 159 / 7%) 0%, transparent 72%),
+        linear-gradient(180deg, var(--home-deep-olive, #30362B) 0%, var(--home-shaded-olive, #252B23) 100%);
+}
+
+.rc-leaders__story-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 1.5rem;
+    font-family: var(--text-font);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-gold, #FFD69F);
+    text-decoration: none;
+    transition: color 0.25s ease, gap 0.25s ease;
+}
+
+.rc-leaders__story-link:hover {
+    color: #ffffff;
+    gap: 0.85rem;
+}
+
+.rc-leaders--home .rc-leaders__figure {
+    border: 1px solid rgb(255 214 159 / 22%);
+    box-shadow:
+        0 20px 44px -26px rgb(0 0 0 / 60%),
+        inset 0 1px 0 rgb(255 255 255 / 6%);
+    transition:
+        transform 0.45s cubic-bezier(0.22, 0.8, 0.3, 1),
+        border-color 0.35s ease,
+        box-shadow 0.4s ease;
+}
+
+.rc-leaders--home .rc-leaders__photo img {
+    transition: transform 0.65s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.rc-leaders--home .rc-leaders__photo::after {
+    background:
+        radial-gradient(ellipse at 50% 38%, transparent 48%, rgb(37 43 35 / 34%) 100%),
+        linear-gradient(to top, rgb(37 43 35 / 62%) 0%, rgb(37 43 35 / 0%) 40%),
+        rgb(48 54 43 / 12%);
+}
+
+.rc-leaders--home .rc-leaders__item:hover .rc-leaders__figure {
+    transform: translateY(-6px);
+    border-color: rgb(255 214 159 / 52%);
+    box-shadow:
+        0 28px 56px -22px rgb(0 0 0 / 72%),
+        0 0 0 1px rgb(255 214 159 / 24%);
+}
+
+.rc-leaders--home .rc-leaders__item:hover .rc-leaders__photo img {
+    transform: scale(1.035);
+}
+
+.rc-leaders--home .rc-leaders__item:hover .rc-leaders__caption::before {
+    width: 5.5rem;
+    opacity: 1;
 }
