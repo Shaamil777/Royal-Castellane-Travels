@@ -140,17 +140,6 @@ export default function HeroVideo({
           </p>
         </div>
       </div>
-      <a
-        href="#destinations"
-        className="rc-hero__scroll-cue"
-        aria-label="Scroll to explore destinations"
-        data-hero-anim="cue"
-      >
-        <span className="rc-hero__scroll-label">Explore</span>
-        <span className="rc-hero__scroll-line" aria-hidden="true">
-          <span className="rc-hero__scroll-dot" />
-        </span>
-      </a>
     </section>
   );
 }

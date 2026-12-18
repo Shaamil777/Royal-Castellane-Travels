@@ -7160,7 +7160,7 @@ body:has(> .agency-home-hero) {
     text-shadow: 0 2px 14px rgb(10 16 12 / 85%), 0 1px 4px rgb(10 16 12 / 75%);
 }
 
-/* Below-hero Destinations section: warm champagne-mist cloud base (#EDE2CE) easing smoothly into deep olive (#30362B) */
+/* Below-hero Destinations section: ultra-wide airbrushed smudge from champagne-mist (#EDE2CE) into deep olive (#30362B) over 800px */
 body:has(> .agency-home-hero) .destination-section {
     position: relative;
     z-index: 3;
@@ -7169,14 +7169,19 @@ body:has(> .agency-home-hero) .destination-section {
     padding-bottom: clamp(84px, 10vw, 136px);
     background: linear-gradient(180deg,
             rgb(237 226 206 / 0%) 0%,
-            rgb(237 226 206 / 72%) 32px,
-            #EDE2CE 82px,
-            #EDE2CE 232px,
-            #DED3BC 265px,
-            #B6B09A 315px,
-            #727564 370px,
-            #464C3F 425px,
-            var(--home-deep-olive, #30362B) 475px,
+            rgb(237 226 206 / 70%) 32px,
+            #EDE2CE 88px,
+            #EDE2CE 168px,
+            #E5DAC4 220px,
+            #D4CAB4 280px,
+            #BBB49F 350px,
+            #9B9986 430px,
+            #797C6B 515px,
+            #5B6051 605px,
+            #464C3F 700px,
+            #393F33 790px,
+            #33392E 870px,
+            var(--home-deep-olive, #30362B) 950px,
             var(--home-shaded-olive, #252B23) 100%) !important;
 }
 
@@ -7275,19 +7280,19 @@ body:has(> .agency-home-hero) .destination-section.rc-bg::before {
     transform: scaleX(-1);
 }
 
-/* Warm champagne-mist fade over the cloud base extending past any initial GSAP yPercent shift so zero line can ever peek out */
+/* Warm champagne-mist fade over the cloud base — ends cleanly inside the #EDE2CE top zone (168px) */
 .rc-cloud-curtain__fade {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: -96px;
-    height: calc(52% + 96px);
+    bottom: -36px;
+    height: calc(52% + 36px);
     z-index: 4;
     background: linear-gradient(180deg,
             rgb(237 226 206 / 0%) 0%,
-            rgb(237 226 206 / 42%) 24%,
-            rgb(237 226 206 / 90%) 44%,
-            #EDE2CE 56%,
+            rgb(237 226 206 / 45%) 38%,
+            rgb(237 226 206 / 92%) 68%,
+            #EDE2CE 82%,
             #EDE2CE 100%);
 }
 
