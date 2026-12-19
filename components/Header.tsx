@@ -15,13 +15,32 @@ export default function Header({
 }) {
   const pathname = usePathname();
   const { open, toggle } = useSiteMenu();
+
+  const handleSamePageClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (href.includes('#')) return;
+    if (href === pathname) {
+      e.preventDefault();
+      if (window.location.hash) {
+        window.history.replaceState(null, '', pathname);
+      }
+      const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, left: 0, behavior: prefersReduced ? 'instant' : 'smooth' });
+    }
+  };
+
   const menuItems = (
     <ul className="nav_scroll">
       {visibleNav(navItems).map((item) => {
         const active = isNavActive(item, pathname);
         return (
           <li key={item.href}>
-            <Link href={item.href} aria-current={active ? 'page' : undefined}>{item.label}</Link>
+            <Link
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+              onClick={(e) => handleSamePageClick(e, item.href)}
+            >
+              {item.label}
+            </Link>
           </li>
         );
       })}
@@ -70,7 +89,7 @@ export default function Header({
             </div>
             <div className="rc-header__brand">
               <div className="header-logo">
-                <Link href="/"><AgencyLogo role="header" /></Link>
+                <Link href="/" onClick={(e) => handleSamePageClick(e, '/')}><AgencyLogo role="header" /></Link>
               </div>
             </div>
             <div className="rc-header__actions">

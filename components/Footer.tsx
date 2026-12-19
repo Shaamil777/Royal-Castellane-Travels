@@ -62,7 +62,7 @@ export default function Footer({
                   </div>
                 </div>
                 {/*Footer Column*/}
-                <div className="col-xl-3 offset-xl-3 col-lg-3 offset-lg-3 col-md-5 col-sm-12">
+                <div className="col-xl-3 offset-xl-1 col-lg-3 offset-lg-1 col-md-6 col-sm-12">
                   <div className="footer-widget-content">
                     <h1 className="footer-title">{quickLinksHeading}</h1>
                     <ul className="footer-menu">
@@ -70,6 +70,24 @@ export default function Footer({
                         <li key={item.href}><Link href={item.href}>{item.label}</Link></li>
                       ))}
                     </ul>
+                  </div>
+                </div>
+                {/*Footer Column — Official Accreditation*/}
+                <div className="col-xl-3 offset-xl-1 col-lg-4 col-md-12 col-sm-12">
+                  <div className="footer-widget-content rc-footer-accreditation">
+                    <h1 className="footer-title">Accreditation</h1>
+                    <div className="rc-iata-badge">
+                      <img
+                        src="/assets/images/badges/iata-accredited-agent.png"
+                        alt="IATA Accredited Agent"
+                        width={210}
+                        height={71}
+                        loading="lazy"
+                      />
+                    </div>
+                    <p className="rc-iata-caption">
+                      Officially accredited by the International Air Transport Association.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -114,6 +132,15 @@ export default function Footer({
                     <Link href="/"><AgencyLogo role="footerInner" /></Link>
                   </div>
                   <div className="footer-desc">{tagline}</div>
+                  <div className="rc-iata-badge rc-iata-badge--compact">
+                    <img
+                      src="/assets/images/badges/iata-accredited-agent.png"
+                      alt="IATA Accredited Agent"
+                      width={168}
+                      height={56}
+                      loading="lazy"
+                    />
+                  </div>
                   {socialLinks.length > 0 && (<ul className="footer-social">{socialLinks.map(({ href, label, iconClass }) => (<li key={href}><a href={href} aria-label={label}><i className={iconClass}></i></a></li>))}</ul>)}
                 </div>
               </div>

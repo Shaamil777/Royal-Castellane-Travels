@@ -19,10 +19,18 @@ export default function ScrollRestorer() {
   const prevPathname = useRef<string | null>(null);
 
   useEffect(() => {
-    // Skip the very first render (initial page load — the browser already
-    // places the user at the right position, including any URL hash).
+    const isHome = pathname === '/';
+
+    // On homepage reloads (without a #hash), start cleanly at the hero so
+    // GSAP pinned sections and scroll-scrubbed entrances never jump.
     if (prevPathname.current === null) {
       prevPathname.current = pathname;
+      if (isHome && !window.location.hash) {
+        if ('scrollRestoration' in window.history) {
+          window.history.scrollRestoration = 'manual';
+        }
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      }
       return;
     }
 
@@ -30,6 +38,10 @@ export default function ScrollRestorer() {
     if (prevPathname.current === pathname) return;
 
     prevPathname.current = pathname;
+
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = isHome ? 'manual' : 'auto';
+    }
 
     // If the destination URL contains a hash the browser will scroll to that
     // anchor; don't interfere.

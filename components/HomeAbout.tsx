@@ -31,6 +31,20 @@ export default function HomeAbout({ content }: { content: AboutContent }) {
               <SectionHeading heading={content.heading}>
                 <p className="section-desc">{content.body}</p>
               </SectionHeading>
+              <div className="rc-about-accreditation">
+                <div className="rc-iata-badge rc-iata-badge--inline">
+                  <img
+                    src="/assets/images/badges/iata-accredited-agent.png"
+                    alt="IATA Accredited Agent"
+                    width={180}
+                    height={61}
+                    loading="lazy"
+                  />
+                </div>
+                <span className="rc-about-accreditation__label">
+                  Officially Accredited Travel Agency
+                </span>
+              </div>
               <div className="about-btn wow fadeInUp" data-wow-delay="0.6s">
                 <Link href={content.cta.href}>{content.cta.label}<ArrowIcon fill="white" /></Link>
               </div>

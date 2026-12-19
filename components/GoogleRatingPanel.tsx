@@ -41,20 +41,32 @@ export default function GoogleRatingPanel({ content }: { content: GoogleRatingCo
           <span className="rc-rating__number">{rating.toFixed(1)}</span>
           <span className="rc-rating__scale">/ {scale}</span>
         </div>
-        <div className="rc-rating__stars" role="img" aria-label={`${rating.toFixed(1)} out of ${scale} stars`}>
-          {Array.from({ length: scale }, (_, i) => (
-            <svg
-              key={i}
-              className={i < filled ? 'rc-star' : 'rc-star rc-star--empty'}
-              style={{ ['--i' as string]: i }}
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path d={STAR_PATH} />
-            </svg>
-          ))}
+          <div className="rc-rating__stars" role="img" aria-label={`${rating.toFixed(1)} out of ${scale} stars`}>
+            {Array.from({ length: scale }, (_, i) => (
+              <svg
+                key={i}
+                className={i < filled ? 'rc-star' : 'rc-star rc-star--empty'}
+                style={{ ['--i' as string]: i }}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d={STAR_PATH} />
+              </svg>
+            ))}
+          </div>
+        </div>
+        <div className="rc-rating__accreditation">
+          <img
+            src="/assets/images/badges/iata-accredited-agent.png"
+            alt="IATA Accredited Agent"
+            width={148}
+            height={50}
+            loading="lazy"
+          />
+          <span className="rc-rating__accreditation-text">
+            IATA Accredited Travel Agency
+          </span>
         </div>
       </div>
-    </div>
   );
 }

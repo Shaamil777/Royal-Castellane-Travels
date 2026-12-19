@@ -4173,12 +4173,12 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
 
 .rc-contact-field label {
     display: block;
-    margin: 0 0 0.5rem;
-    font-family: var(--title-font);
-    font-size: 1.15rem;
-    font-weight: 400;
-    line-height: 1.2;
-    letter-spacing: 0.07em;
+    margin: 0 0 0.55rem;
+    font-family: var(--text-font);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: #fff;
     cursor: pointer;
@@ -4856,14 +4856,15 @@ body:has(.rc-mnav[data-open="true"]) .prgoress_indicator {
 .rc-blog-chip {
     display: inline-block;
     padding: 0.25rem 0.9rem;
-    border: 1px solid var(--rc-blog-olive);
+    border: 1px solid rgb(255 214 159 / 38%);
     border-radius: 999px;
     font-size: 0.75rem;
+    font-weight: 500;
     font-family: var(--text-font);
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--rc-blog-olive);
-    background: transparent;
+    color: var(--rc-blog-gold, #FFD69F);
+    background: rgb(255 214 159 / 8%);
     line-height: 1.5;
 }
 
@@ -7334,7 +7335,23 @@ body:has(> .agency-home-hero) .destination-section .travel-boking {
 }
 
 body:has(> .agency-home-hero) .destination-section .travel-boking .bokking-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--text-font);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
     color: #ffffff;
+}
+
+body:has(> .agency-home-hero) .destination-section .travel-boking .bokking-title svg {
+    width: 15px;
+    height: 15px;
+    margin-right: 0;
+    flex-shrink: 0;
 }
 
 body:has(> .agency-home-hero) .destination-section .travel-boking .bokking-title svg path {
@@ -7735,4 +7752,110 @@ body:has(> .agency-home-hero) .galary-thumb:is(:hover, :focus-visible) .rc-galle
 .rc-leaders--home .rc-leaders__item:hover .rc-leaders__caption::before {
     width: 5.5rem;
     opacity: 1;
+}
+
+/* ==========================================================================
+   IATA Accredited Agent Badge (Footer, About Us & Trust / Google Rating Panel)
+   ========================================================================== */
+
+.rc-iata-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    margin-top: 0.35rem;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.rc-iata-badge img {
+    display: block;
+    width: auto;
+    height: 54px;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.rc-iata-badge--compact {
+    margin: 0 0 1.25rem;
+}
+
+.rc-iata-badge--compact img {
+    height: 42px;
+}
+
+.rc-iata-badge--inline {
+    margin-top: 0;
+}
+
+.rc-iata-badge--inline img {
+    height: 44px;
+}
+
+.rc-about-accreditation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.85rem 1.2rem;
+    margin: 1.5rem 0 1.75rem;
+}
+
+.rc-about-accreditation--page {
+    margin: 1.75rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgb(255 214 159 / 16%);
+}
+
+.rc-about-accreditation__label {
+    font-family: var(--text-font);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-gold, #FFD69F);
+}
+
+.rc-iata-caption {
+    margin: 0.95rem 0 0;
+    max-width: 28ch;
+    font-family: var(--text-font);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: rgb(255 255 255 / 72%);
+}
+
+/* Subtle accreditation footer row inside the Google Rating / Trust card */
+.rc-rating__accreditation {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    margin-top: 0.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgb(255 214 159 / 16%);
+}
+
+.rc-rating__accreditation img {
+    display: block;
+    width: auto;
+    height: 44px;
+    object-fit: contain;
+}
+
+.rc-rating__accreditation-text {
+    font-family: var(--text-font);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-gold, #FFD69F);
+}
+
+@media (max-width: 767px) {
+    .rc-rating__accreditation {
+        justify-content: center;
+        text-align: center;
+    }
 }

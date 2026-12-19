@@ -24,6 +24,20 @@ export default function AboutIntro({ content }: { content: IntroContent }) {
               <address>{content.detail.value}</address>
             </dd>
           </dl>
+          <div className="rc-about-accreditation rc-about-accreditation--page">
+            <div className="rc-iata-badge rc-iata-badge--inline">
+              <img
+                src="/assets/images/badges/iata-accredited-agent.png"
+                alt="IATA Accredited Agent"
+                width={186}
+                height={63}
+                loading="lazy"
+              />
+            </div>
+            <span className="rc-about-accreditation__label">
+              Official IATA Accredited Travel Agency
+            </span>
+          </div>
         </div>
         <figure className="rc-about-intro__figure">
           <MediaImg image={content.image} sizes="(min-width: 768px) 460px, 92vw" priority />
