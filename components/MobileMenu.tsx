@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import AgencyLogo from "@/components/AgencyLogo";
@@ -22,14 +22,34 @@ export default function MobileMenu({
   const pathname = usePathname();
   const { open, toggle, close } = useSiteMenu();
   const isOpen = open === 'mobile';
+  const [scrolled, setScrolled] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useFocusTrap(rootRef, isOpen);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [pathname]);
+
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    close({ restoreFocus: false });
+    if (!href.includes('#') && href === pathname) {
+      e.preventDefault();
+      if (window.location.hash) {
+        window.history.replaceState(null, '', pathname);
+      }
+      const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, left: 0, behavior: prefersReduced ? 'instant' : 'smooth' });
+    }
+  };
+
   return (
-    <div ref={rootRef} className="rc-mnav" data-open={isOpen}>
+    <div ref={rootRef} className="rc-mnav" data-open={isOpen} data-scrolled={scrolled}>
       <div className="rc-mnav__bar">
-        <Link className="rc-mnav__logo" href="/" title={agencyName} onClick={() => close({ restoreFocus: false })}>
+        <Link className="rc-mnav__logo" href="/" title={agencyName} onClick={(e) => handleLinkClick(e, '/')}>
           <AgencyLogo role="mobile" />
         </Link>
         <button
@@ -51,7 +71,7 @@ export default function MobileMenu({
             const active = isNavActive(item, pathname);
             return (
               <li key={item.href}>
-                <Link href={item.href} aria-current={active ? 'page' : undefined} onClick={() => close({ restoreFocus: false })}>
+                <Link href={item.href} aria-current={active ? 'page' : undefined} onClick={(e) => handleLinkClick(e, item.href)}>
                   {item.label}
                 </Link>
               </li>
