@@ -7536,6 +7536,7 @@ body:has(> .agency-home-hero) .galary-thumb:is(:hover, :focus-visible) .rc-galle
     color: rgb(255 255 255 / 92%);
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
     text-shadow: 0 1px 6px rgb(0 0 0 / 55%);
